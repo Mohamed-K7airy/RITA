@@ -1,0 +1,34 @@
+id: size-chart-fit-guide
+version: 1
+niche:
+  - ecommerce
+when:
+  stage:
+    - first_customers
+    - growth
+  bottleneck:
+    - high_return_rate
+  channels:
+    - whatsapp
+    - meta_ads
+required_facts:
+  - cod_return_rate
+  - avg_order_value
+linked_or_model: null
+locales:
+  en:
+    title: "A Fit Guide and Exchange Instead of Refund for Sized Products"
+    why: "Wrong size is the one return reason you can remove before the order ships, with a clear photo and one extra question."
+    steps:
+      - "Photograph the same item on three body types and publish chest, waist and length in centimetres next to each size. Stop relying on S, M and L alone."
+      - "Add one question to the WhatsApp confirmation: the customer's usual size and height. Move the order up a size when the answer sits between two sizes."
+      - "Offer exchange instead of refund on sized items and log every exchange against the product. A size with more than 1 exchange in 10 needs a new chart."
+  ar:
+    title: "دليل مقاسات واضح واستبدال بدل الاسترجاع للمنتجات المقسّمة"
+    why: "المقاس الخاطئ هو سبب المرتجع الوحيد الذي يمكن إزالته قبل شحن الطلب، بصورة واضحة وسؤال واحد إضافي."
+    steps:
+      - "صوّر المنتج نفسه على ثلاثة أجسام مختلفة وانشر محيط الصدر والوسط والطول بالسنتيمتر أمام كل مقاس. لا تعتمد على S و M و L وحدها."
+      - "أضف سؤالاً واحداً إلى رسالة التأكيد على واتساب: المقاس المعتاد للعميل وطوله. وارفع الطلب مقاساً واحداً إذا وقع الجواب بين مقاسين."
+      - "اعرض الاستبدال بدل الاسترجاع في المنتجات المقسّمة، وسجّل كل استبدال على المنتج. أي مقاس يتجاوز فيه الاستبدال 1 من كل 10 يحتاج جدول مقاسات جديد."
+success_metric: cod_return_rate
+evidence_status: benchmark_backed

@@ -1,0 +1,34 @@
+id: stockout-reorder-point
+version: 1
+niche:
+  - retail
+when:
+  stage:
+    - growth
+    - scale
+  bottleneck:
+    - capacity_limit
+  channels:
+    - in_store
+    - whatsapp
+required_facts:
+  - weekly_fulfilment_capacity
+  - monthly_orders
+linked_or_model: inventory_cashflow
+locales:
+  en:
+    title: "Reorder Points So Shelves and Online Stock Stop Fighting"
+    why: "A stockout on a fast mover stops sales you already paid to win, and late ordering costs more per unit."
+    steps:
+      - "For your 20 best sellers, write down weekly sales and the days your supplier needs to deliver, then multiply the two to get the reorder point."
+      - "Set a WhatsApp reminder for when stock hits that number, and order the supplier's minimum in one weekly batch instead of daily panic orders."
+      - "Cut the SKUs you keep in stock by dropping the slowest 20%, and spend the freed shelf and cash on the top sellers."
+  ar:
+    title: "نقاط إعادة الطلب حتى لا تتصارع الرفوف والمخزون"
+    why: "نقص المنتجات سريعة الدوران يوقف مبيعات دفعت ثمنها بالفعل، والتأخر في الطلب يرفع تكلفة الوحدة."
+    steps:
+      - "لأفضل 20 منتجاً، اكتب المبيعات الأسبوعية وعدد الأيام التي يحتاجها المورد للتوريد، ثم اضرب الرقمين لتحصل على نقطة إعادة الطلب."
+      - "اضبط تذكيراً على واتساب عند وصول المخزون إلى هذا الرقم، واطلب حد المورد الأدنى في دفعة أسبوعية واحدة بدل طلبات يومية متعجلة."
+      - "قلّل عدد الأصناف التي تحتفظ بها بإسقاط أبطأ 20% منها، واستخدم المساحة والنقد المحررين في المنتجات الأكثر مبيعاً."
+success_metric: weekly_fulfilment_capacity
+evidence_status: hypothesis

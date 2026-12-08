@@ -1,0 +1,36 @@
+id: service-quote-followup
+version: 1
+niche:
+  - services
+when:
+  stage:
+    - idea
+    - first_customers
+    - growth
+  bottleneck:
+    - low_conversion
+  channels:
+    - whatsapp
+    - phone
+required_facts:
+  - sales_team_weekly_hours
+  - blended_cac
+  - avg_order_value
+linked_or_model: sales_capacity
+locales:
+  en:
+    title: "A Three-Touch Quote Follow-Up That Fits in an Hour"
+    why: "A quote nobody follows up dies. A fixed rhythm closes more work with no ad budget."
+    steps:
+      - "Send every quote within 24 hours as one WhatsApp message with the scope, the total price and the date you can start. No PDF-only quotes."
+      - "Follow up on day 2 with one question about the part of the scope they hesitated on, and on day 5 with a start date that expires."
+      - "Track quoted value, accepted value and the hours each quote took. Stop quoting below the price where accepted work no longer covers your hourly cost."
+  ar:
+    title: "متابعة عرض السعر بثلاث خطوات في ساعة واحدة"
+    why: "العرض الذي لا يُتابَع يموت، والمتابعة المنظمة تغلق عملاً أكثر بدون ميزانية إعلانات."
+    steps:
+      - "أرسل كل عرض سعر خلال 24 ساعة في رسالة واتساب واحدة تضم النطاق والسعر الإجمالي وتاريخ البدء. ولا تعتمد على ملف PDF وحده."
+      - "تابع في اليوم الثاني بسؤال واحد عن الجزء الذي تردد فيه العميل، وفي اليوم الخامس بتاريخ بدء تنتهي صلاحيته."
+      - "سجّل قيمة العروض وقيمة ما تم قبوله والساعات التي أخذها كل عرض. وتوقف عن التسعير تحت الحد الذي لا يغطي فيه العمل المقبول تكلفة ساعتك."
+success_metric: blended_cac
+evidence_status: hypothesis

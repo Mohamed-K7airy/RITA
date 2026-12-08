@@ -1,0 +1,35 @@
+id: dm-first-response
+version: 1
+niche:
+  - retail
+  - services
+when:
+  stage:
+    - idea
+    - first_customers
+  bottleneck:
+    - low_conversion
+  channels:
+    - instagram
+    - whatsapp
+required_facts:
+  - monthly_ad_budget
+  - blended_roas
+linked_or_model: null
+locales:
+  en:
+    title: "Answer Every DM in 15 Minutes and Count What It Sells"
+    why: "Most messages are lost to slow replies, not to price, and the count shows exactly where the customer drops."
+    steps:
+      - "Turn on WhatsApp Business quick replies for price, delivery time and return policy, so no question waits for you to type it."
+      - "Put the price and the delivery time in the first line of every ad, so the messages that arrive are already close to a decision."
+      - "Log every message as asked, quoted, paid or dropped for two weeks. The ratio of paid to asked is the number you improve next."
+  ar:
+    title: "الرد على كل رسالة خلال 15 دقيقة وحساب ما تبيعه فعلاً"
+    why: "أغلب الرسائل تُفقد بسبب بطء الرد لا بسبب السعر، والعدّ يكشف أين يتوقف العميل بالضبط."
+    steps:
+      - "شغّل الردود السريعة في واتساب للأعمال للسعر ومدة التوصيل وسياسة الاسترجاع، حتى لا ينتظر أي سؤال أن تكتبه."
+      - "اكتب السعر ومدة التوصيل في أول سطر من كل إعلان، حتى تصل الرسائل وصاحبها أقرب إلى القرار."
+      - "سجّل كل رسالة كسؤال أو عرض سعر أو دفع أو انصراف لمدة أسبوعين. ونسبة الدفع إلى السؤال هي الرقم الذي تحسّنه بعد ذلك."
+success_metric: blended_roas
+evidence_status: hypothesis

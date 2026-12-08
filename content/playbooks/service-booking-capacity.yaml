@@ -1,0 +1,34 @@
+id: service-booking-capacity
+version: 1
+niche:
+  - services
+when:
+  stage:
+    - growth
+    - scale
+  bottleneck:
+    - capacity_limit
+  channels:
+    - whatsapp
+    - instagram
+required_facts:
+  - weekly_fulfilment_capacity
+  - sales_team_weekly_hours
+linked_or_model: sales_capacity
+locales:
+  en:
+    title: "Book to Real Weekly Capacity, Not to Hope"
+    why: "Overbooking produces delays and complaints that cost you the next customer. A clear cap protects quality and price."
+    steps:
+      - "Count the hours one person can actually deliver in a week after travel and admin, and set bookable slots to that number minus 20%."
+      - "Close the calendar on WhatsApp and Instagram when the week fills, and offer next week instead of double-booking."
+      - "Raise the price 10% on your two busiest slots and watch the fill rate for 3 weeks. Keep the raise while the week still fills."
+  ar:
+    title: "احجز على طاقتك الأسبوعية الحقيقية لا على الأمل"
+    why: "الحجز الزائد ينتج تأخيراً وشكاوى تكلفك العميل القادم، والسقف الواضح يحفظ الجودة والسعر."
+    steps:
+      - "احسب الساعات التي يستطيع شخص واحد تنفيذها فعلاً في الأسبوع بعد التنقل والأعمال الإدارية، واضبط عدد المواعيد المتاحة على هذا الرقم ناقص 20%."
+      - "أغلق الحجز في واتساب وإنستجرام عندما يكتمل الأسبوع، واعرض الأسبوع التالي بدل الحجز المزدوج."
+      - "ارفع السعر 10% على الموعدين الأكثر ازدحاماً وراقب نسبة الامتلاء 3 أسابيع. واحتفظ بالزيادة ما دام الأسبوع يمتلئ."
+success_metric: weekly_fulfilment_capacity
+evidence_status: hypothesis

@@ -1,0 +1,35 @@
+id: return-reason-code-audit
+version: 1
+niche:
+  - ecommerce
+when:
+  stage:
+    - first_customers
+    - growth
+    - scale
+  bottleneck:
+    - high_return_rate
+  channels:
+    - whatsapp
+    - courier
+required_facts:
+  - monthly_orders
+  - cod_return_rate
+linked_or_model: null
+locales:
+  en:
+    title: "Return Reason Codes Before You Touch Ad Spend"
+    why: "Most COD returns come from two or three fixable causes. Naming them stops you paying for the same loss every week."
+    steps:
+      - "Pull the last 30 days of returned orders from your courier dashboard and tag each one with a single reason: wrong size, damaged, not as described, refused at the door, or no answer."
+      - "Rank the reasons by count and work out each one's share of total returns. Any single reason above 40% is your next fix, not a marketing problem."
+      - "Rewrite only the product page and the WhatsApp confirmation for that one reason, then check its share again after 100 newly delivered orders."
+  ar:
+    title: "تحليل أسباب المرتجعات قبل لمس ميزانية الإعلانات"
+    why: "معظم مرتجعات الدفع عند الاستلام تعود إلى سببين أو ثلاثة قابلة للإصلاح، وتحديدها يوقف تكرار الخسارة نفسها كل أسبوع."
+    steps:
+      - "اسحب طلبات آخر 30 يوماً المرتجعة من لوحة شركة الشحن، وصنّف كل طلب بسبب واحد: مقاس خاطئ، منتج تالف، مخالف للوصف، رفض عند الاستلام، أو عدم الرد."
+      - "رتّب الأسباب حسب العدد واحسب نسبة كل سبب من إجمالي المرتجعات. أي سبب يتجاوز 40% هو أول ما تصلحه، وليس الإعلان."
+      - "أعد كتابة صفحة المنتج ورسالة التأكيد على واتساب لهذا السبب وحده، ثم راقب نسبته مرة أخرى بعد 100 طلب مُسلَّم جديد."
+success_metric: cod_return_rate
+evidence_status: benchmark_backed

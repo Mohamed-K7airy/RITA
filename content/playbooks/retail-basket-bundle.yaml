@@ -1,0 +1,34 @@
+id: retail-basket-bundle
+version: 1
+niche:
+  - retail
+when:
+  stage:
+    - idea
+    - first_customers
+  bottleneck:
+    - low_conversion
+  channels:
+    - in_store
+    - instagram
+required_facts:
+  - avg_order_value
+  - monthly_orders
+linked_or_model: pricing_product_mix
+locales:
+  en:
+    title: "One Counter Bundle Instead of Ten Discounts"
+    why: "Raising the ticket of the customer already in front of you is cheaper than buying a new one."
+    steps:
+      - "Find the two products that appear together most often in your last 50 receipts, and price them as one bundle 10% below their sum."
+      - "Put the bundle at the counter and in one Instagram story a week with the price visible and no link, and answer every DM within 15 minutes."
+      - "Compare bundle sales with total tickets for 4 weeks, and keep it only if it lifts the average ticket by more than the discount you gave."
+  ar:
+    title: "عرض مزدوج واحد عند الكاشير بدل عشرة خصومات"
+    why: "رفع قيمة فاتورة العميل الواقف أمامك أرخص من جلب عميل جديد."
+    steps:
+      - "حدّد المنتجين الأكثر ظهوراً معاً في آخر 50 فاتورة، واجمعهما في عرض واحد بسعر أقل 10% من مجموعهما."
+      - "ضع العرض عند الكاشير وفي ستوري إنستجرام واحد أسبوعياً بالسعر ظاهراً وبدون رابط، وردّ على كل رسالة خلال 15 دقيقة."
+      - "قارن مبيعات العرض بإجمالي الفواتير لمدة 4 أسابيع، واحتفظ به فقط إذا رفع متوسط الفاتورة أكثر من قيمة الخصم الذي منحته."
+success_metric: avg_order_value
+evidence_status: hypothesis

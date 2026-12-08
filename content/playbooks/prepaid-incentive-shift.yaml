@@ -1,0 +1,34 @@
+id: prepaid-incentive-shift
+version: 1
+niche:
+  - ecommerce
+when:
+  stage:
+    - growth
+    - scale
+  bottleneck:
+    - high_return_rate
+  channels:
+    - whatsapp
+    - meta_ads
+required_facts:
+  - cod_return_rate
+  - avg_order_value
+linked_or_model: pricing_product_mix
+locales:
+  en:
+    title: "Move Repeat Buyers to Prepaid Without Discounting Everyone"
+    why: "A prepaid order never comes back. Discounting the second order rewards a customer who already proved they buy."
+    steps:
+      - "Offer free shipping and 5% off the second order only, not the first, so the discount pays for behaviour you already know converts."
+      - "Put prepaid above cash on delivery on the checkout page, and mention it in the WhatsApp confirmation for customers who already received an order."
+      - "Track prepaid share weekly. Once it passes 30% of orders, raise the discount threshold and compare returns on the two groups separately."
+  ar:
+    title: "انقل العملاء المتكررين إلى الدفع المسبق دون خصم للجميع"
+    why: "الطلب المدفوع مقدماً لا يعود، والخصم على الطلب الثاني يكافئ عميلاً أثبت أنه يشتري."
+    steps:
+      - "اعرض شحناً مجانياً وخصم 5% على الطلب الثاني فقط لا الأول، حتى يدفع الخصم مقابل سلوك تعرف أنه يتحول إلى شراء."
+      - "ضع الدفع المسبق فوق الدفع عند الاستلام في صفحة الشراء، واذكره في رسالة التأكيد على واتساب للعملاء الذين استلموا طلباً سابقاً."
+      - "تابع نسبة الدفع المسبق أسبوعياً. وعندما تتجاوز 30% من الطلبات ارفع حد الخصم، وقارن المرتجعات في المجموعتين بشكل منفصل."
+success_metric: cod_return_rate
+evidence_status: benchmark_backed

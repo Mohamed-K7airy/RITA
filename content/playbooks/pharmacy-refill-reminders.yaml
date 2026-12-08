@@ -1,0 +1,34 @@
+id: pharmacy-refill-reminders
+version: 1
+niche:
+  - pharmacy
+when:
+  stage:
+    - growth
+    - scale
+  bottleneck:
+    - high_cac
+  channels:
+    - whatsapp
+    - phone
+required_facts:
+  - repeat_purchase_rate
+  - blended_cac
+linked_or_model: null
+locales:
+  en:
+    title: "Refill Reminders Built from Your Own Sales Sheet"
+    why: "A returning customer costs nothing to acquire, and a reminder on the right day moves the order with no discount."
+    steps:
+      - "Take the 200 customers who bought a chronic-medication pack in the last 90 days, and note the days of supply each pack covers."
+      - "Send one WhatsApp reminder 5 days before that supply runs out, with the price and a pickup time, and no discount in the first message."
+      - "Count how many reminders turn into a paid pickup within 3 days. Under 15% means the timing needs work, not the offer."
+  ar:
+    title: "تذكير إعادة الشراء من كشف مبيعاتك نفسه"
+    why: "العميل العائد لا يكلف شيئاً لاكتسابه، والتذكير في اليوم المناسب يحرك الطلب دون خصم."
+    steps:
+      - "خذ 200 عميل اشتروا عبوة دواء مزمن خلال آخر 90 يوماً، وسجّل عدد أيام كفاية العبوة لكل واحد."
+      - "أرسل رسالة واتساب واحدة قبل انتهاء الكفاية بـ 5 أيام، بالسعر وموعد الاستلام، وبدون أي خصم في الرسالة الأولى."
+      - "احسب كم تذكيراً تحوّل إلى استلام مدفوع خلال 3 أيام. ونسبة أقل من 15% تعني أن التوقيت يحتاج تعديلاً لا العرض."
+success_metric: repeat_purchase_rate
+evidence_status: hypothesis

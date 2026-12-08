@@ -1,0 +1,34 @@
+id: pharmacy-slow-stock-cash
+version: 1
+niche:
+  - pharmacy
+when:
+  stage:
+    - growth
+    - scale
+  bottleneck:
+    - cashflow_crunch
+  channels:
+    - in_store
+    - whatsapp
+required_facts:
+  - available_working_capital
+  - cogs_per_order
+linked_or_model: inventory_cashflow
+locales:
+  en:
+    title: "Turn Slow Stock into Cash Before the Next Purchase Order"
+    why: "Cash buried in stock that does not move is the main reason buying stalls."
+    steps:
+      - "Flag every item with no sale in 60 days, add up its cost, and treat that figure as cash you can recover this month."
+      - "Return what the distributor accepts, and bundle the rest as a two-item counter offer instead of a store-wide discount."
+      - "Spend the recovered cash only on the 20 items that sell every week, and hold the next purchase order until the slow-stock cost halves."
+  ar:
+    title: "حوّل المخزون الراكد إلى نقد قبل أمر الشراء القادم"
+    why: "النقد المدفون في مخزون لا يتحرك هو السبب الأول لتوقف الشراء."
+    steps:
+      - "حدّد كل صنف لم يُبع خلال 60 يوماً، واجمع تكلفته، واعتبر هذا الرقم نقداً قابلاً للاسترداد هذا الشهر."
+      - "أعد ما يقبله الموزع، واجمع الباقي في عرض من صنفين عند الكاشير بدل خصم على المتجر كله."
+      - "استخدم النقد المسترد في الأصناف العشرين التي تُباع كل أسبوع فقط، وأوقف أمر الشراء القادم حتى تنخفض تكلفة المخزون الراكد إلى النصف."
+success_metric: available_working_capital
+evidence_status: hypothesis
