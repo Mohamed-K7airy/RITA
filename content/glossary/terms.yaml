@@ -1,0 +1,22 @@
+terms:
+  - key: cac
+    en:
+      name: "Customer Acquisition Cost (CAC)"
+      definition: "Total marketing and sales spend divided by the number of new paying customers acquired."
+    ar:
+      name: "تكلفة اكتساب العميل (CAC)"
+      definition: "إجمالي الإنفاق التسويقي والبيعي مقسومًا على عدد العملاء الجدد الذين اشتروا فعليًا."
+  - key: breakeven_cpa
+    en:
+      name: "Break-even CPA"
+      definition: "The maximum advertising cost per order you can afford before losing money after COGS, shipping, and returns."
+    ar:
+      name: "نقطة تعادل تكلفة الطلب (Break-even CPA)"
+      definition: "أقصى تكلفة إعلانية يمكن دفعها لجلب الطلب قبل البدء في الخسارة بعد خصم البضاعة والشحن والمرتجعات."
+  - key: shadow_price
+    en:
+      name: "Shadow Price (Dual Value)"
+      definition: "The exact additional profit gained if you relax a binding operational constraint (like budget or fulfilment capacity) by one unit."
+    ar:
+      name: "سعر الظل (القيمة الحدية للقيد)"
+      definition: "مقدار الزيادة الدقيقة في صافي الربح لو وسّعت قيدًا خانقًا (مثل الميزانية أو طاقة التجهيز) بمقدار وحدة واحدة."

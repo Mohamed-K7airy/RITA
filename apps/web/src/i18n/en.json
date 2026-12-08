@@ -1,0 +1,13 @@
+{
+  "app": {
+    "name": "Rita",
+    "tagline": "AI Business Decision & OR Co-Pilot"
+  },
+  "nav": {
+    "diagnostic": "Diagnostic",
+    "profile": "Business Profile",
+    "simulator": "Financial & OR",
+    "plan": "Action Plan",
+    "reports": "Reports"
+  }
+}

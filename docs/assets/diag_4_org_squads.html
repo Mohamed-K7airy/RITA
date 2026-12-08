@@ -1,0 +1,134 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 28px;
+}
+.canvas {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 28px 32px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+}
+.title { font-size: 22px; font-weight: 800; color: #0f172a; }
+.subtitle { font-size: 13px; color: #475569; margin-top: 4px; }
+.badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.card {
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+.card h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.card p, .card li { font-size: 12px; color: #334155; line-height: 1.5; }
+.card ul { padding-inline-start: 16px; margin-top: 4px; }
+.blue { background: #eff6ff; border-color: #93c5fd; }
+.blue h4 { color: #1e40af; }
+.indigo { background: #eef2ff; border-color: #a5b4fc; }
+.indigo h4 { color: #3730a3; }
+.emerald { background: #ecfdf5; border-color: #6ee7b7; }
+.emerald h4 { color: #065f46; }
+.amber { background: #fffbeb; border-color: #fcd34d; }
+.amber h4 { color: #92400e; }
+.purple { background: #faf5ff; border-color: #d8b4fe; }
+.purple h4 { color: #6b21a8; }
+.rose { background: #fff1f2; border-color: #fda4af; }
+.rose h4 { color: #9f1239; }
+.slate { background: #f1f5f9; border-color: #cbd5e1; }
+.slate h4 { color: #1e293b; }
+.arrow-down {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  margin: 10px 0;
+}
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(15,23,42,0.07);
+  margin-top: 6px;
+  margin-right: 4px;
+}
+.layer-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+    .person { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; margin-top: 8px; }
+    .person-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .person strong { color: #0f172a; font-size: 13px; }
+    .person span { color: #475569; font-size: 11.5px; line-height: 1.45; display: block; }
+    .role-tag { display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; background:#dbeafe; color:#1e40af; direction:ltr; unicode-bidi:isolate; white-space:nowrap; }
+    </style></head><body><div class="canvas" style="width: 1160px;">
+      <div class="header">
+        <div>
+          <div class="title">هيكل فريق ريتا (10 أشخاص) وتوزيع المسؤوليات والملكية</div>
+          <div class="subtitle">توزيع متكامل يغطي: AI &amp; Agents + OR Optimization + Data Analysis + Backend + Streaming Frontend/UX + السوق والعملاء</div>
+        </div>
+        <div class="badge">10 Core Team Members</div>
+      </div>
+
+      <div class="grid-4" style="grid-template-columns: 1.38fr 1.08fr 0.98fr 0.92fr; align-items: start;">
+        <div class="card indigo">
+          <h4>فريق الذكاء الاصطناعي، الـ OR، وتحليل البيانات (5)</h4>
+          <div class="person"><div class="person-top"><strong>1. يوسف مصطفى</strong><em class="role-tag" style="font-style:normal;">AI &amp; OR Lead</em></div><span>قيادة معمارية الـ Agent والـ Orchestrator + قيادة محرّك بحوث العمليات والحلول المثلى (OR).</span></div>
+          <div class="person"><div class="person-top"><strong>2. سمعان</strong><em class="role-tag" style="font-style:normal;">OR &amp; AI</em></div><span>شريك بناء محرّك الـ OR (OR-Tools / HiGHS / نماذج التخصيص والتسعير والمخزون) وأدوات القرار.</span></div>
+          <div class="person"><div class="person-top"><strong>3. محمد خيري</strong><em class="role-tag" style="font-style:normal;">Gateway &amp; Playbooks</em></div><span>LLM Gateway، فلتر الخصوصية، التشخيص ثنائي اللغة (EN/AR)، ومحرّك اختيار الـ Playbooks.</span></div>
+          <div class="person"><div class="person-top"><strong>4. جشوا</strong><em class="role-tag" style="font-style:normal;">Trust &amp; Evals</em></div><span>طبقة الثقة (Provenance)، الـ Critic لمطابقة الأرقام، ومنظومة التقييم الآلي (evals/ CI Gate).</span></div>
+          <div class="person"><div class="person-top"><strong>5. أمير</strong><em class="role-tag" style="font-style:normal;">AI &amp; Data Lead</em></div><span>تحليل البيانات داخل فريق الـ AI: تنظيف بيانات البيزنس، مؤشرات القطاعات، هيكلة الـ Playbooks، ومقاييس المنتج.</span></div>
+        </div>
+
+        <div class="card emerald">
+          <h4>فريق الباك إند والمنصة والمستندات (3)</h4>
+          <div class="person"><div class="person-top"><strong>6. محمد نصر</strong><em class="role-tag" style="font-style:normal;">Backend Lead</em></div><span>معمارية FastAPI، المصادقة وRLS، قاعدة بيانات ملف البيزنس الحي، وخادم الـ Typed SSE Streaming.</span></div>
+          <div class="person"><div class="person-top"><strong>7. عمر حسين</strong><em class="role-tag" style="font-style:normal;">Engines &amp; Docs</em></div><span>محرّك الحسابات المالية (core/engine) + محرّك توليد ملفات <strong>PDF و Word (.docx)</strong> + أدوات بحث السوق.</span></div>
+          <div class="person"><div class="person-top"><strong>8. محمد طاهر</strong><em class="role-tag" style="font-style:normal;">Platform &amp; Bridge</em></div><span>البنية التحتية وCI/CD والمراقبة والأمان + مساندة Full-Stack في ربط الـ API وقوالب التقارير وE2E.</span></div>
+        </div>
+
+        <div class="card blue">
+          <h4>الفرونت إند والـ UI/UX (1 + مساندة)</h4>
+          <div class="person"><div class="person-top"><strong>9. محمود عمرو</strong><em class="role-tag" style="font-style:normal;">FE &amp; UI/UX Lead</em></div><span>قيادة UI/UX والـ Design System (EN LTR / AR RTL) + بناء واجهة الـ Streaming اللحظية وشاشات المحاكاة والـ OR التفاعلية.</span></div>
+          <div style="margin-top:10px; padding:9px; border-radius:8px; background:#dbeafe; font-size:11.5px; color:#1e3a8a; line-height:1.45;">
+            <strong>دعم التوازن:</strong> يساند <strong>محمد طاهر</strong> (35%) في ربط عميل الـ OpenAPI وقوالب HTML ولوحة المراجعة لضمان سرعة تسليم الواجهة بأعلى احترافية.
+          </div>
+        </div>
+
+        <div class="card amber">
+          <h4>السوق والعملاء والعمليات الخارجية (1)</h4>
+          <div class="person"><div class="person-top"><strong>10. مينا</strong><em class="role-tag" style="font-style:normal;">Product &amp; Ops</em></div><span>التواصل مع العملاء، جلب وإدارة شركاء التصميم وعملاء الـ Beta، التسعير، التنسيق مع خبراء التسويق/الـ OR الخارجيين، وملف الامتثال القانوني.</span></div>
+          <div class="person" style="background:#fef3c7; border-color:#f59e0b;"><div class="person-top"><strong>+ مستشار خارجي</strong><em class="role-tag" style="font-style:normal;background:#fde68a;color:#92400e;">Part-time</em></div><span>مراجعة Playbooks السوق الفعلي (+ استشارة OR متخصصة عند الحاجة).</span></div>
+        </div>
+      </div>
+    </div></body></html>

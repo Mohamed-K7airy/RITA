@@ -1,0 +1,148 @@
+"""Deterministic Numeric Verifier, Provenance Tagger & Critic Pass (`core/trust/verifier.py`).
+
+Owner: أمير (`core/trust` + `evals`).
+Implements `TrustVerifierProtocol` from `core/contracts/protocols.py`.
+Zero dependency on `core/orchestrator` (strict one-way DAG).
+"""
+
+from __future__ import annotations
+
+import re
+
+from core.contracts.common import ProvenanceType
+from core.contracts.playbooks_and_trust import NumericClaim, TrustVerificationReport
+
+_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_NUMBER_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(%?)"
+)
+_LIST_ORDINAL_LINE_RE = re.compile(r"^\s*\d+\.\s+")
+
+
+class DeterministicTrustVerifier:
+    """Numeric verifier + provenance tagger + Critic pass implementing `TrustVerifierProtocol`.
+
+    TODO (أمير):
+        1. Support shorthand formats (`1.5K`, `2M`, `3 آلاف`, `نص مليون`) and currency symbols.
+        2. Expand `run_critic_pass` to check deeper logical alignment (e.g., cashflow limits,
+           negative net margin warnings, and honest uncertainty language).
+        3. Scale `evals/golden_cases/` to 20 bilingual cases with 0 unverified numbers.
+    """
+
+    def verify_text(
+        self,
+        *,
+        response_text: str,
+        verified_number_pool: dict[str, float],
+        tolerance_ratio: float = 0.015,
+        binding_constraints: list[str] | None = None,
+    ) -> TrustVerificationReport:
+        normalized = response_text.translate(_ARABIC_DIGITS)
+        claims: list[NumericClaim] = []
+        provenance_tags: dict[str, ProvenanceType] = {}
+
+        for line in normalized.splitlines():
+            clean_line = _LIST_ORDINAL_LINE_RE.sub("", line)
+            clean_line = re.sub(r"\b3-Step\b", "", clean_line, flags=re.IGNORECASE)
+            clean_line = clean_line.replace("(3 خطوات)", "")
+            clean_line = re.sub(r"`[^`]+`", "", clean_line)
+
+            for match in _NUMBER_RE.finditer(clean_line):
+                raw_num = match.group(1)
+                pct_suffix = match.group(2)
+                parsed = float(raw_num.replace(",", ""))
+                matched_src = self._find_match(parsed, verified_number_pool, tolerance_ratio)
+                if matched_src is None and pct_suffix == "%":
+                    matched_src = self._find_match(
+                        parsed / 100.0, verified_number_pool, tolerance_ratio
+                    )
+                prov = self._source_to_provenance(matched_src) if matched_src else None
+                raw_token = f"{raw_num}{pct_suffix}"
+                if prov is not None:
+                    provenance_tags[raw_token] = prov
+                claims.append(
+                    NumericClaim(
+                        raw_text=raw_token,
+                        parsed_value=parsed,
+                        matched=matched_src is not None,
+                        matched_source=matched_src,
+                        provenance_type=prov,
+                    )
+                )
+
+        verified_count = sum(1 for c in claims if c.matched)
+        unverified_count = len(claims) - verified_count
+        critic_issues = self.run_critic_pass(
+            response_text=response_text,
+            binding_constraints=binding_constraints or [],
+        )
+        critic_passed = len(critic_issues) == 0
+        passed = (unverified_count == 0) and critic_passed
+
+        reasons: list[str] = []
+        if unverified_count > 0:
+            reasons.append(
+                "Unverified numbers detected: "
+                + ", ".join(c.raw_text for c in claims if not c.matched)
+            )
+        if critic_issues:
+            reasons.extend(critic_issues)
+
+        return TrustVerificationReport(
+            passed=passed,
+            verified_numbers=verified_count,
+            unverified_numbers=unverified_count,
+            badges_attached=True,
+            claims=claims,
+            provenance_tags=provenance_tags,
+            critic_passed=critic_passed,
+            critic_issues=critic_issues,
+            rejection_reason=" | ".join(reasons) if reasons else None,
+        )
+
+    @staticmethod
+    def run_critic_pass(
+        *,
+        response_text: str,
+        binding_constraints: list[str],
+    ) -> list[str]:
+        """Starter Critic check catching obvious logical contradictions vs binding OR limits."""
+        issues: list[str] = []
+        low = response_text.lower()
+        if (
+            "monthly_fulfilment_capacity_orders" in binding_constraints
+            and "total_budget_max" not in binding_constraints
+            and ("double your ad budget" in low or "ضاعف ميزانية الإعلانات" in response_text)
+        ):
+            issues.append(
+                "Critic conflict: recommends scaling ad budget while fulfilment capacity "
+                "is the binding bottleneck."
+            )
+        return issues
+
+    @staticmethod
+    def _source_to_provenance(source: str) -> ProvenanceType:
+        if source.startswith("or:"):
+            return ProvenanceType.OPTIMIZED
+        if source.startswith("engine:"):
+            return ProvenanceType.COMPUTED
+        if source.startswith("sourced:") or source.startswith("playbook:"):
+            return ProvenanceType.SOURCED
+        if source.startswith("profile:"):
+            return ProvenanceType.USER_DATA
+        return ProvenanceType.COMPUTED
+
+    @staticmethod
+    def _find_match(
+        value: float,
+        pool: dict[str, float],
+        tolerance_ratio: float,
+    ) -> str | None:
+        if abs(value - 1.0) <= 1e-9:
+            return "unit:marginal_step"
+        for src, ref in pool.items():
+            ref_abs = abs(ref)
+            allowed_err = max(0.02, ref_abs * tolerance_ratio)
+            if abs(value - ref_abs) <= allowed_err or abs(value - ref) <= allowed_err:
+                return src
+        return None

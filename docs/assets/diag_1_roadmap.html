@@ -1,0 +1,138 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 28px;
+}
+.canvas {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 28px 32px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+}
+.title { font-size: 22px; font-weight: 800; color: #0f172a; }
+.subtitle { font-size: 13px; color: #475569; margin-top: 4px; }
+.badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.card {
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+.card h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.card p, .card li { font-size: 12px; color: #334155; line-height: 1.5; }
+.card ul { padding-inline-start: 16px; margin-top: 4px; }
+.blue { background: #eff6ff; border-color: #93c5fd; }
+.blue h4 { color: #1e40af; }
+.indigo { background: #eef2ff; border-color: #a5b4fc; }
+.indigo h4 { color: #3730a3; }
+.emerald { background: #ecfdf5; border-color: #6ee7b7; }
+.emerald h4 { color: #065f46; }
+.amber { background: #fffbeb; border-color: #fcd34d; }
+.amber h4 { color: #92400e; }
+.purple { background: #faf5ff; border-color: #d8b4fe; }
+.purple h4 { color: #6b21a8; }
+.rose { background: #fff1f2; border-color: #fda4af; }
+.rose h4 { color: #9f1239; }
+.slate { background: #f1f5f9; border-color: #cbd5e1; }
+.slate h4 { color: #1e293b; }
+.arrow-down {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  margin: 10px 0;
+}
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(15,23,42,0.07);
+  margin-top: 6px;
+  margin-right: 4px;
+}
+.layer-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+    .phase-box { position: relative; border-top: 5px solid #2563eb; }
+    .phase-box.p2 { border-top-color: #7c3aed; }
+    .phase-box.p3 { border-top-color: #059669; }
+    .sprint-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+    .sp { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; }
+    .sp strong { display: block; font-size: 12.5px; color: #1e3a8a; margin-bottom: 4px; }
+    .sp span { font-size: 11.5px; color: #475569; line-height: 1.4; display: block; }
+    .gate { background: #fef3c7; border: 1px dashed #d97706; color: #92400e; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; margin-top: 6px; display: inline-block; }
+    </style></head><body><div class="canvas" style="width: 1120px;">
+      <div class="header">
+        <div>
+          <div class="title">خارطة طريق ريتا (Rita): خطة الـ MVP وما بعدها</div>
+          <div class="subtitle">من التأسيس وبناء المحركات الأساسية (13 أسبوع) إلى نظام تشغيل متكامل للبيزنس (EN / AR)</div>
+        </div>
+        <div class="badge">Rita Roadmap 2026–2027</div>
+      </div>
+
+      <div class="card blue phase-box" style="margin-bottom: 18px;">
+        <h4>المرحلة الحالية في هذه الوثيقة — بناء وإطلاق الـ MVP الاحترافي (13 أسبوع | الأسابيع 0–12)</h4>
+        <p>تطبيق ويب ثنائي اللغة (<strong>English LTR + Arabic RTL</strong>) يقدّم: التشخيص الذكي + ملف البيزنس الحي + محرك الحسابات المالية + <strong>محرك بحوث العمليات والحلول المثلى (OR Optimization)</strong> + مكتبة Playbooks + واجهة Streaming لحظية + تقارير <strong>PDF &amp; Word (.docx)</strong>.</p>
+        <div class="sprint-bar">
+          <div class="sp"><strong>أسبوع 0–1: التأسيس</strong><span>العقود، الـ Monorepo، Design System (EN/AR)، تجنيد شركاء التصميم، مقارنة النماذج</span></div>
+          <div class="sp"><strong>سبرنت 1 (أسبوع 2–4)</strong><span>الهيكل الشغال: تشخيص + ملف البيزنس + Streaming SSE + أول خطة 3 خطوات</span><div class="gate">بوابة 1: تحقق القيمة</div></div>
+          <div class="sp"><strong>سبرنت 2 (أسبوع 5–7)</strong><span>المحرّك المالي + محرّك الـ OR v1 + طبقة الثقة والـ Critic + تصدير PDF و Word</span><div class="gate">بوابة 2: إثبات الدفع</div></div>
+          <div class="sp"><strong>سبرنت 3 (أسبوع 8–10)</strong><span>المتابعة الأسبوعية + المنافسين + توسيع نماذج الـ OR + بوابة الجودة (25+ حالة)</span><div class="gate">مراجعة الجاهزية</div></div>
+          <div class="sp"><strong>الـ Beta (أسبوع 11–12)</strong><span>إطلاق مدفوع لـ 20–30 بيزنس حقيقي + مراجعة التقارير + قياس الاحتفاظ والتكلفة</span><div class="gate">انطلاق المرحلة 2</div></div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="grid-template-columns: 1fr 1fr;">
+        <div class="card purple phase-box p2">
+          <h4>المرحلة الثانية (الشهور 4–6): الربط المباشر والقنوات</h4>
+          <ul>
+            <li><strong>ربط منصات التجارة والبيانات:</strong> Shopify، WooCommerce، سلة، زد، Google Sheets، وبوابات الدفع.</li>
+            <li><strong>تكامل WhatsApp Business API الرسمي:</strong> متابعة أسبوعية وتنبيهات وتقارير مباشرة على واتساب.</li>
+            <li><strong>محرك إيجاد العملاء (Compliant Lead Gen):</strong> اكتشاف وتقييم الفرص التجارية بضوابط قانون 151/2020.</li>
+            <li><strong>إشارات الإعلانات والسوق الحية:</strong> مراقبة إشارات المنافسين وتغيرات السوق تلقائيًا.</li>
+          </ul>
+        </div>
+        <div class="card emerald phase-box p3">
+          <h4>المرحلة الثالثة (الشهور 7–12): الأتمتة الاستباقية والتوسع الإقليمي/العالمي</h4>
+          <ul>
+            <li><strong>الوكيل الاستباقي (Autonomous Co-Pilot):</strong> اكتشاف الشذوذ في المبيعات/المرتجعات وإرسال خطة تصحيح فورية.</li>
+            <li><strong>التنبؤ + التحسين متعدد الفترات (ML Forecasting + Stochastic OR):</strong> ربط توقعات الطلب بجدولة المخزون والسيولة.</li>
+            <li><strong>تعدد القطاعات (Multi-Niche):</strong> المتاجر، الصيدليات والتجزئة، العيادات، شركات الـ SaaS والخدمات.</li>
+            <li><strong>نسخة الشركات والوكالات (Workspace &amp; Agency Tier):</strong> صلاحيات متعددة للفرق والمستشارين بالـ English والعربي.</li>
+          </ul>
+        </div>
+      </div>
+    </div></body></html>

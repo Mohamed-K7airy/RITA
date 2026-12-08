@@ -1,0 +1,14 @@
+id: ecom_budget_ar_01
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات الشهرية 60000 جنيه، عدد الطلبات 260، متوسط الطلب 950 جنيه،
+  تكلفة البضاعة 360 جنيه، الشحن 65 جنيه، نسبة المرتجعات 22%، وطاقة التجهيز 350 طلب شهريًا.
+  وزّع الميزانية بأفضل شكل عشان أعظّم صافي الربح.
+expected:
+  or_status: OPTIMAL
+  min_uplift: 0.0
+  require_binding_constraint: false
+  require_playbook: true
+  require_trust_pass: true

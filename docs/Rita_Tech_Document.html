@@ -1,0 +1,646 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
+    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.65;
+      font-size: 10.5pt;
+      direction: rtl;
+      margin: 0;
+    }
+    .cover-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .cover-banner h1 { margin: 0; font-size: 20pt; font-weight: 800; line-height: 1.35; color: #fff; }
+    h2 {
+      font-size: 14.5pt;
+      color: #1e3a8a;
+      border-right: 5px solid #2563eb;
+      background: #eff6ff;
+      padding: 7px 12px;
+      border-radius: 6px;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 12pt;
+      color: #0f172a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      page-break-after: avoid;
+    }
+    h4 {
+      font-size: 10.8pt;
+      color: #1d4ed8;
+      margin-top: 12px;
+      margin-bottom: 5px;
+      page-break-after: avoid;
+    }
+    p, li { font-size: 10pt; color: #1e293b; margin: 5px 0; }
+    ul { padding-right: 20px; margin: 6px 0 10px 0; }
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9pt;
+      unicode-bidi: isolate;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 8.5pt;
+      line-height: 1.45;
+      margin: 10px 0;
+      page-break-inside: avoid;
+    }
+    pre code { background: transparent; color: inherit; border: none; padding: 0; font-size: 8.5pt; }
+    .math-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: Consolas, monospace;
+      font-size: 9.5pt;
+      text-align: center;
+      margin: 8px 0;
+    }
+    .callout {
+      background: #fffbeb;
+      border-right: 4px solid #d97706;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin: 10px 0;
+      font-size: 9.8pt;
+      page-break-inside: avoid;
+    }
+    figure.diagram {
+      margin: 14px 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    figure.diagram img {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+    figure.diagram figcaption {
+      font-size: 9pt;
+      color: #475569;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 8.8pt;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    th {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: right;
+      padding: 7px 8px;
+      border: 1px solid #1e3a8a;
+    }
+    td {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+      text-align: right;
+    }
+    tbody tr:nth-child(even) td { background: #f8fafc; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 16px 0; }
+    </style></head><body><div class="cover-banner"><h1>ريتا (Rita) — الوثيقة الهندسية والمعمارية الشاملة وخطة التنفيذ</h1></div>
+<p><strong>الإصدار:</strong> 2.0 (النسخة المعتمدة لهيكلة الفريق والمعمارية) • <strong>التاريخ:</strong> نوفمبر 2026 • <strong>اللغات المدعومة في المنتج:</strong> الإنجليزية والعربية (English &amp; Arabic — First-Class Bilingual)</p>
+<hr>
+<h2>1. رؤية المشروع، ماذا ستنجز هذه الخطة بالضبط، وماذا يأتي بعدها؟</h2>
+<h3>1.1 ما هي &quot;ريتا&quot; (Rita)؟</h3>
+<p><strong>ريتا (Rita)</strong> ليست مجرد شات ذكاء اصطناعي عام يعطي نصائح إنشائية، بل هي <strong>نظام تشغيل ومساعد قرار ذكي للبيزنس (AI Business Decision &amp; Growth Co-Pilot)</strong> مبني باللغتين <strong>الإنجليزية والعربية</strong> بمعايير عالمية. تجمع ريتا في منصة واحدة بين:</p>
+<ul>
+<li><strong>وكيل ذكي محاور (Conversational AI Agent):</strong> يفهم وضع المشروع ويسأل الأسئلة التشخيصية الصحيحة قبل إعطاء أي توصية.</li>
+<li><strong>ملف بيزنس حي (Living Business Profile):</strong> ذاكرة مؤسسية مهيكلة تحفظ أرقام الشركة، افتراضاتها، قيودها، وقراراتها السابقة، مع توثيق مصدر كل رقم.</li>
+<li><strong>محرّك حسابات مالية حتمي (<code dir="ltr">core/engine</code>):</strong> يحسب اقتصاديات الوحدة، الهوامش، تكلفة اكتساب العميل، نقطة التعادل، و3 سيناريوهات بالكود البرمجي الصريح دون أي تخمين من النموذج اللغوي.</li>
+<li><strong>محرّك بحوث العمليات والحلول المثلى (<code dir="ltr">core/optimization</code> — Operations Research):</strong> الميزة التنافسية الفارقة؛ حين يواجه صاحب العمل قيودًا حقيقية (ميزانية محدودة، سقف سيولة، طاقة تشغيلية، حد أدنى للطلبيات)، تستخدم ريتا خوارزميات التحسين الرياضي (LP / MILP / Convex Optimization) لإيجاد <strong>القرار الأمثل رياضيًا (Optimal Solution)</strong> وليس مجرد تجربة يدوية.</li>
+<li><strong>مكتبة خطط تنفيذية مجرّبة (<code dir="ltr">core/playbooks</code>):</strong> خطط نمو عملية مخصصة للسوق تحوّل الأرقام إلى <strong>3 خطوات تنفيذية واضحة</strong> مع مؤشرات قياسها.</li>
+<li><strong>مخرجات احترافية فورية:</strong> واجهة عمل تفاعلية ببث لحظي (<strong>Real-Time Streaming UI</strong>) وتصدير فوري لتقارير تنفيذية بصيغتي <strong>PDF</strong> وملفات <strong>Word (<code dir="ltr">.docx</code>)</strong> القابلة للتعديل باللغتين الإنجليزية والعربية.</li>
+</ul>
+<hr>
+<h3>1.2 ماذا ستنجز هذه الخطة بالضبط؟ (نطاق الـ 13 أسبوعًا)</h3>
+<p>هذه الوثيقة تضع الخطة الهندسية والتنفيذية الكاملة لبناء وإطلاق <strong>النسخة الأولى الاحترافية (Production-Grade MVP)</strong> خلال <strong>13 أسبوعًا</strong> بفريق مكوّن من <strong>10 أعضاء أساسيين</strong>. بنهاية الأسبوع الـ 12 سيكون لدينا فعليًا على أرض الواقع:</p>
+<table>
+<thead><tr><th>المحور</th><th>ما سيتم تسليمه فعليًا بنهاية هذه الخطة</th></tr></thead>
+<tbody>
+<tr><td><strong>المنتج واللغات</strong></td><td>تطبيق ويب احترافي متجاوب (Desktop Split-View + Mobile-First) يعمل <strong>بالإنجليزية (LTR) والعربية (RTL)</strong> بنفس الكفاءة، مع تبديل فوري للغة ودعم تعدد العملات (<code dir="ltr">USD</code>, <code dir="ltr">EGP</code>, <code dir="ltr">SAR</code>, <code dir="ltr">AED</code>).</td></tr>
+<tr><td><strong>الفرونت إند والـ Streaming</strong></td><td>واجهة محادثة وعمل ببث لحظي (<strong>Typed SSE Streaming</strong>) تعرض مراحل تفكير الوكيل، وتبث النصوص بسرعة 60fps، وتحدّث بطاقات ملف البيزنس والرسوم البيانية حيًا أمام المستخدم أثناء الإجابة.</td></tr>
+<tr><td><strong>الذكاء والبيانات</strong></td><td>مسار وكيل محكوم (<code dir="ltr">Orchestrator StateGraph</code>) + تشخيص ذكي + محلل ملفات بيانات العميل (<code dir="ltr">CSV/Excel</code> عبر Polars) + 15 Playbook ثنائية اللغة + طبقة ثقة ومراجعة (<code dir="ltr">Critic</code>) تمنع أي رقم غير موثق.</td></tr>
+<tr><td><strong>الحسابات والـ OR</strong></td><td>محرّك مالي كامل (3 سيناريوهات وحساسية) + <strong>محرّك بحوث عمليات (OR Engine)</strong> يغطي 4 نماذج تحسين رياضي: التخصيص الأمثل للميزانية والقنوات، التسعير ومزيج المنتجات، المخزون والسيولة، وتوزيع طاقة المبيعات.</td></tr>
+<tr><td><strong>المستندات (PDF &amp; Word)</strong></td><td>محرّك تقارير موحّد يصدر بضغطة زر تقريرًا تنفيذيًا بصيغة <strong>PDF</strong> (فائق الدقة بالرسوم البيانية) وبصيغة <strong>Word (<code dir="ltr">.docx</code>)</strong> قابلة للتعديل الكامل بالجداول الأصلية باللغتين الإنجليزية والعربية.</td></tr>
+<tr><td><strong>السوق والإيرادات</strong></td><td>اختبار المنتج أسبوعيًا مع <strong>8–10 شركاء تصميم</strong>، ثم إطلاق <strong>Beta مدفوعة لـ 20–30 بيزنس حقيقي</strong> بنموذج (باقة تأسيس + اشتراك متابعة أسبوعية) مع إثبات الدفع الفعلي والامتثال القانوني.</td></tr>
+</tbody></table>
+<figure class="diagram"><img src="file:///c:/Users/jomo4/OneDrive/Desktop/Rita/docs/assets/diag_1_roadmap.png" alt="خارطة طريق ريتا: الـ MVP وما بعده"><figcaption>خارطة طريق ريتا: الـ MVP وما بعده</figcaption></figure>
+<hr>
+<h3>1.3 ماذا يأتي بعد هذه الخطة؟ (خارطة الطريق لما بعد الـ MVP)</h3>
+<p>بمجرد إثبات الدفع والاحتفاظ بالعملاء في الأسبوع 12، ينتقل المنتج مباشرة إلى مرحلتين توسعيتين مبنيتين على نفس البنية التحتية دون إعادة كتابة الكود:</p>
+<ul>
+<li><strong>المرحلة الثانية (الشهور 4–6) — الربط الحي والقنوات المباشرة (Connected Operations):</strong></li>
+<li><strong>موصلات البيانات المباشرة (Live Connectors):</strong> ربط تلقائي مع <code dir="ltr">Shopify</code>، <code dir="ltr">WooCommerce</code>، <code dir="ltr">Salla (سلة)</code>، <code dir="ltr">Zid (زد)</code>، <code dir="ltr">Google Sheets</code>، وبوابات الدفع لسحب المبيعات والمرتجعات والمخزون تلقائيًا دون رفع ملفات يدويًا.</li>
+<li><strong>تكامل WhatsApp Business API الرسمي:</strong> إرسال ملخصات الأداء الأسبوعية، تذكيرات خطوات التنفيذ، واستقبال تحديثات سريعة من صاحب البيزنس مباشرة عبر واتساب.</li>
+<li><strong>محرّك اكتشاف العملاء والفرص (Compliant B2B Lead Gen):</strong> مساعدة الشركات في إيجاد وتقييم العملاء المحتملين وفق ضوابط الموافقة القانونية، مع إشارات مكتبات الإعلانات العامة والسوق.</li>
+<li><strong>المرحلة الثالثة (الشهور 7–12) — الوكيل الاستباقي والتوسع الإقليمي والعالمي (Autonomous Business OS):</strong></li>
+<li><strong>المراقبة الاستباقية والتنبيهات الذكية:</strong> ريتا تراقب مؤشرات البيزنس في الخلفية وتكتشف الشذوذ فور حدوثه (مثل ارتفاع مفاجئ في تكلفة الاكتساب أو المرتجعات) وتقترح تعديلًا أمثل للمسار تلقائيًا.</li>
+<li><strong>دمج التنبؤ الزمني بالتحسين العشوائي (ML Forecasting + Multi-Period Stochastic OR):</strong> نماذج تنبؤ بالطلب المستقبلي تغذي نماذج OR متعددة الفترات لجدولة المشتريات والسيولة لعدة أشهر قادمة.</li>
+<li><strong>تعدد القطاعات وحسابات الفرق والوكالات (Multi-Niche &amp; Agency Workspaces):</strong> التوسع من التجارة الإلكترونية والتجزئة/الصيدليات إلى العيادات، المطاعم، وشركات الـ SaaS والخدمات في الشرق الأوسط والأسواق الناطقة بالإنجليزية، مع لوحة مخصصة للمستشارين والوكالات لإدارة عدة عملاء.</li>
+</ul>
+<hr>
+<h2>2. المبادئ الهندسية الحاكمة وثنائية اللغة (EN / AR Architecture)</h2>
+<p>لضمان خروج منتج احترافي لأقصى درجة، يلتزم كل عضو في الفريق بهذه القواعد التسع منذ اليوم الأول:</p>
+<table>
+<thead><tr><th>#</th><th>المبدأ الهندسي</th><th>التطبيق العملي الصارم في الكود</th></tr></thead>
+<tbody>
+<tr><td><strong>1</strong></td><td><strong>English + Arabic First-Class</strong></td><td>التطبيق مصمم أساسًا باللغة الإنجليزية والعربية معًا. يُمنع كتابة أي نص ثابت داخل مكونات الواجهة أو الكود؛ كل النصوص تمر عبر ملفات ترجمة مهيكلة (<code dir="ltr">en.json</code> / <code dir="ltr">ar.json</code>)، وكل التصميم مبني بخصائص CSS المنطقية (<code dir="ltr">ms-<em></code>, <code dir="ltr">me-</em></code>, <code dir="ltr">ps-<em></code>, <code dir="ltr">pe-</em></code>, <code dir="ltr">text-start</code>) ليعمل بالاتجاهين <code dir="ltr">LTR</code> و<code dir="ltr">RTL</code> بلا أي كسر بصري.</td></tr>
+<tr><td><strong>2</strong></td><td><strong>النموذج اللغوي لا يحسب ولا يحسّن</strong></td><td>ممنوع تمامًا أن يجري الـ LLM عملية حسابية أو يفترض حلًا أمثل من تلقاء نفسه. الحسابات المالية تخرج حصريًا من <code dir="ltr">core/engine</code>، والحلول المثلى تخرج حصريًا من <code dir="ltr">core/optimization</code>، ودور الـ LLM هو جمع المدخلات وتفسير النتائج لغويًا.</td></tr>
+<tr><td><strong>3</strong></td><td><strong>كل رقم له أصل موثّق (Provenance)</strong></td><td>كل رقم يُخزن أو يُعرض يحمل وسمًا إلزاميًا من خمسة: <code dir="ltr">user_data</code> (بيانات العميل)، <code dir="ltr">sourced</code> (مصدر خارجي برابط)، <code dir="ltr">computed</code> (محسوب بمعادلة)، <code dir="ltr">optimized</code> (ناتج حل أمثل من محرّك الـ OR)، أو <code dir="ltr">estimated</code> (تقدير صريح).</td></tr>
+<tr><td><strong>4</strong></td><td><strong>ملف البيزنس الحي = قاعدة بيانات مهيكلة</strong></td><td>الذاكرة ليست محادثة نصية طويلة، بل جداول مهيكلة ومؤرشفة بالإصدارات في PostgreSQL بأسماء حقول قياسية بالإنجليزية (<code dir="ltr">canonical English keys</code>) وتسميات عرض ثنائية اللغة.</td></tr>
+<tr><td><strong>5</strong></td><td><strong>تجربة Streaming فورية بلا تجمّد</strong></td><td>لا توجد شاشات انتظار صامتة لـ 15 ثانية؛ كل تفاعل مع الوكيل يبث أحداثًا لحظية مهيكلة عبر SSE تحدّث مراحل التنفيذ والنص والرسوم البيانية في الوقت الفعلي.</td></tr>
+<tr><td><strong>6</strong></td><td><strong>المستندات جزء أصيل من الهندسة</strong></td><td>توليد ملفات <strong>PDF</strong> و <strong>Word (<code dir="ltr">.docx</code>)</strong> يُبنى كمحرّك مستقل (<code dir="ltr">core/reports</code>) يقرأ من نفس حمولة البيانات الموثقة (<code dir="ltr">ReportPayload</code>) ويخضع لاختبارات آلية في الـ CI.</td></tr>
+<tr><td><strong>7</strong></td><td><strong>الخصوصية وحماية البيانات بالتصميم</strong></td><td>يعمل فلتر <code dir="ltr">pii_filter</code> قبل أي استدعاء خارجي للنموذج اللغوي لحجب أسماء وأرقام هواتف وإيميلات الأفراد، وتُعالج ملفات مبيعات العميل محليًا في الباك إند لاستخلاص مؤشرات مجمّعة فقط (امتثالًا لقانون حماية البيانات 151/2020 ومعايير GDPR).</td></tr>
+<tr><td><strong>8</strong></td><td><strong>العقود أولًا (Contracts-First)</strong></td><td>الـ Pydantic Schemas وعقد الـ OpenAPI وصيغة أحداث الـ SSE تُعتمد قبل كتابة المنطق؛ ويتولد عميل TypeScript للفرونت إند آليًا من الـ OpenAPI لمنع أي تعارض بين الفرق.</td></tr>
+<tr><td><strong>9</strong></td><td><strong>بوابة تقييم إلزامية (Eval Gate)</strong></td><td>لا يُدمج أي تعديل على الـ Prompts أو الـ Orchestrator أو محرّك الـ OR إذا أدى لتراجع الدقة على مجموعة الاختبار الذهبية (<code dir="ltr">evals/</code>) أو كسر أي اختبار خصائص رياضي.</td></tr>
+</tbody></table>
+<hr>
+<h2>3. حزمة الأدوات والتقنيات الموصى بها (Best-in-Class 2026 Tech Stack)</h2>
+<p>تم اختيار هذه الأدوات بعناية لتحقيق أعلى سرعة تطوير، أعلى دقة رياضية، وأفخم تجربة مستخدم ثنائية اللغة:</p>
+<table>
+<thead><tr><th>الطبقة</th><th>الأداة المختارة</th><th>لماذا هي الخيار الأفضل لمشروع ريتا؟</th></tr></thead>
+<tbody>
+<tr><td><strong>إدارة المستودع (Monorepo)</strong></td><td><code dir="ltr">Turborepo</code> + <code dir="ltr">pnpm</code> (للويب) + <code dir="ltr">uv</code> &amp; <code dir="ltr">Ruff</code> (لـ Python)</td><td><code dir="ltr">uv</code> و<code dir="ltr">Ruff</code> أسرع بـ 20 ضعفًا من الأدوات التقليدية ويضمنان توحيد البيئات وفحص الكود في ثوانٍ.</td></tr>
+<tr><td><strong>إطار الواجهة الأمامية</strong></td><td><code dir="ltr">React 19</code> + <code dir="ltr">TypeScript 5</code> + <code dir="ltr">Vite</code></td><td>أداء فائق، تحكم كامل في دورة حياة الـ Streaming والرسوم التفاعلية، وبناء لحظي.</td></tr>
+<tr><td><strong>نظام التصميم والـ UI/UX</strong></td><td><code dir="ltr">Tailwind CSS v4</code> (Logical RTL/LTR) + <code dir="ltr">shadcn/ui</code> (Radix UI) + <code dir="ltr">Lucide Icons</code></td><td>مكونات احترافية قابلة للتخصيص الكامل، وصولية عالية (Accessibility)، ودعم مثالي للاتجاهين الإنجليزي والعربي.</td></tr>
+<tr><td><strong>الخطوط والأرقام (Typography)</strong></td><td><code dir="ltr">Inter</code> (للإنجليزية) + <code dir="ltr">IBM Plex Sans Arabic</code> (للعربية) + <code dir="ltr">JetBrains Mono</code> (<code dir="ltr">tabular-nums</code>)</td><td>وضوح بصري استثنائي في التقارير والجداول المالية مع محاذاة رأسية دقيقة للأرقام والعملات.</td></tr>
+<tr><td><strong>الترجمة وثنائية اللغة</strong></td><td><code dir="ltr">react-i18next</code> + <code dir="ltr">Intl</code> APIs</td><td>فصل تام للنصوص، دعم الجمع والتأنيث والعملات والتواريخ، وتبديل فوري بين EN وAR بدون إعادة تحميل.</td></tr>
+<tr><td><strong>الـ Streaming وإدارة الحالة</strong></td><td><code dir="ltr">@microsoft/fetch-event-source</code> + <code dir="ltr">TanStack Query v5</code> + <code dir="ltr">Zustand</code> + <code dir="ltr">openapi-typescript</code></td><td>تحكم كامل في اتصالات <code dir="ltr">POST SSE</code> مع التوكنز والإلغاء (<code dir="ltr">AbortController</code>) وإعادة الاتصال، ومزامنة فورية مع شاشة ملف البيزنس.</td></tr>
+<tr><td><strong>عرض الـ Markdown والرسوم</strong></td><td><code dir="ltr">react-markdown</code> (<code dir="ltr">remark-gfm</code>, كتل مُحسّنة للـ 60fps) + <code dir="ltr">Recharts</code></td><td>بث نصوص وجداول بدون اهتزاز الشاشة، ورسوم بيانية تفاعلية للمقارنة بين السيناريوهات والحلول المثلى.</td></tr>
+<tr><td><strong>الباك إند والـ API</strong></td><td><code dir="ltr">Python 3.12</code> + <code dir="ltr">FastAPI</code> (Async) + <code dir="ltr">Pydantic v2</code></td><td>سرعة عالية في البث المتزامن SSE، توثيق OpenAPI تلقائي، وتكامل مباشر مع مكتبات الـ AI والـ OR.</td></tr>
+<tr><td><strong>قاعدة البيانات والمصادقة</strong></td><td><code dir="ltr">PostgreSQL 16</code> عبر <code dir="ltr">Supabase</code> + <code dir="ltr">SQLAlchemy 2.0 (Async)</code> + <code dir="ltr">Alembic</code></td><td>عزل بيانات العملاء بـ Row-Level Security (RLS)، دعم JSONB مرن مع جداول علائقية صارمة، ومصادقة جاهزة.</td></tr>
+<tr><td><strong>التخزين المؤقت والبث</strong></td><td><code dir="ltr">Redis</code> (محليًا / Upstash)</td><td>إدارة حالة البث اللحظي، Rate Limiting، وتخزين نتائج الحسابات المتكررة مؤقتًا.</td></tr>
+<tr><td><strong>تنسيق الوكيل (AI Agent)</strong></td><td><code dir="ltr">LangGraph</code> (Typed StateGraph + Postgres Checkpointer) + <code dir="ltr">LiteLLM</code> (داخل <code dir="ltr">core/gateway</code>)</td><td>يمنح فريق الـ AI الخماسي هيكل خطوات حتمي قابل للتتبع والاستئناف والبث اللحظي، مع حرية التبديل بين نماذج OpenAI وAnthropic وGemini.</td></tr>
+<tr><td><strong>بحوث العمليات (OR Engine)</strong></td><td><strong><code dir="ltr">Google OR-Tools</code></strong> (<code dir="ltr">CP-SAT</code>, <code dir="ltr">GLOP</code>, <code dir="ltr">PDLP</code>) + <strong><code dir="ltr">SciPy</code> (<code dir="ltr">HiGHS</code> MILP)</strong> + <strong><code dir="ltr">CVXPY</code></strong></td><td>أقوى محركات حل رياضي مفتوحة المصدر في الصناعة (تُحل مسائل البرمجة الخطية والصحيحة المختلطة في أجزاء من الثانية بدقة حتمية).</td></tr>
+<tr><td><strong>تحليل البيانات المالي</strong></td><td><code dir="ltr">Polars</code> + <code dir="ltr">NumPy</code></td><td>قراءة وتنظيف ملفات Excel/CSV الضخمة وغير المنظمة بسرعة فائقة واستخلاص المؤشرات المجمعة بأمان.</td></tr>
+<tr><td><strong>توليد ملفات PDF</strong></td><td><code dir="ltr">Playwright</code> (Headless Chromium) + قوالب HTML5 / CSS <code dir="ltr">@page</code></td><td>الحل الوحيد الذي يضمن تشكيل الحروف العربية المعقدة مع الخطوط الإنجليزية والرسوم المتجهة (SVG) بدقة مطبعية 100%.</td></tr>
+<tr><td><strong>توليد ملفات Word (<code dir="ltr">.docx</code>)</strong></td><td><code dir="ltr">docxtpl</code> (<code dir="ltr">python-docx-template</code>) + <code dir="ltr">python-docx</code></td><td>توليد مستندات Word حقيقية قابلة للتعديل بجداول أصلية وأنماط فقرات <code dir="ltr">LTR</code> و<code dir="ltr">RTL</code> (<code dir="ltr">&lt;w:bidi/&gt;</code>).</td></tr>
+<tr><td><strong>المراقبة، التحليلات، والاختبار</strong></td><td><code dir="ltr">Langfuse</code> (تتبع وتكلفة الـ AI) + <code dir="ltr">Sentry</code> + <code dir="ltr">PostHog</code> + <code dir="ltr">pytest</code> + <code dir="ltr">Hypothesis</code> + <code dir="ltr">Playwright E2E</code></td><td>رؤية كاملة لتكلفة وزمن كل تقرير، واختبارات خصائص رياضية (<code dir="ltr">Hypothesis</code>) تضمن استحالة خروج رقم خاطئ.</td></tr>
+</tbody></table>
+<hr>
+<h2>4. المعمارية التفصيلية للنظام وهيكل المستودع</h2>
+<figure class="diagram"><img src="file:///c:/Users/jomo4/OneDrive/Desktop/Rita/docs/assets/diag_2_architecture.png" alt="المعمارية الشاملة لنظام ريتا"><figcaption>المعمارية الشاملة لنظام ريتا</figcaption></figure>
+<h3>4.1 تقسيم الوحدات البرمجية (Modular Monolith)</h3>
+<p>نعتمد معمارية <strong>Modular Monolith</strong> بحدود صارمة بين الوحدات؛ مما يتيح لـ 9 مهندسين العمل بالتوازي دون تعارض، مع سهولة فصل أي محرّك (مثل <code dir="ltr">optimization</code> أو <code dir="ltr">reports</code>) كخدمة مستقلة لاحقًا عند الحاجة:</p>
+<table>
+<thead><tr><th>المسار</th><th>المسؤولية الدقيقة</th><th>المالك الأساسي</th></tr></thead>
+<tbody>
+<tr><td><code dir="ltr">apps/web</code></td><td>تطبيق الفرونت إند ثنائي اللغة (EN/AR)، نظام التصميم، شاشة الـ Streaming، لوحة الملف الحي، محاكي الأرقام والـ OR، ومعاينة التقارير.</td><td><strong>محمود عمرو</strong> (+ مساندة محمد طاهر)</td></tr>
+<tr><td><code dir="ltr">apps/api</code></td><td>بوابة FastAPI، المصادقة والصلاحيات، خادم البث اللحظي <code dir="ltr">Typed SSE</code>، التحقق من الطلبات، وربط الوحدات.</td><td><strong>محمد نصر</strong></td></tr>
+<tr><td><code dir="ltr">core/profile</code></td><td>نموذج بيانات ملف البيزنس الحي، حفظ الـ Facts بمصادرها وإصداراتها، الافتراضات، العملات، وسجل القرارات.</td><td><strong>محمد نصر</strong></td></tr>
+<tr><td><code dir="ltr">core/orchestrator</code></td><td>الـ <code dir="ltr">StateGraph</code> الحاكم لمسار الجلسة، إدارة الحالة، استدعاء الأدوات (المالي، الـ OR، البحث، الـ Playbooks)، وتنسيق البث.</td><td><strong>يوسف مصطفى</strong></td></tr>
+<tr><td><code dir="ltr">core/optimization</code></td><td><strong>محرّك بحوث العمليات (OR):</strong> صياغة المسائل المقيدة، تشغيل OR-Tools/HiGHS/CVXPY، حساب أسعار الظل، وتشخيص التعارضات.</td><td><strong>يوسف مصطفى + سمعان</strong></td></tr>
+<tr><td><code dir="ltr">core/engine</code></td><td><strong>محرّك الحسابات المالية:</strong> دوال Python نقية لاقتصاديات الطلب، المرتجعات، التعادل، القيمة الدائمة للعميل، والسيناريوهات الثلاثة.</td><td><strong>عمر حسين</strong></td></tr>
+<tr><td><code dir="ltr">core/gateway</code></td><td>طبقة الاتصال الموحدة بمزودي النماذج اللغوية، التبديل التلقائي (Fallback)، حساب التكلفة، وفلتر حجب البيانات الشخصية (<code dir="ltr">pii_filter</code>).</td><td><strong>محمد خيري</strong></td></tr>
+<tr><td><code dir="ltr">core/diagnostic</code></td><td>منطق التشخيص التفاعلي باللغتين EN/AR، استخلاص الحقائق المهيكلة، وتحديد مرحلة المشروع وعنق الزجاجة الأساسي.</td><td><strong>محمد خيري</strong></td></tr>
+<tr><td><code dir="ltr">core/playbooks</code></td><td>مخطط الـ Playbooks ثنائي اللغة، محرّك المطابقة والاختيار، وتوليد خطط الـ 3 خطوات ومؤشرات قياسها.</td><td><strong>محمد خيري + أمير</strong></td></tr>
+<tr><td><code dir="ltr">core/data</code></td><td>وحدة تحليل البيانات: استيراد وتنظيف جداول مبيعات العميل (<code dir="ltr">CSV/Excel</code>)، المؤشرات المرجعية للقطاعات، ومقاييس الأداء.</td><td><strong>أمير</strong></td></tr>
+<tr><td><code dir="ltr">core/trust</code></td><td>طبقة المصداقية والـ <code dir="ltr">Critic</code>: مطابقة الأرقام الواردة في شرح النموذج مع نتائج <code dir="ltr">engine</code> و<code dir="ltr">optimization</code> ومنع الهلوسة.</td><td><strong>جشوا</strong></td></tr>
+<tr><td><code dir="ltr">core/reports</code></td><td>محرّك المستندات الموحد: تحويل <code dir="ltr">ReportPayload</code> إلى ملفات <strong>PDF</strong> (عبر Playwright) وملفات <strong>Word <code dir="ltr">.docx</code></strong> (عبر docxtpl) باللغتين.</td><td><strong>عمر حسين</strong> (+ محمد طاهر ومحمود عمرو)</td></tr>
+<tr><td><code dir="ltr">core/research</code></td><td>جمع إشارات السوق والمنافسين (Google Places API، Google Trends، والإدخال المقارن المهيكل) وحساب مؤشر التشبّع.</td><td><strong>عمر حسين</strong></td></tr>
+<tr><td><code dir="ltr">evals/</code></td><td>منظومة التقييم الآلي المستمر (حالات ذهبية EN/AR، مقاييس الدقة الرقمية وجودة التوصيات، وبوابة فحص الـ CI).</td><td><strong>جشوا + أمير</strong></td></tr>
+<tr><td><code dir="ltr">infra/</code></td><td>إعدادات Docker، GitHub Actions CI/CD، مراقبة Sentry/Langfuse، النسخ الاحتياطي، واختبارات Playwright E2E.</td><td><strong>محمد طاهر</strong></td></tr>
+</tbody></table>
+<h3>4.2 هيكل المستودع الموحد (Repository Structure)</h3>
+<pre dir="ltr"><code>rita/
+├── apps/
+│   ├── web/                          # React 19 + TypeScript + Tailwind v4 (LTR/RTL)
+│   │   ├── src/i18n/                 # en.json, ar.json, locale formatters
+│   │   ├── src/design-system/        # Reusable bilingual UI primitives &amp; charts
+│   │   ├── src/stream/               # Typed SSE client, stream store, block memoizer
+│   │   ├── src/features/             # diagnostic, workspace, profile, simulator-or, reports, checkins
+│   │   └── src/api/                  # Auto-generated OpenAPI TypeScript client
+│   └── api/                          # FastAPI async application, SSE endpoints, auth, middlewares
+├── core/
+│   ├── profile/                      # SQLAlchemy models, Pydantic schemas, Fact versioning
+│   ├── orchestrator/                 # LangGraph state machine, node definitions, bilingual prompts
+│   ├── optimization/                 # OR-Tools / HiGHS / CVXPY models, solvers, shadow prices
+│   ├── engine/                       # Pure financial calculation modules + sensitivity matrices
+│   ├── gateway/                      # Multi-LLM provider router, token/cost tracker, pii_filter
+│   ├── diagnostic/                   # Question bank, fact extractor, stage/bottleneck classifier
+│   ├── playbooks/                    # YAML schema validator, rule+semantic selector
+│   ├── data/                         # Polars CSV/Excel analyzer, niche benchmarks
+│   ├── trust/                        # Numeric AST/regex verifier, provenance tagger, Critic pass
+│   ├── reports/                      # Payload builder, Playwright PDF renderer, docxtpl Word builder
+│   └── research/                     # Google Places, Trends signals, competitor saturation scorer
+├── content/
+│   ├── playbooks/                    # Bilingual YAML playbooks (en + ar)
+│   └── glossary/                     # Bilingual business terms dictionary (CAC, ROAS, Shadow Price...)
+├── evals/
+│   ├── golden_cases/                 # Bilingual benchmark cases (inputs + expected math/OR + rubric)
+│   ├── property_tests/               # Hypothesis mathematical &amp; OR invariant tests
+│   └── runner.py                     # Automated CI evaluation &amp; regression report generator
+├── infra/                            # Dockerfiles, GitHub Actions workflows, Supabase migrations
+└── docs/
+    ├── adr/                          # Architecture Decision Records (ADR-001 .. ADR-009)
+    └── specs/                        # API, SSE protocol, and OR mathematical specifications</code></pre>
+<hr>
+<h2>5. هندسة الفرونت إند، البث اللحظي (Streaming)، وتجربة الـ UI/UX</h2>
+<p>بما أن انطباع العميل الاحترافي يتكون بالكامل على الواجهة، فإن <strong>الفرونت إند والـ UI/UX وحدة متكاملة</strong> تُبنى وفق المعايير التالية:</p>
+<figure class="diagram"><img src="file:///c:/Users/jomo4/OneDrive/Desktop/Rita/docs/assets/diag_3_streaming_or.png" alt="مسار البث اللحظي والتكامل بين الـ AI ومحرّك الـ OR"><figcaption>مسار البث اللحظي والتكامل بين الـ AI ومحرّك الـ OR</figcaption></figure>
+<h3>5.1 بروتوكول البث اللحظي متعدد القنوات (Typed Multi-Channel SSE Protocol)</h3>
+<p>بدلًا من إرسال نص خام فقط، يفتح الفرونت إند اتصال <code dir="ltr">POST /api/v1/sessions/{id}/stream</code> عبر <code dir="ltr">@microsoft/fetch-event-source</code> ويستقبل <strong>أحداثًا مهيكلة بأنواع صريحة (Typed Events)</strong> تجعل الواجهة تنبض بالحياة:</p>
+<pre dir="ltr"><code>{&quot;event&quot;: &quot;stage.update&quot;, &quot;data&quot;: {&quot;step&quot;: &quot;optimization&quot;, &quot;status&quot;: &quot;running&quot;, &quot;label_en&quot;: &quot;Solving optimal budget allocation...&quot;, &quot;label_ar&quot;: &quot;جاري حساب التوزيع الأمثل للميزانية...&quot;}}
+{&quot;event&quot;: &quot;profile.patch&quot;, &quot;data&quot;: {&quot;facts_updated&quot;: [{&quot;key&quot;: &quot;monthly_budget&quot;, &quot;value&quot;: 3000, &quot;currency&quot;: &quot;USD&quot;, &quot;type&quot;: &quot;user_data&quot;}]}}
+{&quot;event&quot;: &quot;engine.result&quot;, &quot;data&quot;: {&quot;net_margin_per_order&quot;: 14.2, &quot;breakeven_cpa&quot;: 11.36, &quot;scenarios&quot;: {&quot;pessimistic&quot;: -420, &quot;base&quot;: 2150, &quot;optimistic&quot;: 4890}}}
+{&quot;event&quot;: &quot;or.result&quot;, &quot;data&quot;: {&quot;status&quot;: &quot;OPTIMAL&quot;, &quot;objective_uplift_pct&quot;: 19.4, &quot;allocations&quot;: [{&quot;channel&quot;: &quot;meta_retargeting&quot;, &quot;current&quot;: 600, &quot;optimal&quot;: 1150}], &quot;binding_constraint&quot;: &quot;weekly_fulfilment_capacity&quot;}}
+{&quot;event&quot;: &quot;text.delta&quot;, &quot;data&quot;: {&quot;delta&quot;: &quot;Based on your 400 orders/week fulfilment limit, shifting **$550** to...&quot;}}
+{&quot;event&quot;: &quot;trust.verified&quot;, &quot;data&quot;: {&quot;verified_numbers&quot;: 7, &quot;unverified_numbers&quot;: 0, &quot;badges_attached&quot;: true}}
+{&quot;event&quot;: &quot;stream.done&quot;, &quot;data&quot;: {&quot;message_id&quot;: &quot;msg_94f2&quot;, &quot;latency_ms&quot;: 2340, &quot;report_ready&quot;: true}}</code></pre>
+<h3>5.2 قواعد الأداء الفائق في واجهة الـ Streaming (Frontend Engineering Rules)</h3>
+<ul>
+<li><strong>تجزئة وتثبيت كتل الـ Markdown (60fps Block Memoization):</strong> أثناء تدفق <code dir="ltr">text.delta</code> بسرعة عالية، يتم تقسيم الرسالة إلى فقرات؛ الفقرات المكتملة تُثبّت بـ <code dir="ltr">React.memo</code> ولا يُعاد رسم سوى الفقرة الأخيرة النشطة، مما يمنع أي بطء أو استهلاك للمعالج حتى في التقارير الطويلة.</li>
+<li><strong>التمرير الذكي غير المزعج (Smart Scroll Anchoring):</strong> يتابع الشات النزول تلقائيًا طالما المستخدم في أسفل المحادثة، ويتوقف فورًا إذا حرّك المستخدم الشاشة للأعلى لقراءة فقرة سابقة، مع إظهار زر عائم صغير (<code dir="ltr">↓ متابعة القراءة</code>).</li>
+<li><strong>التحكم الكامل والاستمرارية (Abort, Retry &amp; Reconnect):</strong> زر <strong>Stop Generating</strong> يفعّل <code dir="ltr">AbortController</code> لإيقاف استهلاك التوكنز في الباك إند فورًا مع الاحتفاظ بالجزء المكتوب، ومعرف <code dir="ltr">Last-Event-ID</code> يسمح باستكمال البث لو انقطع اتصال الموبايل لحظيًا.</li>
+<li><strong>ثنائية الاتجاه الذكية (BiDi Perfection):</strong> حتى لو كانت واجهة التطبيق بالإنجليزية وكتب المستخدم جملة بالعربية (أو العكس، أو نصًا عربيًا يتخلله أرقام ومعادلات ومصطلحات إنجليزية مثل <code dir="ltr">CAC</code> و<code dir="ltr">ROAS</code>)، تُضبط الفقرات بـ <code dir="ltr">dir=&quot;auto&quot;</code> وتُعزل الأرقام والعملات بـ <code dir="ltr">unicode-bidi: isolate</code> و<code dir="ltr">tabular-nums</code> لضمان عدم انقلاب ترتيب الأرقام أو العلامات الحسابية أبدًا.</li>
+<li><strong>تصميم الشاشة المقسومة (Split-Screen Workbench):</strong></li>
+<li><strong>على الديسكتوب:</strong> المحادثة الذكية تشغل 42% من الشاشة، والـ 58% الأخرى مساحة عمل تفاعلية حيّة (تبويبات: <strong>Business Profile</strong> • <strong>Financial &amp; OR Simulator</strong> • <strong>3-Step Action Plan</strong> • <strong>Report Preview</strong>) تتحدث تلقائيًا بمجرد وصول أحداث <code dir="ltr">profile.patch</code> و<code dir="ltr">or.result</code>.</li>
+<li><strong>على الموبايل:</strong> شريط تنقل سفلي أنيق بـ إشعار نقطي نابض يخبر المستخدم بتحديث أرقامه أو جاهزية خطته أثناء المحادثة.</li>
+</ul>
+<hr>
+<h2>6. محرّك بحوث العمليات والحلول المثلى (<code dir="ltr">core/optimization</code> — OR Engine)</h2>
+<p>هذا المحرّك (بقيادة <strong>يوسف مصطفى</strong> و<strong>سمعان</strong>) ينقل ريتا من أداة &quot;تحسب ماذا لو&quot; إلى مستشار رياضي يجيب عن السؤال الأصعب: <strong>&quot;ما هو القرار الأمثل الممكن ضمن قيودي الفعلية؟&quot;</strong></p>
+<h3>6.1 الفرق الجوهري بين المحرّك المالي ومحرّك الـ OR داخل ريتا</h3>
+<table>
+<thead><tr><th>المقارنة</th><th>المحرّك المالي (<code dir="ltr">core/engine</code>)</th><th>محرّك بحوث العمليات (<code dir="ltr">core/optimization</code>)</th></tr></thead>
+<tbody>
+<tr><td><strong>نوع السؤال</strong></td><td>وصفي / محاكاة (<em>&quot;لو صرفت 2000$ ونسبة المرتجعات 20%، كم سأربح؟&quot;</em>)</td><td>توجيهي / تحسين رياضي (<em>&quot;معي 2000$ وطاقتي 300 طلب ومخزوني محدود، كيف أوزع الميزانية والأسعار لأعظّم صافي الربح؟&quot;</em>)</td></tr>
+<tr><td><strong>المدخلات</strong></td><td>افتراضات ثابتة يختارها المستخدم</td><td>متغيرات قرار + دالة هدف (تعظيم ربح / تقليل تكلفة أو مخاطرة) + قيود واقعية</td></tr>
+<tr><td><strong>التقنية</strong></td><td>معادلات جبرية ومصفوفات NumPy</td><td><code dir="ltr">Google OR-Tools</code> (<code dir="ltr">GLOP</code>/<code dir="ltr">PDLP</code>/<code dir="ltr">CP-SAT</code>)، <code dir="ltr">SciPy HiGHS</code> (MILP)، و<code dir="ltr">CVXPY</code></td></tr>
+<tr><td><strong>المخرج الإضافي</strong></td><td>جداول ربح وخسارة ونقطة تعادل</td><td><strong>الحل الأمثل المضمون</strong> + نسبة الزيادة عن الوضع الحالي (<code dir="ltr">Optimal Uplift</code>) + <strong>أسعار الظل (Shadow Prices)</strong> لتحديد القيد الخانق</td></tr>
+</tbody></table>
+<h3>6.2 النماذج الرياضية الأربعة المعتمدة في الـ MVP</h3>
+<h4>النموذج الأول: التخصيص الأمثل لميزانية التسويق والقنوات (<code dir="ltr">BudgetAllocationModel</code> — LP / Piecewise-Linear Convex)</h4>
+<ul>
+<li><strong>متغيرات القرار:</strong> المبلغ المخصص $x_c$ لكل قناة تسويقية أو شريحة حملات $c \in C$ (مثل: إعلانات الاستحواذ، إعادة الاستهداف، حملات البحث، تنشيط عملاء واتساب الحاليين).</li>
+<li><strong>دالة الهدف:</strong> تعظيم صافي الربح التشغيلي الشهري بعد خصم تكلفة البضاعة، الشحن، رسوم الدفع عند الاستلام، خسائر المرتجعات الخاصة بكل قناة، وتكلفة الإعلانات:</li>
+</ul>
+<div class="math-box" dir="ltr">\max_{x} \sum_{c \in C} \left( m_c \cdot f_c(x_c) - x_c \right) - F_{\text{fixed}}</div>
+<p>  حيث تُنمذج دالة الاستجابة المتناقصة $f_c(x_c)$ (Diminishing Returns) عبر شرائح خطية مقطعية محدبة (Piecewise-Linear Concave Segments) لضمان إيجاد الحل الأمثل العالمي في أقل من <code dir="ltr">30ms</code>.</p>
+<ul>
+<li><strong>القيود:</strong> سقف الميزانية الكلية $\sum_c x_c \le B_{\max}$، حدود الإنفاق الدنيا والقصوى لكل قناة، قيد السيولة النقدية المتاحة لتمويل البضاعة والشحن قبل التحصيل، وقيد الطاقة القصوى للتجهيز والشحن أسبوعيًا.</li>
+</ul>
+<h4>النموذج الثاني: تحسين التسعير ومزيج المنتجات والباقات (<code dir="ltr">PricingAndProductMixModel</code> — MILP)</h4>
+<ul>
+<li>يحدد المزيج الأمثل للمنتجات أو العروض الترويجية (Bundles / Free-shipping threshold) الذي يعظّم إجمالي هامش المساهمة، مع مراعاة حد أدنى لهامش الربح، تأثير السعر على معدل التحويل ونسبة المرتجعات، والكميات المتوفرة في المخزون.</li>
+</ul>
+<h4>النموذج الثالث: تخطيط المخزون وإعادة الطلب تحت قيد السيولة (<code dir="ltr">InventoryCashflowModel</code> — MILP / Newsvendor)</h4>
+<ul>
+<li>حيوي جدًا للمتاجر الإلكترونية، التجزئة، <strong>والصيدليات</strong>: يحدد الكمية المثلى لإعادة الطلب $q_i$ لكل صنف (SKU) ضمن سيولة نقدية محدودة $\sum_i c_i q_i \le W_{\text{cash}}$، مع احترام <strong>الحد الأدنى لطلب المورد (Supplier MOQ)</strong> عبر متغيرات ثنائية $y_i \in \{0,1\}$ بحيث $q_i \ge \text{MOQ}_i \cdot y_i$، وقيود المساحة أو الصلاحية، وتقليل خسارة نفاد المخزون للأصناف عالية الربحية.</li>
+</ul>
+<h4>النموذج الرابع: التوزيع الأمثل لطاقة فريق المبيعات والمتابعة (<code dir="ltr">SalesCapacityModel</code> — LP / Assignment)</h4>
+<ul>
+<li>يوزع ساعات عمل فريق البيع/خدمة العملاء المحدودة بين مهام (تأكيد طلبات الدفع عند الاستلام عالية القيمة، متابعة السلات المتروكة، وإعادة تنشيط العملاء السابقين) لتعظيم الإيراد المؤكد الفعلي.</li>
+</ul>
+<h3>6.3 الجسر الآمن بين الـ AI ومحرّك الـ OR + تشخيص الاستحالة</h3>
+<ul>
+<li><strong>ممنوع توليد كود Solver عشوائي في الإنتاج:</strong> الـ Orchestrator يختار قالب النموذج المعتمد ويملأ كائن Pydantic صارم (<code dir="ltr">OptimizationRequest</code>) من أرقام ملف البيزنس.</li>
+<li><strong>استخراج البصائر الذهبية (Shadow Prices / Dual Values):</strong> المحرّك يعيد القيم الثنائية للقيود النشطة، فتستطيع ريتا أن تقول لصاحب البيزنس بدقة غير مسبوقة: <em>&quot;زيادة ميزانية الإعلانات الآن لن تزيد ربحك دولارًا واحدًا لأن قيد طاقة التغليف هو القيد الخانق؛ بينما رفع طاقة التجهيز بمقدار 50 طلبًا أسبوعيًا سيرفع صافي ربحك بمقدار 1,180$&quot;</em>.</li>
+<li><strong>التعامل الذكي مع الأهداف المستحيلة (Infeasibility Relaxation):</strong> إذا طلب المستخدم هدف ربح مستحيل ضمن ميزانيته الحالية، لا تعيد ريتا رسالة خطأ جافة؛ بل يشغّل المحرّك نموذج ارتخاء بمتغيرات مرنة (Elastic Slack Variables) ليخبره بالضبط: <em>&quot;هدفك غير ممكن بالميزانية الحالية؛ أقرب حل ممكن يحقق X، أو تحتاج لرفع الميزانية بحد أدنى Y أو خفض المرتجعات إلى Z% للوصول لهدفك&quot;</em>.</li>
+</ul>
+<hr>
+<h2>7. محرّك المستندات المزدوج (<code dir="ltr">core/reports</code> — PDF &amp; Word <code dir="ltr">.docx</code>) ونموذج البيانات</h2>
+<figure class="diagram"><img src="file:///c:/Users/jomo4/OneDrive/Desktop/Rita/docs/assets/diag_5_data_reports.png" alt="ملف البيزنس الحي ومحرّك توليد ملفات PDF و Word"><figcaption>ملف البيزنس الحي ومحرّك توليد ملفات PDF و Word</figcaption></figure>
+<h3>7.1 لماذا نبني محرّكي PDF و Word معًا من نفس المصدر؟</h3>
+<ul>
+<li><strong>ملف الـ PDF:</strong> وثيقة عرض تنفيذية ثابتة وأنيقة (مناسبة للإرسال الفوري على واتساب/الإيميل، العرض على الشركاء أو المستثمرين، والقراءة السريعة من الموبايل).</li>
+<li><strong>ملف الـ Word (<code dir="ltr">.docx</code>):</strong> وثيقة عمل حية وقابلة للتعديل الكامل؛ يحتاجها صاحب البيزنس أو المدير المالي أو فريق التسويق للتعديل على الجداول، إضافة ملاحظات داخلية، أو تكييف خطة العمل.</li>
+</ul>
+<h3>7.2 التصميم الهندسي لمحرّك <code dir="ltr">core/reports</code></h3>
+<ul>
+<li><strong>حمولة موحدة متحققة (<code dir="ltr">Verified ReportPayload</code>):</strong> تمر كل البيانات أولًا عبر <code dir="ltr">core/trust</code> للتأكد من وجود أصل لكل رقم، ثم تُبنى حمولة واحدة تحتوي على: الملخص التشخيصي، جداول السيناريوهات الثلاثة، جدول مقارنة الحل الأمثل من الـ OR، خطة الـ 3 خطوات، الرسوم البيانية المولدة بدقة 300 DPI، وحواشي المصادر، مع تحديد لغة التصدير (<code dir="ltr">locale: &quot;en&quot; | &quot;ar&quot;</code>).</li>
+<li><strong>مسار توليد الـ PDF (<code dir="ltr">Playwright Headless Chromium</code>):</strong></li>
+<li>قوالب HTML5 مخصصة للطباعة بـ CSS <code dir="ltr">@page</code> تضبط الهوامش، الترويسة والتذييل (شعار ريتا، اسم الشركة، التاريخ، رقم الصفحة)، وتمنع انقسام الجداول أو البطاقات في منتصف الصفحة (<code dir="ltr">break-inside: avoid</code>).</li>
+<li>يضمن عرض الخطوط الإنجليزية والعربية المتصلة والرسوم المتجهة <code dir="ltr">SVG</code> بجودة مطبعية متطابقة تمامًا مع شاشة الويب.</li>
+<li><strong>مسار توليد الـ Word (<code dir="ltr">docxtpl</code> + <code dir="ltr">python-docx</code>):</strong></li>
+<li>قالبان هندسيان معتمدان: <code dir="ltr">master_en.docx</code> (اتجاه فقرات وجداول LTR) و<code dir="ltr">master_ar.docx</code> (مضبوط بخصائص OpenXML الأصلية <code dir="ltr">&lt;w:bidi/&gt;</code> للفقرات و<code dir="ltr">&lt;w:bidiVisual/&gt;</code> للجداول لمنع انقلاب الأعمدة في برنامج Microsoft Word).</li>
+<li>جميع الجداول المالية وجداول الـ OR تُنشأ كجداول Word أصلية قابلة للتحرير والنسخ وليست صورًا صماء، مع إدراج الرسوم البيانية كصور عالية الدقة بعناوين توضيحية.</li>
+</ul>
+<hr>
+<h2>8. العقود البرمجية الأساسية (Core Data &amp; API Contracts)</h2>
+<h3>8.1 هيكل الحقيقة الموثقة في ملف البيزنس (<code dir="ltr">Fact</code> Schema)</h3>
+<pre dir="ltr"><code>{
+  &quot;fact_id&quot;: &quot;fct_01j9x8k2&quot;,
+  &quot;business_id&quot;: &quot;biz_77a1&quot;,
+  &quot;key&quot;: &quot;cod_return_rate&quot;,
+  &quot;value&quot;: 0.22,
+  &quot;unit&quot;: &quot;ratio&quot;,
+  &quot;provenance_type&quot;: &quot;user_data&quot;,
+  &quot;source_ref&quot;: &quot;Diagnostic session #1 — user input&quot;,
+  &quot;confidence&quot;: 0.95,
+  &quot;as_of&quot;: &quot;2026-12-01&quot;,
+  &quot;version&quot;: 2
+}</code></pre>
+<div class="callout">القيم المسموحة لحقل <code dir="ltr">provenance_type</code> محصورة برمجيًا في: <code dir="ltr">user_data</code> | <code dir="ltr">sourced</code> | <code dir="ltr">computed</code> | <code dir="ltr">optimized</code> | <code dir="ltr">estimated</code>.</div>
+<h3>8.2 هيكل الـ Playbook ثنائي اللغة (<code dir="ltr">content/playbooks/*.yaml</code>)</h3>
+<pre dir="ltr"><code>id: cod-whatsapp-confirmation
+version: 2
+niche: [ecommerce, retail]
+when:
+  stage: [first_customers, growth]
+  bottleneck: [high_return_rate, low_net_margin]
+  channels: [whatsapp, meta_ads]
+required_facts: [monthly_orders, avg_order_value, cod_return_rate]
+linked_or_model: sales_capacity_allocation
+locales:
+  en:
+    title: &quot;Automated &amp; Tiered WhatsApp COD Order Confirmation&quot;
+    why: &quot;Reduces unconfirmed shipments and courier return losses on high-risk orders.&quot;
+    steps:
+      - &quot;Segment orders above threshold AOV for personal WhatsApp confirmation within 15 minutes.&quot;
+      - &quot;Send structured confirmation + delivery-window template before dispatch.&quot;
+      - &quot;Track confirmed-to-delivered ratio separately by ad campaign.&quot;
+  ar:
+    title: &quot;تأكيد طلبات الدفع عند الاستلام عبر واتساب بنظام الشرائح&quot;
+    why: &quot;يقلل الشحنات الوهمية وخسائر الشحن المرتجع في الطلبات عالية المخاطرة.&quot;
+    steps:
+      - &quot;فصل الطلبات الأعلى من متوسط السلة لتأكيد سريع خلال 15 دقيقة.&quot;
+      - &quot;إرسال رسالة تأكيد مهيكلة بموعد التسليم قبل تسليم الطلب لشركة الشحن.&quot;
+      - &quot;قياس نسبة التسليم الفعلي لكل حملة إعلانية على حدة.&quot;
+success_metric: cod_return_rate
+evidence_status: field_tested</code></pre>
+<h3>8.3 الواجهات البرمجية الرئيسية (<code dir="ltr">apps/api</code> — v1 Endpoints)</h3>
+<table>
+<thead><tr><th>الطريقة</th><th>المسار</th><th>الوظيفة</th></tr></thead>
+<tbody>
+<tr><td><code dir="ltr">POST</code></td><td><code dir="ltr">/api/v1/businesses</code></td><td>إنشاء ملف بيزنس جديد مع تحديد اللغة والعملة والقطاع</td></tr>
+<tr><td><code dir="ltr">GET / PATCH</code></td><td><code dir="ltr">/api/v1/businesses/{id}/profile</code></td><td>قراءة أو تعديل حقائق ملف البيزنس الحي مع حفظ الإصدار</td></tr>
+<tr><td><code dir="ltr">POST</code></td><td><code dir="ltr">/api/v1/businesses/{id}/uploads/analyze</code></td><td>رفع ملف مبيعات <code dir="ltr">CSV/Excel</code> واستخلاص مؤشرات مجمّعة آمنة عبر Polars</td></tr>
+<tr><td><code dir="ltr">POST</code></td><td><code dir="ltr">/api/v1/sessions/{id}/stream</code></td><td>نقطة البث اللحظي الرئيسية (<code dir="ltr">Typed SSE</code>) للحوار والتشخيص والتوصيات</td></tr>
+<tr><td><code dir="ltr">POST</code></td><td><code dir="ltr">/api/v1/businesses/{id}/compute</code></td><td>تشغيل المحرّك المالي على السيناريوهات الثلاثة ومصفوفة الحساسية</td></tr>
+<tr><td><code dir="ltr">POST</code></td><td><code dir="ltr">/api/v1/businesses/{id}/optimize</code></td><td>تشغيل نموذج الـ OR المحدد وإرجاع الحل الأمثل وأسعار الظل</td></tr>
+<tr><td><code dir="ltr">GET / PATCH</code></td><td><code dir="ltr">/api/v1/businesses/{id}/plan</code></td><td>استعراض وتحديث حالة خطوات التنفيذ الثلاث</td></tr>
+<tr><td><code dir="ltr">POST</code></td><td><code dir="ltr">/api/v1/businesses/{id}/check-ins</code></td><td>تسجيل المتابعة الأسبوعية وإعادة معايرة الخطة والأرقام</td></tr>
+<tr><td><code dir="ltr">POST</code></td><td><code dir="ltr">/api/v1/businesses/{id}/reports/export</code></td><td>توليد تقرير احترافي بصيغة <code dir="ltr">pdf</code> أو <code dir="ltr">docx</code> باللغة المختارة (<code dir="ltr">en</code> / <code dir="ltr">ar</code>)</td></tr>
+</tbody></table>
+<hr>
+<h2>9. هيكلة الفريق (10 أعضاء) — الأدوار، المسؤوليات، والمخرجات المطلوبة</h2>
+<figure class="diagram"><img src="file:///c:/Users/jomo4/OneDrive/Desktop/Rita/docs/assets/diag_4_org_squads.png" alt="هيكل الفريق وتوزيع المسؤوليات والملكية"><figcaption>هيكل الفريق وتوزيع المسؤوليات والملكية</figcaption></figure>
+<p>تم توزيع الفريق الفعلي المكوّن من <strong>10 أعضاء</strong> على <strong>4 وحدات متكاملة</strong> بحيث يغطي كل جزء من المعمارية مالك واضح ومسؤول مباشر عن نتائجه:</p>
+<h3>أولًا: فريق الذكاء الاصطناعي، بحوث العمليات (OR)، وتحليل البيانات (5 أعضاء)</h3>
+<h4>1. يوسف مصطفى — قائد الذكاء الاصطناعي والوكيل وقائد بحوث العمليات (AI, Agent &amp; OR Lead)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> القيادة التقنية لمسار الذكاء والقرار؛ تصميم وبناء <code dir="ltr">core/orchestrator</code> (الـ StateGraph، تدفق الحالات، تكامل الأدوات، جودة الحوار بالإنجليزية والعربية)، وقيادة تصميم وصياغة النماذج الرياضية في <code dir="ltr">core/optimization</code> مع سمعان، واعتماد العقود المشتركة مع قائد الباك إند (محمد نصر).</li>
+<li><strong>المخرجات المباشرة:</strong> <code dir="ltr">core/orchestrator</code> شغال بالكامل • المواصفات الرياضية لنماذج الـ OR الأربعة • جسر الربط بين الـ Agent ومحرّك الـ OR • مراجعة القرارات المعمارية (ADRs).</li>
+<li><strong>مقياس النجاح:</strong> زمن بدء البث <code dir="ltr">&lt; 1.5s</code>، دقة اختيار الأداة المناسبة <code dir="ltr">&gt; 95%</code>، وتكامل سلس بين الشرح اللغوي والحلول الرياضية المثلى.</li>
+</ul>
+<h4>2. سمعان — شريك قيادة بحوث العمليات ومهندس قرار وذكاء اصطناعي (OR Co-Lead &amp; Decision Engineer)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> البناء الفعلي والاختبار الرياضي الصارم لمحرّك <code dir="ltr">core/optimization</code> باستخدام <code dir="ltr">OR-Tools</code> و<code dir="ltr">SciPy HiGHS</code> و<code dir="ltr">CVXPY</code> (تخصيص الميزانية، التسعير والمزيج، المخزون والسيولة، وطاقة المبيعات)، وبناء مشخّص عدم القابلية للحل (<code dir="ltr">Infeasibility Relaxation</code>) وحساب أسعار الظل (<code dir="ltr">Shadow Prices</code>)، مع إمكانية الاستعانة بمستشار OR خارجي للمراجعة المتخصصة عند الحاجة.</li>
+<li><strong>المخرجات المباشرة:</strong> مكتبة <code dir="ltr">core/optimization</code> كاملة ومستقلة • اختبارات خصائص رياضية (<code dir="ltr">Hypothesis</code>) تغطي 100% من القيود والحالات الحدية • معايرة النماذج على بيانات عملاء الـ Beta.</li>
+<li><strong>مقياس النجاح:</strong> زمن حل أي مسألة <code dir="ltr">&lt; 100ms</code>، صفر حلول تكسر القيود، وتفسير رياضي واضح لكل حالة تعارض.</li>
+</ul>
+<h4>3. محمد خيري — مهندس الذكاء الاصطناعي والـ Gateway والـ Playbooks (AI Engineer — Gateway, Diagnostic &amp; Playbooks)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> بناء <code dir="ltr">core/gateway</code> (تعدد المزودين، بث التوكنز، تسجيل التكلفة، وفلتر حجب البيانات الشخصية <code dir="ltr">pii_filter</code>)، وبناء <code dir="ltr">core/diagnostic</code> (التشخيص التفاعلي ثنائي اللغة EN/AR واستخلاص الحقائق)، ومحرّك اختيار وتخصيص الـ Playbooks (<code dir="ltr">core/playbooks</code>) وذكاء المتابعة الأسبوعية.</li>
+<li><strong>المخرجات المباشرة:</strong> <code dir="ltr">core/gateway</code> + <code dir="ltr">pii_filter</code> • <code dir="ltr">core/diagnostic</code> باللغتين • محرّك مطابقة الـ Playbooks المتكيف • خطوة الشرح اللغوي للأرقام.</li>
+<li><strong>مقياس النجاح:</strong> صفر تسريب لبيانات شخصية خارج النظام، ودقة استخلاص الحقائق من حوار المستخدم <code dir="ltr">&gt; 90%</code> بالإنجليزية والعربية.</li>
+</ul>
+<h4>4. جشوا — مهندس الذكاء الاصطناعي وقائد طبقة الثقة والتقييم (AI Engineer — Trust, Critic &amp; Evals Lead)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> بناء <code dir="ltr">core/trust</code> (استخراج كل رقم يظهر في رد النموذج ومطابقته برمجيًا مع مخرجات <code dir="ltr">engine</code> و<code dir="ltr">optimization</code>، إرفاق أوسمة المصادر، وبناء وكيل المراجعة <code dir="ltr">Critic</code>)، وقيادة منظومة التقييم الآلي <code dir="ltr">evals/</code> في الـ CI باللغتين EN وAR. <strong>يمتلك صلاحية إيقاف النشر (Quality Gatekeeper)</strong> إذا تراجعت مقاييس الدقة.</li>
+<li><strong>المخرجات المباشرة:</strong> <code dir="ltr">core/trust</code> والـ Critic • إطار التقييم الآلي <code dir="ltr">evals/</code> مع 25+ حالة ذهبية ثنائية اللغة • تقرير جودة أسبوعي للفريق.</li>
+<li><strong>مقياس النجاح:</strong> <strong>صفر أرقام مخترعة (Zero Numeric Hallucinations)</strong> في التقارير والردود النهائية.</li>
+</ul>
+<h4>5. أمير — مهندس الذكاء الاصطناعي وقائد تحليل البيانات والـ Playbooks (AI &amp; Data Analysis Lead)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> يمثل ركيزة <strong>تحليل البيانات المدمجة داخل فريق الـ AI</strong>؛ يبني <code dir="ltr">core/data</code> لتنظيف وتحليل ملفات مبيعات العميل (<code dir="ltr">CSV/Excel</code> عبر Polars)، ويصمم المؤشرات القياسية والأرقام المرجعية للقطاعات، ويهيكل الـ Playbooks الـ 15 باللغتين EN/AR بالتعاون مع مينا والخبير الخارجي، ويبني لوحة تحليلات المنتج (<code dir="ltr">PostHog</code>) والحالات المرجعية مع جشوا.</li>
+<li><strong>المخرجات المباشرة:</strong> محلل بيانات ملفات العملاء الآمن • 15 Playbook مهيكلة بصيغة YAML ثنائية اللغة + قاموس المصطلحات • لوحة مقاييس المنتج والتحويل.</li>
+<li><strong>مقياس النجاح:</strong> قدرة النظام على هضم ملفات مبيعات غير منظمة في ثوانٍ، وجودة عملية عالية للـ Playbooks ترفع تقييم الخبراء فوق <code dir="ltr">4.2 / 5</code>.</li>
+</ul>
+<hr>
+<h3>ثانيًا: فريق الباك إند، المحركات الحتمية، والمنصة (3 أعضاء)</h3>
+<h4>6. محمد نصر — قائد الباك إند ومهندس المعمارية (Backend Lead &amp; System Architect)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> قيادة <code dir="ltr">apps/api</code> و<code dir="ltr">core/profile</code>؛ تصميم قاعدة بيانات PostgreSQL وسياسات العزل الأمني <code dir="ltr">RLS</code>، بناء خادم البث اللحظي عالي الكفاءة (<code dir="ltr">Typed SSE Streaming Server</code>) مع دعم الإلغاء والاستئناف، بناء خدمات ملف البيزنس الحي والافتراضات والمتابعة الأسبوعية والمدفوعات، ومراجعة العقود البرمجية.</li>
+<li><strong>المخرجات المباشرة:</strong> <code dir="ltr">core/profile</code> + Migrations • <code dir="ltr">apps/api</code> موثق بالكامل بـ OpenAPI 3.1 • خادم SSE Streaming مستقر • نظام المتابعة الأسبوعية وطابور المراجعة.</li>
+<li><strong>مقياس النجاح:</strong> استقرار الـ API فوق <code dir="ltr">99.5%</code>، عزل تام لبيانات الشركات، وعقد OpenAPI نظيف يولّد كود الفرونت إند آليًا بلا أخطاء.</li>
+</ul>
+<h4>7. عمر حسين — مهندس الباك إند والمحرك المالي ومحرك المستندات (Backend Engineer — Financial Engine, PDF/Word &amp; Research)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> بناء <code dir="ltr">core/engine</code> (المحرّك المالي الحتمي بكل معادلاته والسيناريوهات الثلاثة ومصفوفة الحساسية)، وبناء <strong>محرّك توليد المستندات <code dir="ltr">core/reports</code></strong> لتصدير ملفات <strong>PDF</strong> (عبر Playwright) وملفات <strong>Word <code dir="ltr">.docx</code></strong> القابلة للتعديل (عبر <code dir="ltr">docxtpl</code> و<code dir="ltr">python-docx</code>) باللغتين EN/AR، بالإضافة إلى وحدة بحث المنافسين <code dir="ltr">core/research</code> (Google Places &amp; Trends).</li>
+<li><strong>المخرجات المباشرة:</strong> <code dir="ltr">core/engine</code> بتغطية اختبارات 100% • محرّك تصدير PDF ثنائي اللغة • محرّك تصدير Word (<code dir="ltr">.docx</code>) ثنائي اللغة • <code dir="ltr">core/research</code>.</li>
+<li><strong>مقياس النجاح:</strong> صفر أخطاء حسابية، وملفات PDF وWord احترافية خالية تمامًا من أي تشوه في الحروف العربية أو الجداول الإنجليزية.</li>
+</ul>
+<h4>8. محمد طاهر — مهندس المنصة والـ DevOps وجسر التكامل (Platform/DevOps &amp; Full-Stack Integration Engineer)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> إدارة البنية التحتية <code dir="ltr">infra/</code> (إعداد Monorepo، خطوط GitHub Actions CI/CD، البيئات Staging/Production، ربط المراقبة Sentry وLangfuse، الأمان وRate Limiting، والنسخ الاحتياطي)، <strong>بالإضافة لدور حيوي كجسر Full-Stack يساند محمود عمرو (بنسبة 35–40%)</strong> في ربط عميل الـ OpenAPI، بناء قوالب HTML الخاصة بالتقارير، لوحة المراجعة الداخلية، واختبارات Playwright E2E الشاملة.</li>
+<li><strong>المخرجات المباشرة:</strong> CI/CD ونشر آلي • بيئة إنتاج مؤمنة ومراقبة • اختبارات E2E باللغتين • مساندة تنفيذية في مكونات الواجهة وقوالب التقارير.</li>
+<li><strong>مقياس النجاح:</strong> نشر تلقائي موثوق خلال دقائق، وتغطية كاملة للمسار الحرج باختبارات E2E.</li>
+</ul>
+<hr>
+<h3>ثالثًا: وحدة الفرونت إند وتجربة المستخدم (UI/UX &amp; Streaming Frontend)</h3>
+<h4>9. محمود عمرو — قائد الفرونت إند وتجربة المستخدم (Frontend &amp; UI/UX Lead)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> قيادة التصميم البصري وتجربة المستخدم (<code dir="ltr">UI/UX</code> في Figma + Design System) وبناء <code dir="ltr">apps/web</code> بـ React وTypeScript وTailwind v4؛ يشمل ذلك: التخطيط ثنائي اللغة (<code dir="ltr">EN LTR</code> أساسي + <code dir="ltr">AR RTL</code> متكافئ)، واجهة المحادثة الداعمة للـ <strong>Streaming اللحظي</strong>، الشاشة المقسومة لملف البيزنس الحي، لوحة المحاكاة المالية والـ <strong>OR التفاعلية</strong> (Sliders ورسوم المقارنة)، ومعاينة التصدير.</li>
+<li><strong>المخرجات المباشرة:</strong> نظام تصميم ثنائي اللغة في Figma والكود • واجهة الـ Streaming الاحترافية • شاشات التشخيص والملف والمحاكي المالي/الـ OR والمتابعة.</li>
+<li><strong>مقياس النجاح:</strong> واجهة بمستوى المنتجات العالمية (60fps أثناء البث، استجابة فورية للـ Sliders، وتجربة موبايل وديسكتوب متقنة باللغتين).</li>
+</ul>
+<div class="callout"><strong>تنبيه تنظيمي مهم لقائد المشروع:</strong> نظرًا لأن الفرونت إند يشمل الـ UI/UX والـ Streaming واللغتين والرسوم التفاعلية، فقد خصصنا <strong>محمد طاهر</strong> لمساندة <strong>محمود عمرو</strong> في ربط الـ API وقوالب التقارير ولوحة الإدارة والاختبارات؛ وإذا رغبتم في مضاعفة سرعة الواجهة أكثر، يمكن أيضًا إشراك أحد مهندسي الفريق ممن يمتلك خبرة React/TypeScript في سبرنت 1 و2 لبناء مكونات الرسوم البيانية.</div>
+<hr>
+<h3>رابعًا: المنتج، العملاء، والشراكات والمهام الخارجية (1 عضو + مستشارون)</h3>
+<h4>10. مينا — قائد المنتج والعملاء والعمليات الخارجية (Product, Clients &amp; External Operations Lead)</h4>
+<ul>
+<li><strong>المسؤولية والالتزام:</strong> المسؤول الأول عن كل ما خارج الكود؛ استقطاب وإدارة <strong>8–10 شركاء تصميم</strong> من الأسبوع الأول ثم <strong>20–30 عميلًا في الـ Beta المدفوعة</strong>، عقد جلسات الاستماع الأسبوعية ونقل احتياجات السوق للفريق، قيادة اختبار التسعير والتحصيل في بوابة 2 والـ Beta، التعاقد والتنسيق مع <strong>خبير التسويق/المبيعات الخارجي</strong> (لمراجعة الـ Playbooks) ومع <strong>المحامي المتخصص</strong> لإغلاق ملف الامتثال القانوني (قانون 151/2020 واتفاقيات الخصوصية).</li>
+<li><strong>المخرجات المباشرة:</strong> قائمة الشركاء وعملاء الـ Beta • ملاحظات أسبوعية موثقة للعملاء • قرارات البوابتين 1 و2 • اتفاقيات الخصوصية والشروط المعتمدة قانونيًا • سجل الإيرادات الفعلية.</li>
+<li><strong>مقياس النجاح:</strong> التزام 8+ شركاء تصميم نشطين، نجاح بوابة الدفع الفعلي في الأسبوع 7، وإدخال 20–30 عميلًا مدفوعًا في الـ Beta.</li>
+</ul>
+<hr>
+<h2>10. نظام العمل الهندسي، بوابات القرار، والقرارات المعمارية (ADRs)</h2>
+<h3>10.1 إيقاع التنفيذ الأسبوعي وضبط الجودة</h3>
+<ul>
+<li><strong>السبرنت (3 أسابيع):</strong> يبدأ بتثبيت مهام كل فرد، وينتهي بـ <strong>عرض حي (Live Demo) على Staging</strong> باللغتين الإنجليزية والعربية، ويُجرّب مباشرة مع شركاء التصميم.</li>
+<li><strong>مراجعة الكود (Code Review Policy):</strong> لا يُدمج أي PR على <code dir="ltr">main</code> بدون موافقة مراجع واحد على الأقل؛ وتحتاج تعديلات <code dir="ltr">core/engine</code> و<code dir="ltr">core/optimization</code> و<code dir="ltr">core/trust</code> والعقود المشتركة إلى <strong>موافقة قائد الوحدة + اختبارات آلية خضراء 100%</strong>.</li>
+<li><strong>بوابات القرار الحاسمة (Project Gates):</strong></li>
+<li><strong>بوابة 1 (نهاية الأسبوع 4):</strong> التحقق من أن شركاء التصميم أنهوا التشخيص في أقل من 8–10 دقائق وفهموا خطة الـ 3 خطوات باللغتين.</li>
+<li><strong>بوابة 2 (نهاية الأسبوع 7 — بوابة الدفع):</strong> عرض باقة التأسيس (تشخيص + نموذج مالي + حل أمثل بالـ OR + تقرير PDF/Word) بسعر حقيقي؛ المعيار المقترح هو دفع <strong>30% على الأقل</strong> من الشركاء المستهدفين قبل التوسع للمرحلة التالية.</li>
+<li><strong>بوابة الجاهزية للإطلاق (نهاية الأسبوع 10):</strong> صفر أخطاء حسابية أو أرقام غير موثقة على 25+ حالة في <code dir="ltr">evals/</code>، واجتياز اختبار الحمل ومراجعة الأمان والخصوصية.</li>
+</ul>
+<h3>10.2 سجل القرارات المعمارية المطلوبة في أول أسبوعين (ADRs)</h3>
+<table>
+<thead><tr><th>الكود</th><th>القرار المطلوب توثيقه</th><th>المسؤولون</th><th>الموعد النهائي</th></tr></thead>
+<tbody>
+<tr><td><code dir="ltr">ADR-001</code></td><td>اختيار النموذج اللغوي الأساسي والرديف بعد اختبار الدقة والسرعة والتكلفة بالإنجليزية والعربية</td><td>يوسف مصطفى + محمد خيري + جشوا</td><td>الأسبوع 1</td></tr>
+<tr><td><code dir="ltr">ADR-002</code></td><td>تثبيت بروتوكول أحداث الـ <code dir="ltr">Typed SSE Streaming</code> بين FastAPI وReact</td><td>محمد نصر + محمود عمرو + يوسف مصطفى</td><td>الأسبوع 1</td></tr>
+<tr><td><code dir="ltr">ADR-003</code></td><td>اعتماد مكتبات الـ OR (<code dir="ltr">OR-Tools</code> + <code dir="ltr">HiGHS</code> + <code dir="ltr">CVXPY</code>) وحدود زمن الحل لكل نموذج</td><td>يوسف مصطفى + سمعان</td><td>الأسبوع 1</td></tr>
+<tr><td><code dir="ltr">ADR-004</code></td><td>اختيار بيئة الاستضافة وموقع تخزين قواعد البيانات والملفات بما يتوافق مع قانون حماية البيانات</td><td>محمد طاهر + محمد نصر + مينا</td><td>الأسبوع 1</td></tr>
+<tr><td><code dir="ltr">ADR-005</code></td><td>تثبيت معمارية <code dir="ltr">core/reports</code> لتوليد الـ PDF (Playwright) والـ Word (<code dir="ltr">docxtpl</code>) باللغتين</td><td>عمر حسين + محمد طاهر + محمود عمرو</td><td>الأسبوع 1</td></tr>
+<tr><td><code dir="ltr">ADR-006</code></td><td>سياسة حجب البيانات الشخصية (<code dir="ltr">PII Anonymization</code>) ومعالجة ملفات مبيعات العملاء</td><td>محمد خيري + أمير + مينا</td><td>الأسبوع 2</td></tr>
+</tbody></table>
+<hr>
+<h2>11. القائمة الكاملة للمهام (Master Task Breakdown) وتوزيع الأفراد</h2>
+<p><strong>طريقة قراءة الجداول:</strong></p>
+<ul>
+<li>أول اسم <strong>بخط عريض</strong> في خانة <code dir="ltr">الفريق المكلف</code> هو <strong>المسؤول الأول (Task Owner)</strong> عن تسليم المهمة، وبقية الأسماء مشاركون معه.</li>
+<li>الرقم بين القوسين يمثل <strong>أيام العمل التقديرية</strong> لكل شخص خلال المرحلة.</li>
+<li>تم تخطيط سعة كل فرد بنسبة <strong>75% إلى 85%</strong> من أيام العمل المتاحة، لترك مساحة صحية لمراجعة الكود (PR Reviews)، اجتماعات التنسيق، وجلسات العملاء.</li>
+</ul>
+<h3>المرحلة التأسيسية (Foundation) (أسبوع 0–1 — السعة المتاحة: 10 أيام عمل/شخص)</h3>
+<p><strong>هدف المرحلة:</strong> تثبيت العقود المشتركة، إعداد Monorepo والبيئات، تصميم نظام الواجهة ثنائي اللغة (EN LTR / AR RTL)، تحديد نماذج الـ OR والمعادلات المالية، وبدء مينا في استقطاب شركاء التصميم.</p>
+<table>
+<thead><tr><th>الكود</th><th>المسار</th><th>المهمة التفصيلية</th><th>الفريق المكلف (أيام العمل)</th><th>عدد الأفراد</th><th>يعتمد على</th><th>المخرج الأساسي (Deliverable)</th></tr></thead>
+<tbody>
+<tr><td><code dir="ltr">F-01</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>اجتماع الانطلاق واعتماد الوثيقة التقنية والعقود المشتركة ولوحة المهام</td><td><strong>يوسف مصطفى</strong> (1)، محمد نصر (1)، مينا (1)، محمود عمرو (1)</td><td>4</td><td><code dir="ltr">-</code></td><td>وثيقة معتمدة + لوحة مهام</td></tr>
+<tr><td><code dir="ltr">F-02</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>حسم القطاع الأول (النيش) ومعايير بوابتي القرار والتسعير المبدئي</td><td><strong>مينا</strong> (2)، يوسف مصطفى (1)، أمير (1)</td><td>3</td><td><code dir="ltr">F-01</code></td><td>وثيقة قرار النيش والبوابات</td></tr>
+<tr><td><code dir="ltr">F-03</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>بناء قائمة 50 بيزنس مرشح وإجراء أول محادثات لشركاء التصميم + اتفاق الخصوصية</td><td><strong>مينا</strong> (5)، أمير (1)</td><td>2</td><td><code dir="ltr">F-02</code></td><td>قائمة المرشحين + نموذج اتفاق البيانات</td></tr>
+<tr><td><code dir="ltr">F-04</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>التعاقد مع مستشار التسويق/المبيعات وتحديد أول 12 Playbook ثنائية اللغة (EN/AR)</td><td><strong>مينا</strong> (2)، أمير (2)، مستشار خارجي (2)</td><td>3</td><td><code dir="ltr">F-02</code></td><td>خطة الـ Playbooks المعتمدة</td></tr>
+<tr><td><code dir="ltr">F-05</code></td><td>المنصة وCI/CD والأمان والجودة الشاملة</td><td>إعداد Monorepo (Turborepo + uv + Ruff + TypeScript) وقواعد فحص الكود</td><td><strong>محمد طاهر</strong> (2)، محمد نصر (1)</td><td>2</td><td><code dir="ltr">-</code></td><td>مستودع كود جاهز</td></tr>
+<tr><td><code dir="ltr">F-06</code></td><td>المنصة وCI/CD والأمان والجودة الشاملة</td><td>إعداد GitHub Actions CI (Lint + Typecheck + Pytest + Vitest) والبيئات (Local/Staging)</td><td><strong>محمد طاهر</strong> (3)</td><td>1</td><td><code dir="ltr">F-05</code></td><td>CI/CD Pipeline شغال</td></tr>
+<tr><td><code dir="ltr">F-07</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>تصميم Schema ملف البيزنس الحي (Postgres/Supabase) بدعم تعدد اللغات والعملات + Migrations</td><td><strong>محمد نصر</strong> (4)، يوسف مصطفى (1)</td><td>2</td><td><code dir="ltr">F-05</code></td><td>core/profile Schema + ERD</td></tr>
+<tr><td><code dir="ltr">F-08</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>بناء هيكل FastAPI + المصادقة (JWT/RLS) + بروتوكول Typed SSE Streaming + توليد OpenAPI Client</td><td><strong>محمد نصر</strong> (4)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">F-07</code></td><td>apps/api + SSE Protocol Spec</td></tr>
+<tr><td><code dir="ltr">F-09</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>مقارنة مزودي النماذج اللغوية في الإنجليزية والعربية المصرية واستخلاص البيانات + ADR-001</td><td><strong>محمد خيري</strong> (3)، جشوا (2)، يوسف مصطفى (1)</td><td>3</td><td><code dir="ltr">-</code></td><td>ADR-001 + نتائج المقارنة</td></tr>
+<tr><td><code dir="ltr">F-10</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>بناء LLM Gateway v0 (تعدد المزودين، Streaming Chunks، حساب التكلفة، فلتر PII الأولي)</td><td><strong>محمد خيري</strong> (4)</td><td>1</td><td><code dir="ltr">F-09</code></td><td>core/gateway v0</td></tr>
+<tr><td><code dir="ltr">F-11</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>تصميم معمارية الـ StateGraph / Orchestrator وعقود الأدوات (Engine + OR + Playbooks)</td><td><strong>يوسف مصطفى</strong> (3)، محمد خيري (2)</td><td>2</td><td><code dir="ltr">F-07</code></td><td>مواصفات core/orchestrator</td></tr>
+<tr><td><code dir="ltr">F-12</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>تحديد حالات الـ OR للـ MVP وصياغة النماذج الرياضية (تخصيص الميزانية، التسعير، المخزون) + اختيار الـ Solvers</td><td><strong>يوسف مصطفى</strong> (2)، سمعان (5)، عمر حسين (1)</td><td>3</td><td><code dir="ltr">-</code></td><td>وثيقة النماذج الرياضية للـ OR</td></tr>
+<tr><td><code dir="ltr">F-13</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>إعداد بيئة core/optimization (OR-Tools + SciPy HiGHS + CVXPY) وبناء النموذج الأولي التجريبي</td><td><strong>سمعان</strong> (3)، يوسف مصطفى (0.5)</td><td>2</td><td><code dir="ltr">F-12</code></td><td>core/optimization Skeleton</td></tr>
+<tr><td><code dir="ltr">F-14</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>توثيق معادلات المحرك المالي (Unit Economics, COD, Break-even, 3 Scenarios) وبناء النواة</td><td><strong>عمر حسين</strong> (5)، أمير (1)، مستشار خارجي (1)</td><td>3</td><td><code dir="ltr">F-02</code></td><td>core/engine v0 + اختبارات أولية</td></tr>
+<tr><td><code dir="ltr">F-15</code></td><td>محرك المستندات (PDF &amp; Word .docx)</td><td>تصميم معمارية توليد المستندات الموحدة (ReportPayload → Playwright PDF + docxtpl Word) باللغتين</td><td><strong>عمر حسين</strong> (3)، محمد طاهر (1)</td><td>2</td><td><code dir="ltr">-</code></td><td>ADR-006 + هيكل core/reports</td></tr>
+<tr><td><code dir="ltr">F-16</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>تصميم صيغة الـ Playbooks ثنائية اللغة (EN/AR YAML Schema) + أداة التحقق + خطة مقاييس المنتج</td><td><strong>أمير</strong> (4)، جشوا (2)</td><td>2</td><td><code dir="ltr">F-04</code></td><td>Playbook Validator + خطة البيانات</td></tr>
+<tr><td><code dir="ltr">F-17</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>بناء هيكل التقييم الآلي (evals/) وتجهيز أول 6 حالات اختبار مرجعية (EN + AR)</td><td><strong>جشوا</strong> (5)، أمير (1)</td><td>2</td><td><code dir="ltr">F-09</code></td><td>evals/ Harness v0</td></tr>
+<tr><td><code dir="ltr">F-18</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>بناء Design System ثنائي اللغة (EN LTR + AR RTL) بـ Tailwind Logical CSS + الخطوط + Wireframes الشاشات</td><td><strong>محمود عمرو</strong> (5)</td><td>1</td><td><code dir="ltr">-</code></td><td>Figma Design System + Wireframes</td></tr>
+<tr><td><code dir="ltr">F-19</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>تأسيس مشروع apps/web (React + TS + Vite + i18next + shadcn/ui + Layout متجاوب للموبايل والديسكتوب)</td><td><strong>محمود عمرو</strong> (4)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">F-08</code></td><td>apps/web Foundation (EN/AR)</td></tr>
+</tbody></table>
+<h3>سبرنت 1: الهيكل الشغال والـ Streaming ثنائي اللغة (أسابيع 2–4 — السعة المتاحة: 15 أيام عمل/شخص)</h3>
+<p><strong>هدف المرحلة:</strong> رحلة كاملة شغالة بـ Streaming لحظي باللغتين (تشخيص ← ملف البيزنس الحي ← حسابات أولية ← خطة 3 خطوات) وتجربتها مع أول شركاء تصميم. <strong>بوابة 1</strong> في نهاية السبرنت.</p>
+<table>
+<thead><tr><th>الكود</th><th>المسار</th><th>المهمة التفصيلية</th><th>الفريق المكلف (أيام العمل)</th><th>عدد الأفراد</th><th>يعتمد على</th><th>المخرج الأساسي (Deliverable)</th></tr></thead>
+<tbody>
+<tr><td><code dir="ltr">S1-01</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>إنجاز خدمة ملف البيزنس الحي (Facts بالمصادر، الإصدارات، العملات، وتاريخ التعديلات)</td><td><strong>محمد نصر</strong> (5)</td><td>1</td><td><code dir="ltr">F-07</code></td><td>core/profile v1 كامل</td></tr>
+<tr><td><code dir="ltr">S1-02</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>بناء خادم الـ Streaming الفعلي بـ Typed SSE (أحداث المراحل، النصوص، تحديثات الملف، الإلغاء Abort)</td><td><strong>محمد نصر</strong> (5)</td><td>1</td><td><code dir="ltr">F-08</code></td><td>SSE Streaming Server</td></tr>
+<tr><td><code dir="ltr">S1-03</code></td><td>المنصة وCI/CD والأمان والجودة الشاملة</td><td>تطبيق سياسات عزل البيانات (Row-Level Security) + ربط Sentry و Langfuse لمراقبة الأداء والتكلفة</td><td><strong>محمد طاهر</strong> (3)، محمد نصر (2)</td><td>2</td><td><code dir="ltr">S1-01</code></td><td>RLS + لوحة المراقبة</td></tr>
+<tr><td><code dir="ltr">S1-04</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>بناء الـ Orchestrator v1 (StateGraph مع حفظ الحالة في Postgres ودعم البث اللحظي للأحداث)</td><td><strong>يوسف مصطفى</strong> (6)، محمد خيري (2)</td><td>2</td><td><code dir="ltr">F-11</code></td><td>core/orchestrator v1</td></tr>
+<tr><td><code dir="ltr">S1-05</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>بناء محرك التشخيص التفاعلي ثنائي اللغة (EN/AR) واستخلاص الـ Facts وتصنيف المرحلة والمشكلة</td><td><strong>محمد خيري</strong> (6)، يوسف مصطفى (2)</td><td>2</td><td><code dir="ltr">S1-04</code></td><td>core/diagnostic (EN/AR)</td></tr>
+<tr><td><code dir="ltr">S1-06</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>تطوير فلتر حماية البيانات الشخصية (PII Scrubber) قبل إرسال أي نص للنموذج اللغوي</td><td><strong>محمد خيري</strong> (3)، جشوا (1)</td><td>2</td><td><code dir="ltr">F-10</code></td><td>pii_filter مختبر</td></tr>
+<tr><td><code dir="ltr">S1-07</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>بناء محرك اختيار وتخصيص الـ Playbooks v1 + صياغة خطة الـ 3 خطوات باللغتين</td><td><strong>جشوا</strong> (5)، محمد خيري (2)</td><td>2</td><td><code dir="ltr">F-16</code></td><td>core/playbooks v1</td></tr>
+<tr><td><code dir="ltr">S1-08</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>تجهيز ومراجعة أول 5 Playbooks كاملة بالإنجليزية والعربية + قاموس مصطلحات البيزنس المبسط</td><td><strong>أمير</strong> (5)، مينا (1)، مستشار خارجي (3)</td><td>3</td><td><code dir="ltr">F-16</code></td><td>5 Bilingual Playbooks + Glossary</td></tr>
+<tr><td><code dir="ltr">S1-09</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>بناء محلل ملفات بيانات العميل (CSV/Excel Ingestion &amp; Cleaning بـ Polars) لاستخلاص المؤشرات المجمعة</td><td><strong>أمير</strong> (5)، عمر حسين (1)</td><td>2</td><td><code dir="ltr">S1-01</code></td><td>محلل بيانات المبيعات الآمن</td></tr>
+<tr><td><code dir="ltr">S1-10</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>استكمال المحرك المالي v1 (هوامش الربح، تأثير المرتجعات، نقطة التعادل) + اختبارات وحدة شاملة</td><td><strong>عمر حسين</strong> (7)</td><td>1</td><td><code dir="ltr">F-14</code></td><td>core/engine v1 (تغطية 100%)</td></tr>
+<tr><td><code dir="ltr">S1-11</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>ربط Endpoints الحسابات والافتراضات بالمحرك المالي وتجربة Google Places API للمنافسين</td><td><strong>عمر حسين</strong> (4)، محمد نصر (1)</td><td>2</td><td><code dir="ltr">S1-10</code></td><td>/compute &amp; /assumptions + Places Spike</td></tr>
+<tr><td><code dir="ltr">S1-12</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>بناء نموذج الـ OR الأول: التخصيص الأمثل لميزانية التسويق والقنوات تحت قيود السيولة والطاقة (LP/Convex)</td><td><strong>سمعان</strong> (8)، يوسف مصطفى (4)</td><td>2</td><td><code dir="ltr">F-13</code></td><td>BudgetAllocationModel + اختبارات</td></tr>
+<tr><td><code dir="ltr">S1-13</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>تصميم مشخص عدم القابلية للحل (Infeasibility Relaxation) وحساب أسعار الظل (Shadow Prices) لتفسير الاختناقات</td><td><strong>سمعان</strong> (4)، يوسف مصطفى (2)</td><td>2</td><td><code dir="ltr">S1-12</code></td><td>Infeasibility &amp; Sensitivity Solver</td></tr>
+<tr><td><code dir="ltr">S1-14</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>بناء واجهة المحادثة الاحترافية الداعمة للـ Streaming (60fps Markdown، شريط المراحل الحي، زر الإيقاف، EN/AR)</td><td><strong>محمود عمرو</strong> (6)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">S1-02</code></td><td>Streaming Chat Workspace</td></tr>
+<tr><td><code dir="ltr">S1-15</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>بناء شاشة التشخيص الموجّه + اللوحة الجانبية الحية لملف البيزنس وعلامات المصادر (Split-View)</td><td><strong>محمود عمرو</strong> (6)، محمد طاهر (3)</td><td>2</td><td><code dir="ltr">S1-01</code></td><td>شاشات التشخيص والملف الحي</td></tr>
+<tr><td><code dir="ltr">S1-16</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>بناء شاشة خطة الـ 3 خطوات التالية ومكون شرح المصطلحات التفاعلي</td><td><strong>محمد طاهر</strong> (3)، محمود عمرو (1)</td><td>2</td><td><code dir="ltr">S1-07</code></td><td>شاشة الخطة + Glossary UI</td></tr>
+<tr><td><code dir="ltr">S1-17</code></td><td>المنصة وCI/CD والأمان والجودة الشاملة</td><td>إعداد النشر التلقائي على Staging + أول اختبار E2E بـ Playwright للرحلة باللغتين EN و AR</td><td><strong>محمد طاهر</strong> (3)</td><td>1</td><td><code dir="ltr">F-06</code></td><td>Staging CD + E2E v0</td></tr>
+<tr><td><code dir="ltr">S1-18</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>توسيع مجموعة التقييم إلى 12 حالة ثنائية اللغة وتشغيلها ليليًا في الـ CI</td><td><strong>جشوا</strong> (6)، أمير (2)</td><td>2</td><td><code dir="ltr">F-17</code></td><td>evals/ v1 + تقرير الجودة الأول</td></tr>
+<tr><td><code dir="ltr">S1-19</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>إتمام التعاقد مع 8–10 شركاء تصميم وعقد الجلسات الأسبوعية + اختبار قابلية الاستخدام الأول + بوابة 1</td><td><strong>مينا</strong> (11)، محمود عمرو (1)، أمير (1)</td><td>3</td><td><code dir="ltr">F-03</code></td><td>8–10 شركاء نشطين + قرار بوابة 1</td></tr>
+</tbody></table>
+<h3>سبرنت 2: المحرك المالي + محرك الـ OR + الثقة + PDF/Word (أسابيع 5–7 — السعة المتاحة: 15 أيام عمل/شخص)</h3>
+<p><strong>هدف المرحلة:</strong> تشغيل المحرك المالي الكامل + <strong>محرك الـ OR v1 (تخصيص الميزانية والقيود)</strong> + طبقة الثقة والـ Critic + توليد تقارير <strong>PDF و Word (.docx)</strong> باللغتين. <strong>بوابة 2 (إثبات الدفع)</strong> في نهاية السبرنت.</p>
+<table>
+<thead><tr><th>الكود</th><th>المسار</th><th>المهمة التفصيلية</th><th>الفريق المكلف (أيام العمل)</th><th>عدد الأفراد</th><th>يعتمد على</th><th>المخرج الأساسي (Deliverable)</th></tr></thead>
+<tbody>
+<tr><td><code dir="ltr">S2-01</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>تطوير المحرك المالي v2: السيناريوهات الثلاثة، مصفوفة الحساسية، ROAS التعادل، وتعدد العملات</td><td><strong>عمر حسين</strong> (5)</td><td>1</td><td><code dir="ltr">S1-10</code></td><td>core/engine v2</td></tr>
+<tr><td><code dir="ltr">S2-02</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>ربط محرك الـ OR بالـ Orchestrator كأداة قرار رسمية + مقارنة (الوضع الحالي مقابل الحل الأمثل Optimal Uplift)</td><td><strong>يوسف مصطفى</strong> (5)، سمعان (5)</td><td>2</td><td><code dir="ltr">S1-12</code></td><td>OR Tool Integration + API</td></tr>
+<tr><td><code dir="ltr">S2-03</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>بناء نموذج الـ OR الثاني: تحسين التسعير ومزيج المنتجات والباقات تحت قيود الهامش والمرتجعات (MILP)</td><td><strong>سمعان</strong> (7)، يوسف مصطفى (3)</td><td>2</td><td><code dir="ltr">S1-13</code></td><td>PricingAndMixModel مختبر</td></tr>
+<tr><td><code dir="ltr">S2-04</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>بناء خطوة التفسير الذكي للأرقام والحلول المثلى بالعربية والإنجليزية بدون توليد أي أرقام جديدة</td><td><strong>محمد خيري</strong> (4)، يوسف مصطفى (2)</td><td>2</td><td><code dir="ltr">S2-01</code></td><td>Financial &amp; OR Explainer</td></tr>
+<tr><td><code dir="ltr">S2-05</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>بناء طبقة الثقة (core/trust): استخراج كل رقم في رد النموذج ومطابقته آليًا بمخرجات المحرك والـ OR</td><td><strong>جشوا</strong> (6)، محمد نصر (1)</td><td>2</td><td><code dir="ltr">S2-02</code></td><td>Numeric Provenance Verifier</td></tr>
+<tr><td><code dir="ltr">S2-06</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>بناء وكيل المراجعة (Critic v1): فحص منطقية التوصيات وجودة اللغة وإعادة التوليد عند الرفض</td><td><strong>جشوا</strong> (5)، يوسف مصطفى (2)</td><td>2</td><td><code dir="ltr">S2-05</code></td><td>core/trust Critic v1</td></tr>
+<tr><td><code dir="ltr">S2-07</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>كتابة ومراجعة وهيكلة الـ Playbooks من 6 إلى 15 (EN + AR) وتغذيتها بنتائج شركاء التصميم</td><td><strong>أمير</strong> (7)، مينا (2)، مستشار خارجي (5)</td><td>3</td><td><code dir="ltr">S1-08</code></td><td>15 Playbook ثنائية اللغة</td></tr>
+<tr><td><code dir="ltr">S2-08</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>تطوير محرك اختيار الـ Playbooks v2 لاكتشاف البيانات الناقصة وسؤال المستخدم عنها تلقائيًا</td><td><strong>محمد خيري</strong> (5)، أمير (2)</td><td>2</td><td><code dir="ltr">S1-07</code></td><td>Adaptive Playbook Selector</td></tr>
+<tr><td><code dir="ltr">S2-09</code></td><td>محرك المستندات (PDF &amp; Word .docx)</td><td>بناء محرك توليد الـ PDF ثنائي اللغة بـ Playwright (قوالب LTR و RTL، رسوم SVG، ترقيم وترويسة احترافية)</td><td><strong>عمر حسين</strong> (4)، محمد طاهر (4)، محمود عمرو (1)</td><td>3</td><td><code dir="ltr">F-15</code></td><td>PDF Generator (EN/AR)</td></tr>
+<tr><td><code dir="ltr">S2-10</code></td><td>محرك المستندات (PDF &amp; Word .docx)</td><td>بناء محرك توليد ملفات Word (.docx) القابلة للتعديل بـ docxtpl و python-docx (جداول أصلية ودعم RTL/LTR كامل)</td><td><strong>عمر حسين</strong> (5)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">F-15</code></td><td>Word (.docx) Generator (EN/AR)</td></tr>
+<tr><td><code dir="ltr">S2-11</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>بناء Endpoints التقارير والتخزين السحابي وروابط المشاركة المؤمنة + تسجيل حالة الباقات والمدفوعات</td><td><strong>محمد نصر</strong> (6)</td><td>1</td><td><code dir="ltr">S2-09</code></td><td>Endpoints التقارير والمدفوعات</td></tr>
+<tr><td><code dir="ltr">S2-12</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>بناء شاشة المحاكاة المالية والـ OR التفاعلية (Sliders فورية، قيود الميزانية، رسوم مقارنة الحل الأمثل)</td><td><strong>محمود عمرو</strong> (8)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">S2-02</code></td><td>Financial &amp; OR Workbench UI</td></tr>
+<tr><td><code dir="ltr">S2-13</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>بناء واجهة معاينة وتصدير التقارير (PDF &amp; Word) باللغتين + تحسين زمن الـ Onboarding لأقل من 8 دقائق</td><td><strong>محمود عمرو</strong> (4)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">S2-10</code></td><td>واجهة التصدير + Onboarding سريع</td></tr>
+<tr><td><code dir="ltr">S2-14</code></td><td>المنصة وCI/CD والأمان والجودة الشاملة</td><td>تأمين الـ API (Rate Limiting، فحص المدخلات، تقوية فلتر PII، واختبارات اختراق أساسية)</td><td><strong>محمد طاهر</strong> (3)، محمد خيري (2)، محمد نصر (2)</td><td>3</td><td><code dir="ltr">S1-03</code></td><td>تقرير الأمان والـ Rate Limiting</td></tr>
+<tr><td><code dir="ltr">S2-15</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>توسيع التقييم إلى 18 حالة + إضافة اختبارات الخصائص الرياضية (Hypothesis) للمحرك والـ OR</td><td><strong>جشوا</strong> (3)، سمعان (1)، أمير (3)، مستشار خارجي (2)</td><td>4</td><td><code dir="ltr">S1-18</code></td><td>بوابة تقييم شاملة + Hypothesis Tests</td></tr>
+<tr><td><code dir="ltr">S2-16</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>بناء لوحة الإدارة الداخلية v0 لمراجعة التقارير ومتابعة تكلفة كل جلسة</td><td><strong>محمد نصر</strong> (3)، محمد طاهر (1)</td><td>2</td><td><code dir="ltr">S2-11</code></td><td>Admin Panel v0</td></tr>
+<tr><td><code dir="ltr">S2-17</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>جلسات شركاء التصميم + تقديم عرض باقة التأسيس الفعلي واختبار الدفع الحقيقي + قرار بوابة 2</td><td><strong>مينا</strong> (10)، يوسف مصطفى (1)، أمير (1)</td><td>3</td><td><code dir="ltr">S1-19</code></td><td>نتائج الدفع الفعلي + قرار بوابة 2</td></tr>
+</tbody></table>
+<h3>سبرنت 3: توسيع نماذج الـ OR + المتابعة + المنافسين + بوابة الجودة (أسابيع 8–10 — السعة المتاحة: 15 أيام عمل/شخص)</h3>
+<p><strong>هدف المرحلة:</strong> إضافة نماذج الـ OR المتقدمة (التسعير/المزيج والمخزون/السيولة) + المتابعة الأسبوعية + تحليل المنافسين + إغلاق بوابة التقييم (25+ حالة EN/AR) والجاهزية للإنتاج.</p>
+<table>
+<thead><tr><th>الكود</th><th>المسار</th><th>المهمة التفصيلية</th><th>الفريق المكلف (أيام العمل)</th><th>عدد الأفراد</th><th>يعتمد على</th><th>المخرج الأساسي (Deliverable)</th></tr></thead>
+<tbody>
+<tr><td><code dir="ltr">S3-01</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>بناء نموذج الـ OR الثالث: التخطيط الأمثل للمخزون وإعادة الطلب تحت قيد السيولة والحد الأدنى للطلب (MILP)</td><td><strong>سمعان</strong> (7)، يوسف مصطفى (4)</td><td>2</td><td><code dir="ltr">S2-03</code></td><td>InventoryCashflowModel (للمتاجر والصيدليات)</td></tr>
+<tr><td><code dir="ltr">S3-02</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>بناء نموذج الـ OR الرابع: توزيع طاقة فريق المبيعات والمتابعة على شرائح العملاء والطلبات</td><td><strong>سمعان</strong> (4)، يوسف مصطفى (2)</td><td>2</td><td><code dir="ltr">S3-01</code></td><td>SalesCapacityModel + توثيق الـ OR</td></tr>
+<tr><td><code dir="ltr">S3-03</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>بناء نظام المتابعة الأسبوعية (Weekly Check-ins، تحديث حالة الخطوات، مقارنة الأداء المتوقع بالفعلي)</td><td><strong>محمد نصر</strong> (6)</td><td>1</td><td><code dir="ltr">S2-11</code></td><td>Backend المتابعة الأسبوعية</td></tr>
+<tr><td><code dir="ltr">S3-04</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>بناء ذكاء المتابعة الأسبوعية: قراءة تغيرات الأرقام وإعادة تشغيل المحرك/الـ OR واقتراح تعديل المسار</td><td><strong>محمد خيري</strong> (5)، يوسف مصطفى (3)</td><td>2</td><td><code dir="ltr">S3-03</code></td><td>Weekly Co-Pilot Loop</td></tr>
+<tr><td><code dir="ltr">S3-05</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>بناء وحدة تحليل المنافسين وإشارات السوق (Google Places + Google Trends + إدخال يدوي ومؤشر التشبع)</td><td><strong>عمر حسين</strong> (6)، محمد نصر (1)</td><td>2</td><td><code dir="ltr">S1-11</code></td><td>core/research v1</td></tr>
+<tr><td><code dir="ltr">S3-06</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>دمج خطوة تحليل المنافسين والفجوات داخل الـ Orchestrator وتقارير PDF/Word باللغتين</td><td><strong>محمد خيري</strong> (4)، عمر حسين (2)</td><td>2</td><td><code dir="ltr">S3-05</code></td><td>تقرير المنافسين المدمج</td></tr>
+<tr><td><code dir="ltr">S3-07</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>بناء شاشة المتابعة الأسبوعية والخط الزمني لتطور البيزنس + شاشة مقارنة المنافسين</td><td><strong>محمود عمرو</strong> (7)، محمد طاهر (3)</td><td>2</td><td><code dir="ltr">S3-03</code></td><td>شاشات المتابعة والمنافسين</td></tr>
+<tr><td><code dir="ltr">S3-08</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>صقل تجربة المستخدم النهائية (Empty/Error/Skeleton states، التوافق التام على الموبايل، مراجعة نصوص EN/AR)</td><td><strong>محمود عمرو</strong> (5)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">S3-07</code></td><td>واجهة احترافية جاهزة للإطلاق</td></tr>
+<tr><td><code dir="ltr">S3-09</code></td><td>محرك المستندات (PDF &amp; Word .docx)</td><td>تحسين قوالب الـ PDF والـ Word (.docx) لتشمل نتائج الـ OR ومقارنة المنافسين ومراجعتها بصريًا</td><td><strong>عمر حسين</strong> (3)، محمود عمرو (1)</td><td>2</td><td><code dir="ltr">S2-10</code></td><td>قوالب تقارير v2 النهائية</td></tr>
+<tr><td><code dir="ltr">S3-10</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>الوصول إلى 25+ حالة تقييم ذهبية (EN/AR) وتفعيل بوابة منع التراجع (CI Eval Regression Gate)</td><td><strong>جشوا</strong> (7)، أمير (3)، مستشار خارجي (2)</td><td>3</td><td><code dir="ltr">S2-15</code></td><td>CI Quality Gate إلزامي</td></tr>
+<tr><td><code dir="ltr">S3-11</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>تحسين سرعة الاستجابة وتقليل تكلفة التوكنز (Prompt Caching + توجيه المهام البسيطة لنماذج أسرع)</td><td><strong>محمد خيري</strong> (3)، يوسف مصطفى (2)، جشوا (2)</td><td>3</td><td><code dir="ltr">S3-10</code></td><td>زمن وتكلفة محسّنة لكل تقرير</td></tr>
+<tr><td><code dir="ltr">S3-12</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>بناء لوحة مقاييس المنتج والأعمال (PostHog: التفعيل، إتمام التشخيص، التصدير، التحويل للدفع، الاحتفاظ)</td><td><strong>أمير</strong> (6)، محمد طاهر (1)</td><td>2</td><td><code dir="ltr">F-16</code></td><td>Product Analytics Dashboard</td></tr>
+<tr><td><code dir="ltr">S3-13</code></td><td>الباك إند وملف البيزنس والمحرك المالي</td><td>بناء طابور المراجعة البشرية السريعة للتقارير + سجل قرارات البيزنس داخل التطبيق</td><td><strong>محمد نصر</strong> (4)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">S2-16</code></td><td>Review Queue + Decision Log</td></tr>
+<tr><td><code dir="ltr">S3-14</code></td><td>المنصة وCI/CD والأمان والجودة الشاملة</td><td>تجهيز بيئة الإنتاج (Production) + النسخ الاحتياطي الآلي + التذكيرات المجدولة + اختبار الحمل والـ E2E الكامل</td><td><strong>محمد طاهر</strong> (5)، محمد نصر (1)</td><td>2</td><td><code dir="ltr">S2-14</code></td><td>Production Ready + Load Test</td></tr>
+<tr><td><code dir="ltr">S3-15</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>المراجعة القانونية النهائية (قانون 151/2020) واعتماد الشروط وسياسة الخصوصية + تجنيد 20–30 عميل للـ Beta</td><td><strong>مينا</strong> (11)، أمير (2)، مستشار خارجي (2)</td><td>3</td><td><code dir="ltr">S2-17</code></td><td>امتثال قانوني + قائمة عملاء الـ Beta</td></tr>
+<tr><td><code dir="ltr">S3-16</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>اجتماع مراجعة الجاهزية الشامل (Go / No-Go) مقابل معايير الجودة والسرعة والأمان</td><td><strong>يوسف مصطفى</strong> (1)، محمد نصر (1)، جشوا (1)، مينا (1)، محمود عمرو (1)، محمد طاهر (1)</td><td>6</td><td><code dir="ltr">S3-10</code></td><td>قرار الإطلاق للـ Beta</td></tr>
+</tbody></table>
+<h3>الإطلاق التجريبي المدفوع (Paid Beta) (أسابيع 11–12 — السعة المتاحة: 10 أيام عمل/شخص)</h3>
+<p><strong>هدف المرحلة:</strong> تشغيل 20–30 عميل بيدفعوا فعليًا، مراقبة الجودة والتكلفة يوميًا، وتجهيز خطة المرحلة الثانية (WhatsApp API والربط المباشر).</p>
+<table>
+<thead><tr><th>الكود</th><th>المسار</th><th>المهمة التفصيلية</th><th>الفريق المكلف (أيام العمل)</th><th>عدد الأفراد</th><th>يعتمد على</th><th>المخرج الأساسي (Deliverable)</th></tr></thead>
+<tbody>
+<tr><td><code dir="ltr">B-01</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>إدخال وتشغيل 20–30 عميل حقيقي في الـ Beta المدفوعة ومتابعة تحصيل الاشتراكات</td><td><strong>مينا</strong> (7)، أمير (2)</td><td>2</td><td><code dir="ltr">S3-16</code></td><td>20–30 عميل نشط ومدفوعات مسجلة</td></tr>
+<tr><td><code dir="ltr">B-02</code></td><td>تحليل البيانات والـ Playbooks والتقييم</td><td>مراجعة جودة التقارير الأولية ومراقبة دقة المحرك المالي والـ OR على بيانات العملاء الفعليين</td><td><strong>جشوا</strong> (5)، أمير (4)، سمعان (2)، مستشار خارجي (3)</td><td>4</td><td><code dir="ltr">B-01</code></td><td>صفر أخطاء رقمية في الإنتاج</td></tr>
+<tr><td><code dir="ltr">B-03</code></td><td>المنصة وCI/CD والأمان والجودة الشاملة</td><td>مناوبات الاستقرار والدعم التقني السريع وإغلاق أي أخطاء تظهر في الإنتاج</td><td><strong>محمد نصر</strong> (5)، عمر حسين (5)، محمد طاهر (5)، محمد خيري (4)</td><td>4</td><td><code dir="ltr">B-01</code></td><td>استقرار النظام &gt; 99.5%</td></tr>
+<tr><td><code dir="ltr">B-04</code></td><td>الفرونت إند والـ UI/UX والـ Streaming</td><td>مراقبة جلسات المستخدمين وتحسينات فورية في سلاسة الواجهة والـ Streaming والتقارير</td><td><strong>محمود عمرو</strong> (6)، محمد طاهر (2)</td><td>2</td><td><code dir="ltr">B-01</code></td><td>تحسينات UX فورية</td></tr>
+<tr><td><code dir="ltr">B-05</code></td><td>الـ Agent والـ Orchestrator واللغتين</td><td>تحويل الحالات الصعبة في الـ Beta إلى حالات تقييم جديدة وتحسين الـ Prompts والـ Playbooks</td><td><strong>يوسف مصطفى</strong> (4)، محمد خيري (4)، جشوا (3)</td><td>3</td><td><code dir="ltr">B-02</code></td><td>evals/ v3 + تحسين الدقة</td></tr>
+<tr><td><code dir="ltr">B-06</code></td><td>بحوث العمليات والحلول المثلى (OR)</td><td>ضبط معاملات الحساسية وحدود نماذج الـ OR بناءً على سلوك البيزنسات الحقيقية + توثيق حالات النجاح</td><td><strong>سمعان</strong> (6)، يوسف مصطفى (3)</td><td>2</td><td><code dir="ltr">B-02</code></td><td>معايرة نماذج الـ OR من السوق</td></tr>
+<tr><td><code dir="ltr">B-07</code></td><td>محرك المستندات (PDF &amp; Word .docx)</td><td>تحسينات قوالب التصدير (PDF / Word) بناءً على طلبات العملاء الفعليين وتوثيق المعمارية</td><td><strong>عمر حسين</strong> (3)، محمد نصر (3)، محمد طاهر (1)</td><td>3</td><td><code dir="ltr">B-01</code></td><td>قوالب نهائية + docs/Runbooks</td></tr>
+<tr><td><code dir="ltr">B-08</code></td><td>المنتج والعملاء والعمليات الخارجية</td><td>تقرير حصاد الـ Beta (الإيرادات، التكلفة، الاحتفاظ، أثر الـ OR) + خطة المرحلة الثانية (WhatsApp &amp; Integrations)</td><td><strong>مينا</strong> (3)، يوسف مصطفى (2)، أمير (3)، محمود عمرو (2)</td><td>4</td><td><code dir="ltr">B-01</code></td><td>تقرير نتائج الـ Beta وخطة المرحلة 2</td></tr>
+</tbody></table>
+<h3>ملخص المهام والجهد حسب مسار العمل (Workstreams Summary)</h3>
+<table>
+<thead><tr><th>مسار العمل</th><th>عدد المهام</th><th>إجمالي الجهد (يوم-شخص)</th><th>الأفراد الرئيسيون في المسار</th></tr></thead>
+<tbody>
+<tr><td><strong>المنتج والعملاء والعمليات الخارجية</strong></td><td>10</td><td>85</td><td>مينا (+ يوسف مصطفى وأمير في القرارات)</td></tr>
+<tr><td><strong>الـ Agent والـ Orchestrator واللغتين</strong></td><td>12</td><td>80</td><td>يوسف مصطفى + محمد خيري</td></tr>
+<tr><td><strong>بحوث العمليات والحلول المثلى (OR)</strong></td><td>9</td><td>75.5</td><td>يوسف مصطفى + سمعان</td></tr>
+<tr><td><strong>تحليل البيانات والـ Playbooks والتقييم</strong></td><td>13</td><td>112</td><td>أمير + جشوا (+ مستشار خارجي)</td></tr>
+<tr><td><strong>الباك إند وملف البيزنس والمحرك المالي</strong></td><td>13</td><td>74</td><td>محمد نصر + عمر حسين</td></tr>
+<tr><td><strong>محرك المستندات (PDF &amp; Word .docx)</strong></td><td>5</td><td>31</td><td>عمر حسين + محمد طاهر + محمود عمرو</td></tr>
+<tr><td><strong>الفرونت إند والـ UI/UX والـ Streaming</strong></td><td>10</td><td>73</td><td>محمود عمرو + محمد طاهر (مساندة Full-Stack)</td></tr>
+<tr><td><strong>المنصة وCI/CD والأمان والجودة الشاملة</strong></td><td>7</td><td>46</td><td>محمد طاهر + محمد نصر</td></tr>
+<tr><td><strong>الإجمالي الكلي</strong></td><td><strong>79 مهمة</strong></td><td><strong>576.5 يوم-شخص</strong></td><td><strong>10 أعضاء أساسيين + مستشار خارجي جزئي</strong></td></tr>
+</tbody></table>
+<h3>جدول توازن الأحمال لكل فرد عبر الـ 13 أسبوع (65 يوم عمل إجمالي)</h3>
+<table>
+<thead><tr><th>العضو والدور</th><th>التأسيس (10)</th><th>سبرنت 1 (15)</th><th>سبرنت 2 (15)</th><th>سبرنت 3 (15)</th><th>الـ Beta (10)</th><th>الإجمالي (من 65)</th></tr></thead>
+<tbody>
+<tr><td><strong>يوسف مصطفى (AI &amp; OR Lead)</strong></td><td>9.5</td><td>14</td><td>13</td><td>12</td><td>9</td><td><strong>57.5 يوم</strong> (88%)</td></tr>
+<tr><td><strong>سمعان (OR &amp; AI)</strong></td><td>8</td><td>12</td><td>13</td><td>11</td><td>8</td><td><strong>52 يوم</strong> (80%)</td></tr>
+<tr><td><strong>محمد خيري (AI/Gateway/Playbooks)</strong></td><td>9</td><td>13</td><td>11</td><td>12</td><td>8</td><td><strong>53 يوم</strong> (82%)</td></tr>
+<tr><td><strong>جشوا (AI/Trust &amp; Evals)</strong></td><td>9</td><td>12</td><td>14</td><td>10</td><td>8</td><td><strong>53 يوم</strong> (82%)</td></tr>
+<tr><td><strong>أمير (AI &amp; Data Analysis)</strong></td><td>10</td><td>13</td><td>13</td><td>11</td><td>9</td><td><strong>56 يوم</strong> (86%)</td></tr>
+<tr><td><strong>محمد نصر (Backend Lead)</strong></td><td>10</td><td>13</td><td>12</td><td>13</td><td>8</td><td><strong>56 يوم</strong> (86%)</td></tr>
+<tr><td><strong>عمر حسين (Backend/Engines &amp; Docs)</strong></td><td>9</td><td>12</td><td>14</td><td>11</td><td>8</td><td><strong>54 يوم</strong> (83%)</td></tr>
+<tr><td><strong>محمد طاهر (Platform &amp; Full-Stack)</strong></td><td>10</td><td>14</td><td>14</td><td>14</td><td>8</td><td><strong>60 يوم</strong> (92%)</td></tr>
+<tr><td><strong>محمود عمرو (Frontend &amp; UI/UX Lead)</strong></td><td>10</td><td>14</td><td>13</td><td>14</td><td>8</td><td><strong>59 يوم</strong> (91%)</td></tr>
+<tr><td><strong>مينا (Product &amp; External Ops)</strong></td><td>10</td><td>12</td><td>12</td><td>12</td><td>10</td><td><strong>56 يوم</strong> (86%)</td></tr>
+<tr><td><strong>مستشار خارجي (تسويق/OR)</strong></td><td>3</td><td>3</td><td>7</td><td>4</td><td>3</td><td><strong>20 يوم</strong> (بدوام جزئي)</td></tr>
+</tbody></table></body></html>

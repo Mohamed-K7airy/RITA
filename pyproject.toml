@@ -1,0 +1,45 @@
+[project]
+name = "rita"
+version = "0.1.0"
+description = "Rita (ريتا) — Bilingual AI Business Decision & OR Co-Pilot"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.9.0",
+    "sqlalchemy>=2.0.35",
+    "alembic>=1.13.0",
+    "langgraph>=0.2.0",
+    "litellm>=1.50.0",
+    "ortools>=9.11",
+    "scipy>=1.14.0",
+    "cvxpy>=1.5.0",
+    "polars>=1.9.0",
+    "numpy>=2.1.0",
+    "playwright>=1.48.0",
+    "docxtpl>=0.18.0",
+    "python-docx>=1.1.2",
+    "pyyaml>=6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "hypothesis>=6.115.0",
+    "ruff>=0.7.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests", "evals"]
+asyncio_mode = "auto"
+filterwarnings = [
+    "ignore:Core Pydantic V1 functionality isn't compatible with Python 3.14 or greater:UserWarning",
+]

@@ -1,0 +1,142 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 28px;
+}
+.canvas {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 28px 32px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+}
+.title { font-size: 22px; font-weight: 800; color: #0f172a; }
+.subtitle { font-size: 13px; color: #475569; margin-top: 4px; }
+.badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.card {
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+.card h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.card p, .card li { font-size: 12px; color: #334155; line-height: 1.5; }
+.card ul { padding-inline-start: 16px; margin-top: 4px; }
+.blue { background: #eff6ff; border-color: #93c5fd; }
+.blue h4 { color: #1e40af; }
+.indigo { background: #eef2ff; border-color: #a5b4fc; }
+.indigo h4 { color: #3730a3; }
+.emerald { background: #ecfdf5; border-color: #6ee7b7; }
+.emerald h4 { color: #065f46; }
+.amber { background: #fffbeb; border-color: #fcd34d; }
+.amber h4 { color: #92400e; }
+.purple { background: #faf5ff; border-color: #d8b4fe; }
+.purple h4 { color: #6b21a8; }
+.rose { background: #fff1f2; border-color: #fda4af; }
+.rose h4 { color: #9f1239; }
+.slate { background: #f1f5f9; border-color: #cbd5e1; }
+.slate h4 { color: #1e293b; }
+.arrow-down {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  margin: 10px 0;
+}
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(15,23,42,0.07);
+  margin-top: 6px;
+  margin-right: 4px;
+}
+.layer-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+    .step-row { display: grid; grid-template-columns: 44px 210px 1fr 220px; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 8px; background: #fff; }
+    .num { width: 34px; height: 34px; border-radius: 50%; background: #1d4ed8; color: #fff; font-weight: 800; font-size: 14px; display:flex; align-items:center; justify-content:center; }
+    .sse { font-family: Consolas, monospace; font-size: 11.5px; background: #0f172a; color: #38bdf8; padding: 6px 10px; border-radius: 8px; }
+    </style></head><body><div class="canvas" style="width: 1120px;">
+      <div class="header">
+        <div>
+          <div class="title">End-to-End Execution: Real-Time SSE Streaming + AI + OR Optimal Solver</div>
+          <div class="subtitle">How Rita answers complex business decisions without LLM math hallucinations while keeping UI ultra-responsive</div>
+        </div>
+        <div class="badge">Streaming + OR Pipeline</div>
+      </div>
+
+      <div class="step-row" style="background:#eff6ff; border-color:#bfdbfe;">
+        <div class="num">1</div>
+        <div><strong>User Input (EN or AR)</strong><div style="font-size:11.5px;color:#475569;">Chat message or slider/constraint edit</div></div>
+        <div style="font-size:12px;color:#1e293b;">Example: <em>"I have $3,000 budget &amp; max 400 orders/wk fulfilment capacity—how should I split Meta, Google, and WhatsApp retention to maximize net profit?"</em></div>
+        <div class="sse">POST /sessions/{id}/stream</div>
+      </div>
+
+      <div class="step-row">
+        <div class="num" style="background:#4f46e5;">2</div>
+        <div><strong>PII Guard &amp; Fact Extraction</strong><div style="font-size:11.5px;color:#475569;">core/gateway + core/profile</div></div>
+        <div style="font-size:12px;color:#1e293b;">Scrubs any personal phone/names → extracts structured constraints (`budget=3000`, `cap=400`) → versions Facts in `BusinessProfile`.</div>
+        <div class="sse">event: stage.start<br>event: profile.patch</div>
+      </div>
+
+      <div class="step-row" style="background:#ecfdf5; border-color:#6ee7b7;">
+        <div class="num" style="background:#059669;">3</div>
+        <div><strong>Financial Engine Baseline</strong><div style="font-size:11.5px;color:#065f46;">core/engine (Pure Python)</div></div>
+        <div style="font-size:12px;color:#1e293b;">Computes unit margins per channel after COGS, shipping, COD fee &amp; return rate; establishes baseline profit &amp; break-even CPA bounds.</div>
+        <div class="sse">event: engine.result</div>
+      </div>
+
+      <div class="step-row" style="background:#fffbeb; border-color:#fcd34d;">
+        <div class="num" style="background:#d97706;">4</div>
+        <div><strong>OR Mathematical Solver</strong><div style="font-size:11.5px;color:#92400e;">core/optimization (OR-Tools / HiGHS)</div></div>
+        <div style="font-size:12px;color:#1e293b;">Solves constrained LP/MILP to global optimality (`&lt;50ms`). Returns <strong>Optimal Split</strong>, <strong>+Profit Uplift</strong>, <strong>Binding Bottleneck</strong> &amp; <strong>Shadow Prices</strong> (or Infeasibility relaxation).</div>
+        <div class="sse">event: or.result<br>(Charts render live!)</div>
+      </div>
+
+      <div class="step-row">
+        <div class="num" style="background:#7c3aed;">5</div>
+        <div><strong>Playbook + Bilingual Stream</strong><div style="font-size:11.5px;color:#475569;">core/playbooks + LLM</div></div>
+        <div style="font-size:12px;color:#1e293b;">Selects matching execution Playbooks &amp; streams plain-language explanation (EN or AR) token-by-token—explaining <em>why</em> the optimal mix wins + 3 next steps.</div>
+        <div class="sse">event: text.delta (60fps)</div>
+      </div>
+
+      <div class="step-row" style="background:#fff1f2; border-color:#fda4af;">
+        <div class="num" style="background:#e11d48;">6</div>
+        <div><strong>Trust &amp; Critic Verification</strong><div style="font-size:11.5px;color:#9f1239;">core/trust + core/reports</div></div>
+        <div style="font-size:12px;color:#1e293b;">Regex/AST number matcher verifies every figure matches Engine/OR outputs, attaches `[Computed]` / `[OR Optimal]` badges, unlocks <strong>PDF &amp; .docx</strong> export.</div>
+        <div class="sse">event: trust.verified<br>event: done</div>
+      </div>
+    </div></body></html>

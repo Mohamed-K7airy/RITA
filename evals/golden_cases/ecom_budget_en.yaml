@@ -1,0 +1,14 @@
+id: ecom_budget_en_01
+locale: en
+currency: USD
+niche: ecommerce
+user_message: >
+  Our monthly ad budget is 3000 USD, monthly orders are 180, AOV is 60 USD, COGS is 22 USD,
+  shipping is 5 USD, return rate is 18%, and our weekly capacity is 55 orders/week.
+  How should we allocate our budget to maximize net profit?
+expected:
+  or_status: OPTIMAL
+  min_uplift: 0.0
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true

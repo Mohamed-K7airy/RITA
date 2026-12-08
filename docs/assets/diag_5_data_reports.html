@@ -1,0 +1,135 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 28px;
+}
+.canvas {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 28px 32px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+}
+.title { font-size: 22px; font-weight: 800; color: #0f172a; }
+.subtitle { font-size: 13px; color: #475569; margin-top: 4px; }
+.badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.card {
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+.card h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.card p, .card li { font-size: 12px; color: #334155; line-height: 1.5; }
+.card ul { padding-inline-start: 16px; margin-top: 4px; }
+.blue { background: #eff6ff; border-color: #93c5fd; }
+.blue h4 { color: #1e40af; }
+.indigo { background: #eef2ff; border-color: #a5b4fc; }
+.indigo h4 { color: #3730a3; }
+.emerald { background: #ecfdf5; border-color: #6ee7b7; }
+.emerald h4 { color: #065f46; }
+.amber { background: #fffbeb; border-color: #fcd34d; }
+.amber h4 { color: #92400e; }
+.purple { background: #faf5ff; border-color: #d8b4fe; }
+.purple h4 { color: #6b21a8; }
+.rose { background: #fff1f2; border-color: #fda4af; }
+.rose h4 { color: #9f1239; }
+.slate { background: #f1f5f9; border-color: #cbd5e1; }
+.slate h4 { color: #1e293b; }
+.arrow-down {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  margin: 10px 0;
+}
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(15,23,42,0.07);
+  margin-top: 6px;
+  margin-right: 4px;
+}
+.layer-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+</style></head><body><div class="canvas" style="width: 1120px;">
+      <div class="header">
+        <div>
+          <div class="title">Living Business Profile &amp; Dual Document Generation Pipeline (PDF + Word .docx)</div>
+          <div class="subtitle">Single Source of Truth Feeding Both Real-Time Streaming UI and Executive Bilingual Deliverables</div>
+        </div>
+        <div class="badge">core/profile → core/reports</div>
+      </div>
+
+      <div class="grid-3" style="grid-template-columns: 1.1fr 0.9fr 1.2fr; align-items: stretch;">
+        <div class="card indigo">
+          <h4>1. Living Business Profile (PostgreSQL)</h4>
+          <ul>
+            <li><strong>Business Core:</strong> Sector, channels, currency, preferred locale (<code>en</code> / <code>ar</code>), stage, primary bottleneck.</li>
+            <li><strong>Versioned Facts:</strong> Every KPI tagged with <code>user_data</code>, <code>sourced</code>, <code>computed</code>, <code>optimized</code>, or <code>estimated</code> + timestamp.</li>
+            <li><strong>Assumptions &amp; Constraints:</strong> 3 scenarios + OR bounds (budget cap, MOQs, ops capacity).</li>
+            <li><strong>Action History:</strong> Active 3-step plan, weekly check-ins, past decisions &amp; outcomes.</li>
+          </ul>
+        </div>
+
+        <div class="card slate" style="display:flex; flex-direction:column; justify-content:center;">
+          <h4>2. Canonical ReportPayload</h4>
+          <p style="margin-bottom:8px;">Assembled &amp; verified by <code>core/trust</code> before any export:</p>
+          <ul>
+            <li>Executive Diagnostic Summary</li>
+            <li>3-Scenario Financial Table</li>
+            <li>OR Optimal Allocation &amp; Uplift</li>
+            <li>3-Step Playbook Roadmap</li>
+            <li>High-DPI Bilingual Charts (SVG/PNG)</li>
+            <li>Full Provenance Footnotes</li>
+          </ul>
+          <div style="margin-top:10px;"><span class="pill">Locale: EN (LTR)</span><span class="pill">Locale: AR (RTL)</span></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card rose" style="flex:1;">
+            <h4>3A. Executive PDF Pipeline (Immutable &amp; Shareable)</h4>
+            <p><strong>Engine:</strong> HTML5 + CSS Paged Media (<code>@page</code>) rendered via <strong>Playwright Headless Chromium</strong>.</p>
+            <p style="margin-top:4px;"><strong>Why:</strong> Flawless Arabic ligatures + crisp English Inter/Tabular typography, embedded vector SVG charts, page-break control, WhatsApp/Investor ready.</p>
+          </div>
+          <div class="card emerald" style="flex:1;">
+            <h4>3B. Editable Word (.docx) Pipeline (Working Deliverable)</h4>
+            <p><strong>Engine:</strong> <strong>docxtpl + python-docx</strong> with dedicated <code>template_en.docx</code> (LTR) &amp; <code>template_ar.docx</code> (OpenXML <code>&lt;w:bidi/&gt;</code> RTL).</p>
+            <p style="margin-top:4px;"><strong>Why:</strong> Native editable Word tables, styled headings, embedded 300-DPI charts, ready for client/team editing &amp; annotations.</p>
+          </div>
+        </div>
+      </div>
+    </div></body></html>

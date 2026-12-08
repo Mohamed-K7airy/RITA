@@ -1,0 +1,179 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 28px;
+}
+.canvas {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 18px;
+  padding: 28px 32px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+}
+.title { font-size: 22px; font-weight: 800; color: #0f172a; }
+.subtitle { font-size: 13px; color: #475569; margin-top: 4px; }
+.badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.card {
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+}
+.card h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.card p, .card li { font-size: 12px; color: #334155; line-height: 1.5; }
+.card ul { padding-inline-start: 16px; margin-top: 4px; }
+.blue { background: #eff6ff; border-color: #93c5fd; }
+.blue h4 { color: #1e40af; }
+.indigo { background: #eef2ff; border-color: #a5b4fc; }
+.indigo h4 { color: #3730a3; }
+.emerald { background: #ecfdf5; border-color: #6ee7b7; }
+.emerald h4 { color: #065f46; }
+.amber { background: #fffbeb; border-color: #fcd34d; }
+.amber h4 { color: #92400e; }
+.purple { background: #faf5ff; border-color: #d8b4fe; }
+.purple h4 { color: #6b21a8; }
+.rose { background: #fff1f2; border-color: #fda4af; }
+.rose h4 { color: #9f1239; }
+.slate { background: #f1f5f9; border-color: #cbd5e1; }
+.slate h4 { color: #1e293b; }
+.arrow-down {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+  margin: 10px 0;
+}
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(15,23,42,0.07);
+  margin-top: 6px;
+  margin-right: 4px;
+}
+.layer-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+    .conn { text-align: center; font-size: 12px; font-weight: 700; color: #2563eb; padding: 7px 0; }
+    </style></head><body><div class="canvas" style="width: 1140px;">
+      <div class="header">
+        <div>
+          <div class="title">Rita — System Architecture Blueprint (Bilingual EN/AR + AI + OR)</div>
+          <div class="subtitle">Modular Monolith Ready for Scale • Deterministic Math &amp; OR Solvers • Real-Time Typed SSE Streaming</div>
+        </div>
+        <div class="badge">Production Architecture v2.0</div>
+      </div>
+
+      <div class="layer-label">1. Presentation &amp; Streaming Client Layer (apps/web — React + TypeScript + Tailwind Logical LTR/RTL)</div>
+      <div class="grid-4">
+        <div class="card blue">
+          <h4>Streaming AI Workspace</h4>
+          <p>Typed SSE client, token-by-token Markdown, live step pills, abort/retry, EN/AR switch.</p>
+          <span class="pill">fetch-event-source</span><span class="pill">i18next</span>
+        </div>
+        <div class="card blue">
+          <h4>Living Business Profile UI</h4>
+          <p>Split-screen real-time Fact cards, version history, provenance badges (User/Computed/OR).</p>
+          <span class="pill">TanStack Query</span><span class="pill">Zustand</span>
+        </div>
+        <div class="card blue">
+          <h4>Financial &amp; OR Simulator</h4>
+          <p>Interactive sliders, 3 scenarios, Optimal vs. Current allocation charts, shadow-price insights.</p>
+          <span class="pill">Recharts</span><span class="pill">Tabular Nums</span>
+        </div>
+        <div class="card blue">
+          <h4>Exports &amp; Follow-Up Hub</h4>
+          <p>One-click PDF &amp; Editable Word (.docx) export in EN or AR + weekly KPI check-in tracker.</p>
+          <span class="pill">PDF</span><span class="pill">DOCX</span>
+        </div>
+      </div>
+
+      <div class="conn">▲ REST (OpenAPI Type-Safe JSON) &nbsp;&nbsp;|&nbsp;&nbsp; ▼ Real-Time Typed SSE Stream (text.delta • stage • profile.patch • engine.result • or.result)</div>
+
+      <div class="layer-label">2. API &amp; Security Gateway Layer (apps/api — FastAPI + Async Python 3.12 + Pydantic v2)</div>
+      <div class="card slate" style="display:flex; justify-content:space-between; align-items:center; padding: 11px 18px;">
+        <div style="font-size:12.5px; font-weight:700; color:#1e293b;">JWT Auth &amp; RBAC (Supabase Auth) &nbsp;•&nbsp; Row-Level Security (Tenant Isolation) &nbsp;•&nbsp; SSE Stream Broker &nbsp;•&nbsp; Rate Limiter &amp; PII Guard</div>
+        <span class="badge" style="background:#f8fafc;">OpenAPI 3.1 Schema</span>
+      </div>
+
+      <div class="conn">▼ Internal Typed Service Calls</div>
+
+      <div class="layer-label">3. Core Intelligence, Deterministic Math &amp; Document Engines (core/*)</div>
+      <div class="grid-3" style="margin-bottom: 12px;">
+        <div class="card indigo">
+          <h4>core/orchestrator &amp; diagnostic</h4>
+          <p>Typed StateGraph workflow: Onboarding → Diagnostic → Compute → Optimize → Plan → Verify. Bilingual prompt routing (EN/AR).</p>
+          <span class="pill">LangGraph / StateMachine</span>
+        </div>
+        <div class="card emerald">
+          <h4>core/engine (Financial Math)</h4>
+          <p>100% deterministic Python unit economics, COD/returns model, break-even ROAS/CPA, LTV, 3 scenarios &amp; sensitivity.</p>
+          <span class="pill">Pure Python</span><span class="pill">NumPy / Polars</span>
+        </div>
+        <div class="card amber">
+          <h4>core/optimization (OR Solver)</h4>
+          <p>Mathematical Optimization: Budget Allocation (LP/Convex), Pricing/Mix, Inventory &amp; Cashflow (MILP), Infeasibility &amp; Shadow Prices.</p>
+          <span class="pill">OR-Tools</span><span class="pill">SciPy HiGHS</span><span class="pill">CVXPY</span>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="card purple">
+          <h4>core/playbooks &amp; data</h4>
+          <p>Bilingual YAML Playbooks, rule + semantic selector, CSV/Excel business data analyzer.</p>
+        </div>
+        <div class="card rose">
+          <h4>core/trust (Critic &amp; Guard)</h4>
+          <p>Extracts every number in AI text &amp; cross-checks against Engine/OR outputs. Blocks hallucinations.</p>
+        </div>
+        <div class="card slate">
+          <h4>core/reports (PDF + Word)</h4>
+          <p>Playwright Headless Chromium (PDF) + docxtpl/python-docx (editable .docx) in LTR &amp; RTL.</p>
+        </div>
+        <div class="card slate">
+          <h4>core/gateway &amp; research</h4>
+          <p>Multi-LLM router + PII scrubber + cost logger • Google Places &amp; Trends signals.</p>
+        </div>
+      </div>
+
+      <div class="conn">▼ Persistence, Storage &amp; Continuous Quality</div>
+
+      <div class="layer-label">4. Data, Observability &amp; CI Evaluation Layer</div>
+      <div class="grid-4">
+        <div class="card slate"><h4>PostgreSQL (Supabase)</h4><p>Business Profile, versioned Facts, Assumptions, OR Runs, Sessions, RLS.</p></div>
+        <div class="card slate"><h4>Object Storage + Redis</h4><p>Generated PDF/.docx artifacts, signed share links, cache &amp; stream state.</p></div>
+        <div class="card slate"><h4>Langfuse + Sentry + PostHog</h4><p>LLM traces, token cost/report, latency SLAs, error alerts &amp; product funnels.</p></div>
+        <div class="card slate"><h4>evals/ (CI Quality Gate)</h4><p>Golden EN/AR cases + Hypothesis math/OR property tests on every PR.</p></div>
+      </div>
+    </div></body></html>

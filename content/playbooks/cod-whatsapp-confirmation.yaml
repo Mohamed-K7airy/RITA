@@ -1,0 +1,38 @@
+id: cod-whatsapp-confirmation
+version: 2
+niche:
+  - ecommerce
+  - retail
+when:
+  stage:
+    - first_customers
+    - growth
+    - scale
+  bottleneck:
+    - high_return_rate
+    - low_net_margin
+  channels:
+    - whatsapp
+    - meta_ads
+required_facts:
+  - monthly_orders
+  - avg_order_value
+  - cod_return_rate
+linked_or_model: sales_capacity
+locales:
+  en:
+    title: "Automated & Tiered WhatsApp COD Order Confirmation"
+    why: "Reduces unconfirmed shipments and courier return losses on high-risk COD orders."
+    steps:
+      - "Segment orders above your average order value for personal WhatsApp confirmation within 15 minutes."
+      - "Send a structured confirmation and delivery-window template before dispatching to the courier."
+      - "Track confirmed-to-delivered ratio separately per ad campaign and pause high-RTO ad sets."
+  ar:
+    title: "تأكيد طلبات الدفع عند الاستلام عبر واتساب بنظام الشرائح"
+    why: "يقلل الشحنات الوهمية وخسائر الشحن المرتجع في الطلبات عالية المخاطرة."
+    steps:
+      - "افصل الطلبات الأعلى من متوسط السلة لتأكيد سريع عبر واتساب خلال 15 دقيقة."
+      - "أرسل رسالة تأكيد مهيكلة بموعد التسليم قبل تسليم الطلب لشركة الشحن."
+      - "قس نسبة التسليم الفعلي لكل حملة إعلانية على حدة وأوقف الحملات عالية المرتجعات."
+success_metric: cod_return_rate
+evidence_status: field_tested
