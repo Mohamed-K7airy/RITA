@@ -1,0 +1,36 @@
+id: ad-set-cac-cutoff
+version: 1
+niche:
+  - ecommerce
+when:
+  stage:
+    - idea
+    - first_customers
+    - growth
+  bottleneck:
+    - high_cac
+  channels:
+    - meta_ads
+    - tiktok_ads
+required_facts:
+  - blended_cac
+  - avg_order_value
+  - gross_margin_ratio
+linked_or_model: budget_allocation
+locales:
+  en:
+    title: "Cost-per-Delivered-Order Caps That Pause Ad Sets for You"
+    why: "A cap set before you raise the budget stops ads from buying orders you lose money on."
+    steps:
+      - "Work out one number first: the maximum cost per delivered order is half your contribution margin per order, so a 400 EGP margin caps you at 200 EGP."
+      - "Add delivered orders from the courier sheet next to each Meta and TikTok ad set, and pause any ad set over the cap for 7 days."
+      - "Move the paused budget into the two ad sets with the lowest cost per delivered order, and keep the same cap for the next 30 days."
+  ar:
+    title: "سقف تكلفة الطلب المُسلَّم الذي يوقف مجموعات الإعلان بدلاً منك"
+    why: "تحديد السقف قبل رفع الميزانية يمنع الإعلان من شراء طلبات تخسر فيها."
+    steps:
+      - "احسب رقماً واحداً أولاً: الحد الأقصى لتكلفة الطلب المُسلَّم يساوي نصف مساهمة الطلب، فهامش 400 جنيه يضع السقف عند 200 جنيه للطلب المُسلَّم."
+      - "أضف عدد الطلبات المُسلَّمة من كشف شركة الشحن أمام كل مجموعة إعلانية على ميتا وتيك توك، وأوقف أي مجموعة تتجاوز السقف لمدة 7 أيام."
+      - "انقل ميزانية المجموعات الموقفة إلى المجموعتين الأقل تكلفة للطلب المُسلَّم، والتزم بالسقف نفسه 30 يوماً."
+success_metric: blended_cac
+evidence_status: hypothesis

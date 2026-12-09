@@ -1,0 +1,34 @@
+id: pharmacy-expiry-batch-clearance
+version: 1
+niche:
+  - pharmacy
+when:
+  stage:
+    - growth
+    - scale
+  bottleneck:
+    - low_net_margin
+  channels:
+    - in_store
+    - whatsapp
+required_facts:
+  - gross_margin_ratio
+  - cogs_per_order
+linked_or_model: pricing_product_mix
+locales:
+  en:
+    title: "Clear Short-Expiry Batches Before They Become a Write-Off"
+    why: "An expired pack is a total loss. Clearing it early keeps part of the cost."
+    steps:
+      - "List every batch expiring within 120 days with its quantity and cost, and set a 30-day sell-down target for each batch."
+      - "Move those items to the counter and message the customers who bought them before, at a discount that still clears 10% above cost."
+      - "Stop reordering any item you had to discount to clear, and review the list monthly so the write-off never passes one month of gross profit."
+  ar:
+    title: "تصريف الدفعات قريبة الانتهاء قبل أن تتحول إلى خسارة كاملة"
+    why: "العبوة منتهية الصلاحية خسارة كاملة، والتصريف المبكر يحفظ جزءاً من التكلفة."
+    steps:
+      - "اكتب كل دفعة تنتهي صلاحيتها خلال 120 يوماً مع كميتها وتكلفتها، وحدّد هدف تصريف لكل دفعة خلال 30 يوماً."
+      - "انقل هذه الأصناف إلى الكاشير وراسل العملاء الذين سبق شراؤها، بخصم يبقي 10% فوق التكلفة."
+      - "أوقف إعادة طلب أي صنف احتجت إلى خصمه لتصريفه، وراجع القائمة شهرياً حتى لا تتجاوز الخسارة ربح شهر واحد."
+success_metric: gross_margin_ratio
+evidence_status: benchmark_backed

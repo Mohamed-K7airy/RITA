@@ -1,0 +1,37 @@
+id: sku-margin-pruning
+version: 1
+niche:
+  - ecommerce
+  - retail
+when:
+  stage:
+    - growth
+    - scale
+  bottleneck:
+    - low_net_margin
+  channels:
+    - meta_ads
+    - tiktok_ads
+required_facts:
+  - cogs_per_order
+  - avg_order_value
+  - shipping_cost_per_order
+  - cod_fee_per_order
+linked_or_model: pricing_product_mix
+locales:
+  en:
+    title: "Stop Selling the SKUs That Lose Money"
+    why: "Profit comes from the order, not the sales figure. Contribution per SKU shows what you are advertising at a loss."
+    steps:
+      - "Put units sold, price, COGS, shipping and the COD fee for every SKU into one sheet, and compute contribution per order after returns, not revenue."
+      - "Flag any SKU whose contribution is under 15% of its price, and pause its ads before you change anything else."
+      - "Raise the price of the surviving low-margin SKUs by 10% and drop the rest from the catalogue, then re-check blended margin after a full month of orders."
+  ar:
+    title: "أوقف بيع المنتجات التي تبيع وتخسر"
+    why: "الربح يأتي من الطلب لا من رقم المبيعات، وحساب المساهمة لكل منتج يكشف ما تعلن عنه بخسارة."
+    steps:
+      - "اجمع في جدول واحد لكل منتج: الكمية المباعة والسعر وتكلفة البضاعة والشحن ورسوم الدفع عند الاستلام، واحسب المساهمة لكل طلب بعد المرتجعات لا الإيراد."
+      - "علّم أي منتج مساهمته أقل من 15% من سعره، وأوقف إعلاناته قبل أي تغيير آخر."
+      - "ارفع سعر المنتجات الباقية منخفضة الهامش بنسبة 10% واسحب الباقي من الكتالوج، ثم راجع الهامش الإجمالي بعد شهر كامل من الطلبات."
+success_metric: gross_margin_ratio
+evidence_status: benchmark_backed

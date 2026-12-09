@@ -1,0 +1,34 @@
+id: courier-cash-settlement
+version: 1
+niche:
+  - ecommerce
+when:
+  stage:
+    - growth
+    - scale
+  bottleneck:
+    - cashflow_crunch
+  channels:
+    - courier
+    - whatsapp
+required_facts:
+  - available_working_capital
+  - cod_fee_per_order
+linked_or_model: inventory_cashflow
+locales:
+  en:
+    title: "Twice-Weekly Courier Cash Settlement Instead of End-of-Month Surprises"
+    why: "Late COD collection squeezes cash even when every order is profitable."
+    steps:
+      - "Ask your courier account manager, in writing, for a twice-weekly COD remittance cycle and a statement per cycle showing collected, returned and fees."
+      - "Reconcile that statement against your own order sheet the same day, and dispute any gap above 1% of the cycle total in writing before the next remittance."
+      - "Keep the cash for returned orders on its own line in the sheet, so the number in front of you is money you can spend this week."
+  ar:
+    title: "تسوية نقدية مع شركة الشحن مرتين أسبوعياً بدل مفاجآت آخر الشهر"
+    why: "تأخر تحصيل النقد المحصَّل يخنق السيولة حتى لو كان كل طلب مربحاً."
+    steps:
+      - "اطلب من مدير حسابك في شركة الشحن كتابةً دورة تحصيل مرتين أسبوعياً وكشفاً لكل دورة يوضح المحصَّل والمرتجع والرسوم."
+      - "طابق الكشف مع جدول طلباتك في اليوم نفسه، واعترض كتابةً على أي فرق يتجاوز 1% من إجمالي الدورة قبل التحصيل التالي."
+      - "افصل نقد الطلبات المرتجعة في سطر مستقل داخل الجدول، حتى يكون الرقم أمامك سيولة متاحة فعلاً لهذا الأسبوع."
+success_metric: available_working_capital
+evidence_status: hypothesis
