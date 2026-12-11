@@ -1,0 +1,40 @@
+playbookId: meta-retargeting-budget-shift
+version: 1
+niche:
+  - ecommerce
+  - retail
+  - saas
+  - services
+when:
+  stage:
+    - first_customers
+    - growth
+    - scaling
+  bottleneck:
+    - high_cac
+    - low_net_margin
+  channels:
+    - acquisition
+    - retargeting
+requiredFacts:
+  - monthly_ad_budget
+  - gross_margin_ratio
+linkedOrModel: budget_allocation
+locales:
+  en:
+    title: Rebalance Acquisition vs Retargeting Ad Spend
+    why: Shifting spend from saturated cold acquisition to high-marginal-return retargeting improves blended ROAS without increasing total budget.
+    steps:
+      - Audit marginal return curves across active acquisition and retargeting channels.
+      - Run the budget_allocation optimization model respecting channel minimum and maximum spend caps.
+      - Reallocate budget weekly and log actual blended CAC in weekly check-ins.
+  ar:
+    title: إعادة توزيع ميزانية الإعلانات بين الاستحواذ وإعادة الاستهداف
+    why: نقل جزء من الإنفاق من القنوات المتشبعة إلى إعادة الاستهداف يرفع العائد الحدي بدون زيادة الميزانية الإجمالية.
+    steps:
+      - مراجعة منحنى العائد الحدي لكل قناة استحواذ وإعادة استهداف نشطة.
+      - تشغيل نموذج تخصيص الميزانية budget_allocation مع الالتزام بالحدود الدنيا والقصوى لكل قناة.
+      - تعديل الإنفاق أسبوعيًا وتسجيل تكلفة الاستحواذ الفعلية في المتابعة الأسبوعية.
+successMetric: blended_cac
+evidenceStatus: field_tested
+isActive: true

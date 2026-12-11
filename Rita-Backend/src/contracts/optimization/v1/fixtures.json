@@ -1,0 +1,130 @@
+{
+  "capabilities": {
+    "contractVersion": "1.0",
+    "models": [
+      { "name": "budget_allocation", "modelVersion": "1.0.0" },
+      { "name": "pricing_product_mix", "modelVersion": "1.0.0" },
+      { "name": "inventory_cashflow", "modelVersion": "1.0.0" },
+      { "name": "sales_capacity", "modelVersion": "1.0.0" }
+    ]
+  },
+  "samples": {
+    "budget_allocation": {
+      "request": {
+        "contractVersion": "1.0",
+        "requestId": "req-budget-001",
+        "model": "budget_allocation",
+        "inputs": {
+          "totalBudget": "10000.00",
+          "channels": [
+            {
+              "channelKey": "meta_retargeting",
+              "currentSpend": "3000.00",
+              "minSpend": "1000.00",
+              "maxSpend": "6000.00",
+              "segments": [
+                { "upTo": "4000.00", "marginalReturn": "4.5" },
+                { "upTo": "6000.00", "marginalReturn": "3.0" }
+              ]
+            },
+            {
+              "channelKey": "meta_acquisition",
+              "currentSpend": "7000.00",
+              "minSpend": "2000.00",
+              "maxSpend": "8000.00",
+              "segments": [
+                { "upTo": "4000.00", "marginalReturn": "2.8" },
+                { "upTo": "8000.00", "marginalReturn": "1.4" }
+              ]
+            }
+          ]
+        },
+        "options": {
+          "timeLimitMs": 5000,
+          "returnShadowPrices": true,
+          "relaxIfInfeasible": true
+        }
+      },
+      "response": {
+        "contractVersion": "1.0",
+        "requestId": "req-budget-001",
+        "modelVersion": "1.0.0",
+        "status": "OPTIMAL",
+        "objective": {
+          "current": "28900.00",
+          "optimal": "35200.00",
+          "upliftPct": "21.80"
+        },
+        "solution": {
+          "allocations": [
+            {
+              "channelKey": "meta_retargeting",
+              "recommendedSpend": "6000.00",
+              "expectedReturn": "24000.00"
+            },
+            {
+              "channelKey": "meta_acquisition",
+              "recommendedSpend": "4000.00",
+              "expectedReturn": "11200.00"
+            }
+          ],
+          "totalAllocated": "10000.00"
+        },
+        "shadowPrices": [
+          { "constraint": "total_budget", "value": "2.80" },
+          { "constraint": "max_spend:meta_retargeting", "value": "0.20" }
+        ],
+        "bindingConstraints": ["total_budget", "max_spend:meta_retargeting"],
+        "relaxation": null,
+        "diagnostics": { "solver": "highs-mock", "solveTimeMs": 12 },
+        "errors": []
+      }
+    },
+    "inventory_cashflow": {
+      "request": {
+        "contractVersion": "1.0",
+        "requestId": "req-inv-001",
+        "model": "inventory_cashflow",
+        "inputs": {
+          "availableWorkingCapital": "25000.00",
+          "skus": [
+            {
+              "sku": "SKU-001",
+              "unitCost": "100.00",
+              "unitMargin": "80.00",
+              "onHand": 20,
+              "supplierMoq": 50,
+              "maxDemandUnits": 200
+            }
+          ]
+        }
+      },
+      "response": {
+        "contractVersion": "1.0",
+        "requestId": "req-inv-001",
+        "modelVersion": "1.0.0",
+        "status": "OPTIMAL",
+        "objective": {
+          "current": "1600.00",
+          "optimal": "16000.00",
+          "upliftPct": "900.00"
+        },
+        "solution": {
+          "orders": [
+            {
+              "sku": "SKU-001",
+              "orderQty": 180,
+              "orderCost": "18000.00"
+            }
+          ],
+          "totalOrderCost": "18000.00"
+        },
+        "shadowPrices": [],
+        "bindingConstraints": ["max_demand:SKU-001"],
+        "relaxation": null,
+        "diagnostics": { "solver": "highs-mock", "solveTimeMs": 8 },
+        "errors": []
+      }
+    }
+  }
+}

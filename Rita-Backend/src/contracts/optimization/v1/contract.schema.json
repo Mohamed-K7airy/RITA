@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rita.internal/contracts/optimization/v1/contract.schema.json",
+  "title": "Rita Optimization Service API Contract v1",
+  "description": "Strict HTTP contract between Rita Node.js Backend and external Python OR service. All monetary amounts and ratios are Decimal Strings. No PII, tenant IDs, or business display names may cross this boundary.",
+  "$defs": {
+    "DecimalString": {
+      "type": "string",
+      "pattern": "^-?\\d+(?:\\.\\d+)?$"
+    },
+    "NonNegativeDecimalString": {
+      "type": "string",
+      "pattern": "^\\d+(?:\\.\\d+)?$"
+    },
+    "ModelName": {
+      "type": "string",
+      "enum": [
+        "budget_allocation",
+        "pricing_product_mix",
+        "inventory_cashflow",
+        "sales_capacity"
+      ]
+    },
+    "SolverStatus": {
+      "type": "string",
+      "enum": [
+        "OPTIMAL",
+        "FEASIBLE",
+        "INFEASIBLE",
+        "UNBOUNDED",
+        "TIMEOUT",
+        "ERROR",
+        "RELAXED"
+      ]
+    },
+    "CapabilitiesResponse": {
+      "type": "object",
+      "required": ["contractVersion", "models"],
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": { "const": "1.0" },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "modelVersion"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/ModelName" },
+              "modelVersion": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "OptimizeRequest": {
+      "type": "object",
+      "required": ["contractVersion", "requestId", "model", "inputs"],
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": { "const": "1.0" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "model": { "$ref": "#/$defs/ModelName" },
+        "inputs": { "type": "object" },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "timeLimitMs": { "type": "integer", "minimum": 100, "maximum": 30000 },
+            "returnShadowPrices": { "type": "boolean", "default": true },
+            "relaxIfInfeasible": { "type": "boolean", "default": true }
+          }
+        }
+      }
+    },
+    "OptimizeResponse": {
+      "type": "object",
+      "required": [
+        "contractVersion",
+        "requestId",
+        "modelVersion",
+        "status",
+        "diagnostics"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": { "const": "1.0" },
+        "requestId": { "type": "string", "minLength": 1 },
+        "modelVersion": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/SolverStatus" },
+        "objective": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["current", "optimal", "upliftPct"],
+          "properties": {
+            "current": { "$ref": "#/$defs/DecimalString" },
+            "optimal": { "$ref": "#/$defs/DecimalString" },
+            "upliftPct": { "$ref": "#/$defs/DecimalString" }
+          }
+        },
+        "solution": { "type": ["object", "null"] },
+        "shadowPrices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["constraint", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "constraint": { "type": "string", "minLength": 1 },
+              "value": { "$ref": "#/$defs/DecimalString" }
+            }
+          }
+        },
+        "bindingConstraints": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "relaxation": { "type": ["object", "null"] },
+        "diagnostics": {
+          "type": "object",
+          "required": ["solver", "solveTimeMs"],
+          "additionalProperties": false,
+          "properties": {
+            "solver": { "type": "string", "minLength": 1 },
+            "solveTimeMs": { "type": "number", "minimum": 0 }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "message"],
+            "additionalProperties": false,
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

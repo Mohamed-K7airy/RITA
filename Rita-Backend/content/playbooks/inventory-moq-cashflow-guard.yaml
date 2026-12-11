@@ -1,0 +1,37 @@
+playbookId: inventory-moq-cashflow-guard
+version: 1
+niche:
+  - ecommerce
+  - retail
+  - pharmacy
+when:
+  stage:
+    - growth
+    - scaling
+  bottleneck:
+    - cashflow_crunch
+    - inventory_stockout
+    - slow_inventory_turnover
+  channels: []
+requiredFacts:
+  - available_working_capital
+  - monthly_fixed_costs
+linkedOrModel: inventory_cashflow
+locales:
+  en:
+    title: Working-Capital Protected Reorder Plan
+    why: Ordering high-MOQ slow movers locks up cash needed for top-margin SKUs and fixed payroll obligations.
+    steps:
+      - Update SKU unit cost, on-hand inventory, supplier MOQ, and payment terms in the product catalog.
+      - Run the inventory_cashflow model to prioritize replenishment within working capital limits.
+      - Negotiate split shipments or extended supplier terms for high-MOQ items.
+  ar:
+    title: خطة إعادة طلب المخزون مع حماية السيولة
+    why: شراء كميات كبيرة لمنتجات بطيئة الحركة يجمد السيولة اللازمة للمنتجات الأعلى ربحية والتكاليف الثابتة.
+    steps:
+      - تحديث تكلفة الوحدة والرصيد الحالي والحد الأدنى للطلب MOQ وشروط الدفع في كتالوج المنتجات.
+      - تشغيل نموذج inventory_cashflow لتحديد أولويات التوريد ضمن سقف رأس المال العامل.
+      - التفاوض على تقسيم الشحنات أو تمديد فترة السداد للمنتجات ذات MOQ المرتفع.
+successMetric: cash_conversion_days
+evidenceStatus: expert_reviewed
+isActive: true

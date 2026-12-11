@@ -1,0 +1,25 @@
+process.env.NODE_ENV = "test";
+process.env.LOG_LEVEL = "silent";
+process.env.MONGO_URL = "mongodb://127.0.0.1:27017/rita_test";
+process.env.REDIS_URL = "";
+process.env.JWT_ACCESS_SECRET =
+  "test-only-super-secret-jwt-access-key-at-least-32-chars";
+process.env.JWT_ACCESS_EXPIRES_IN = "15m";
+process.env.REFRESH_TOKEN_TTL_DAYS = "7";
+process.env.BCRYPT_ROUNDS = "4";
+process.env.LOGIN_MAX_ATTEMPTS = "5";
+process.env.LOGIN_LOCKOUT_MINUTES = "15";
+process.env.CORS_ORIGINS = "http://localhost:3000";
+process.env.APP_BASE_URL = "http://localhost:3000";
+process.env.CSRF_CLIENT_HEADER = "X-Rita-Client";
+process.env.CSRF_CLIENT_VALUE = "web";
+process.env.DEFAULT_TIMEZONE = "Africa/Cairo";
+process.env.DEFAULT_WEEK_STARTS_ON = "6";
+process.env.EMAIL_ADAPTER = "mock";
+process.env.PAYMENT_DEFAULT_PROVIDER = "paymob";
+process.env.PAYMENT_WEBHOOK_SECRET = "test-payment-webhook-hmac-secret-32-chars";
+process.env.PAYMOB_BASE_URL = "https://accept.paymob.com";
+process.env.PAYMOB_SECRET_KEY = "egy_sk_test_mock_secret_key";
+process.env.PAYMOB_PUBLIC_KEY = "egy_pk_test_mock_public_key";
+process.env.PAYMOB_INTEGRATION_ID = "123456";
+process.env.PAYMOB_HMAC_SECRET = "test-paymob-hmac-sha512-secret-key";
