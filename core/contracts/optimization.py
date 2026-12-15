@@ -6,11 +6,15 @@ All 4 models use strict Pydantic v2 request schemas and `< 2000ms` solve SLA.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import StrEnum
+from typing import cast, get_args, get_origin
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from core.contracts.common import BilingualText, Currency, ProvenanceType
+
+_STRICT_INPUT = ConfigDict(extra="forbid", strict=True)
 
 
 class OptimizationModelName(StrEnum):
@@ -40,6 +44,8 @@ class OptimizationStatus(StrEnum):
 class ResponseSegment(BaseModel):
     """Single linear spend bracket of a concave diminishing-returns curve f_c(x_c)."""
 
+    model_config = _STRICT_INPUT
+
     max_spend: float = Field(gt=0.0, description="Width (maximum spend) of this bracket.")
     marginal_orders_per_currency: float = Field(
         ge=0.0,
@@ -49,6 +55,8 @@ class ResponseSegment(BaseModel):
 
 class ChannelSpec(BaseModel):
     """Marketing channel parameters for BudgetAllocationModel."""
+
+    model_config = _STRICT_INPUT
 
     channel_id: str = Field(min_length=1)
     label: BilingualText | None = None
@@ -148,6 +156,8 @@ class ChannelSpec(BaseModel):
 class BudgetAllocationRequest(BaseModel):
     """Strict Pydantic input for Model #1: BudgetAllocationModel (LP / Convex)."""
 
+    model_config = _STRICT_INPUT
+
     business_id: str = Field(min_length=1)
     currency: Currency = Currency.USD
     total_budget_max: float = Field(ge=0.0)
@@ -179,6 +189,8 @@ class BudgetAllocationRequest(BaseModel):
 class PricingCandidateOffer(BaseModel):
     """Single SKU price-tier or bundle option for Model #2 (MILP)."""
 
+    model_config = _STRICT_INPUT
+
     offer_id: str = Field(min_length=1)
     sku_id: str = Field(min_length=1)
     selling_price: float = Field(gt=0.0)
@@ -187,9 +199,20 @@ class PricingCandidateOffer(BaseModel):
     expected_monthly_demand: float = Field(ge=0.0)
     is_current_offer: bool = False
 
+    @model_validator(mode="after")
+    def _validate_cost_against_price(self) -> PricingCandidateOffer:
+        if self.unit_cost >= self.selling_price:
+            raise ValueError(
+                f"Offer '{self.offer_id}': unit_cost ({self.unit_cost}) must be strictly less "
+                f"than selling_price ({self.selling_price}) so the offer can generate profit."
+            )
+        return self
+
 
 class PricingProductMixRequest(BaseModel):
     """Strict Pydantic input for Model #2: Pricing, Bundles & Product Mix (MILP)."""
+
+    model_config = _STRICT_INPUT
 
     business_id: str = Field(min_length=1)
     currency: Currency = Currency.USD
@@ -198,9 +221,25 @@ class PricingProductMixRequest(BaseModel):
     candidate_offers: list[PricingCandidateOffer] = Field(min_length=1)
     time_limit_ms: int = Field(default=1500, ge=10, le=2000)
 
+    @model_validator(mode="after")
+    def _validate_inventory_limits_reference_offers(self) -> PricingProductMixRequest:
+        offer_ids = [offer.offer_id for offer in self.candidate_offers]
+        if len(offer_ids) != len(set(offer_ids)):
+            raise ValueError("Offer IDs in PricingProductMixRequest must be unique.")
+        known = {offer.sku_id for offer in self.candidate_offers}
+        unknown = sorted(set(self.inventory_limits_by_sku) - known)
+        if unknown:
+            raise ValueError(
+                "inventory_limits_by_sku names SKUs with no candidate offer: "
+                + ", ".join(unknown)
+            )
+        return self
+
 
 class InventorySKUSpec(BaseModel):
     """Single SKU reorder parameters for Model #3 (MILP / Newsvendor)."""
+
+    model_config = _STRICT_INPUT
 
     sku_id: str = Field(min_length=1)
     unit_purchase_cost: float = Field(gt=0.0)
@@ -218,6 +257,8 @@ class InventorySKUSpec(BaseModel):
 class InventoryCashflowRequest(BaseModel):
     """Strict Pydantic input for Model #3: SKU Reorder & MOQ under Working Capital (MILP)."""
 
+    model_config = _STRICT_INPUT
+
     business_id: str = Field(min_length=1)
     currency: Currency = Currency.USD
     working_capital_limit: float = Field(gt=0.0)
@@ -225,9 +266,18 @@ class InventoryCashflowRequest(BaseModel):
     skus: list[InventorySKUSpec] = Field(min_length=1)
     time_limit_ms: int = Field(default=1500, ge=10, le=2000)
 
+    @model_validator(mode="after")
+    def _validate_unique_skus(self) -> InventoryCashflowRequest:
+        ids = [sku.sku_id for sku in self.skus]
+        if len(ids) != len(set(ids)):
+            raise ValueError("SKU IDs in InventoryCashflowRequest must be unique.")
+        return self
+
 
 class SalesTaskSegment(BaseModel):
     """Single sales/CS task bucket for Model #4 (LP / Assignment)."""
+
+    model_config = _STRICT_INPUT
 
     task_id: str = Field(min_length=1)
     label: BilingualText | None = None
@@ -240,11 +290,20 @@ class SalesTaskSegment(BaseModel):
 class SalesCapacityRequest(BaseModel):
     """Strict Pydantic input for Model #4: Sales/CS Team Hours Allocation (LP)."""
 
+    model_config = _STRICT_INPUT
+
     business_id: str = Field(min_length=1)
     currency: Currency = Currency.USD
     total_weekly_hours: float = Field(gt=0.0)
     tasks: list[SalesTaskSegment] = Field(min_length=1)
     time_limit_ms: int = Field(default=1500, ge=10, le=2000)
+
+    @model_validator(mode="after")
+    def _validate_unique_tasks(self) -> SalesCapacityRequest:
+        ids = [task.task_id for task in self.tasks]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Task IDs in SalesCapacityRequest must be unique.")
+        return self
 
 
 OptimizationRequest = (
@@ -253,6 +312,83 @@ OptimizationRequest = (
     | InventoryCashflowRequest
     | SalesCapacityRequest
 )
+
+
+_REQUEST_MODELS: dict[OptimizationModelName, type[BaseModel]] = {
+    OptimizationModelName.BUDGET_ALLOCATION: BudgetAllocationRequest,
+    OptimizationModelName.PRICING_PRODUCT_MIX: PricingProductMixRequest,
+    OptimizationModelName.INVENTORY_CASHFLOW: InventoryCashflowRequest,
+    OptimizationModelName.SALES_CAPACITY: SalesCapacityRequest,
+}
+
+
+def _coerce_scalar(value: object, annotation: object) -> object:
+    if isinstance(value, bool) and annotation in (float, int):
+        return value
+    if annotation is float and isinstance(value, (int, str)):
+        try:
+            return float(value)
+        except ValueError:
+            return value
+    if annotation is int and isinstance(value, (int, float, str)):
+        if isinstance(value, float) and not value.is_integer():
+            return value
+        try:
+            return int(value)
+        except ValueError:
+            return value
+    if annotation is bool and isinstance(value, str):
+        normalised = value.strip().lower()
+        if normalised in {"true", "yes", "1"}:
+            return True
+        if normalised in {"false", "no", "0"}:
+            return False
+        return value
+    if isinstance(annotation, type) and issubclass(annotation, StrEnum) and isinstance(value, str):
+        try:
+            return annotation(value)
+        except ValueError:
+            return value
+    return value
+
+
+def _coerce_payload(value: object, annotation: object) -> object:
+    origin = get_origin(annotation)
+    args = get_args(annotation)
+    if origin is not None and type(None) in args:
+        if value is None:
+            return None
+        for option in (arg for arg in args if arg is not type(None)):
+            coerced = _coerce_payload(value, option)
+            if coerced is not value:
+                return coerced
+        return value
+    if origin is list and args:
+        if not isinstance(value, list):
+            return value
+        return [_coerce_payload(item, args[0]) for item in value]
+    if origin is dict and len(args) == 2:
+        if not isinstance(value, dict):
+            return value
+        return {key: _coerce_payload(item, args[1]) for key, item in value.items()}
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        if not isinstance(value, Mapping):
+            return value
+        fields = annotation.model_fields
+        return {
+            name: _coerce_payload(item, fields[name].annotation) if name in fields else item
+            for name, item in value.items()
+        }
+    return _coerce_scalar(value, annotation)
+
+
+def parse_optimization_request(
+    model_name: OptimizationModelName, payload: Mapping[str, object]
+) -> OptimizationRequest:
+    """Coerce a JSON-shaped payload into a strict request model, once, at the boundary."""
+    model = _REQUEST_MODELS[model_name]
+    coerced = _coerce_payload(dict(payload), model)
+    return cast("OptimizationRequest", model.model_validate(coerced))
 
 
 # ---------------------------------------------------------------------------
@@ -304,6 +440,8 @@ class RelaxationReport(BaseModel):
 
 class OptimizationResult(BaseModel):
     """Unified verified output returned by all `core/optimization` solvers."""
+
+    model_config = ConfigDict(protected_namespaces=())
 
     model_name: OptimizationModelName
     solver_backend: str

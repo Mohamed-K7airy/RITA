@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from core.contracts.common import BilingualText, Currency
 from core.contracts.optimization import ConstraintRelaxation, RelaxationReport
 
@@ -29,6 +31,63 @@ def constraint_unit_description(constraint_name: str, currency: Currency) -> Bil
         return BilingualText(
             en=f"Extra net profit per +1 {cur} increase in spend cap for channel '{cid}'",
             ar=f"الزيادة في صافي الربح لكل +1 {cur} زيادة في سقف الإنفاق لقناة '{cid}'",
+        )
+    # --- Model #2: Pricing, Bundles & Product Mix ---------------------------
+    if constraint_name == "min_gross_margin_ratio":
+        return BilingualText(
+            en=(
+                "Extra contribution margin per +1 percentage point (0.01) lower minimum "
+                "gross-margin floor"
+            ),
+            ar=(
+                "الزيادة في هامش المساهمة لكل نقطة مئوية واحدة (0.01) أقل في الحد الأدنى "
+                "لهامش الربح الإجمالي"
+            ),
+        )
+    if constraint_name.startswith("inventory_limit:"):
+        sku = constraint_name.split(":", 1)[1]
+        return BilingualText(
+            en=f"Extra contribution margin per +1 unit of stock for SKU '{sku}'",
+            ar=f"الزيادة في هامش المساهمة لكل وحدة مخزون إضافية من الصنف '{sku}'",
+        )
+    # --- Model #3: Inventory Reorder & Cashflow -----------------------------
+    if constraint_name == "storage_capacity_units":
+        return BilingualText(
+            en="Extra expected gross profit per +1 extra storage unit",
+            ar="الزيادة في الربح الإجمالي المتوقع لكل وحدة مساحة تخزين إضافية",
+        )
+    if constraint_name.startswith("supplier_moq:"):
+        sku = constraint_name.split(":", 1)[1]
+        return BilingualText(
+            en=f"Expected profit unlocked by lowering the supplier MOQ of SKU '{sku}' by 1 unit",
+            ar=(
+                f"الربح المتوقع المتحقق من خفض الحد الأدنى لطلب المورد للصنف '{sku}' "
+                "بوحدة واحدة"
+            ),
+        )
+    if constraint_name.startswith("max_order_qty:"):
+        sku = constraint_name.split(":", 1)[1]
+        return BilingualText(
+            en=f"Extra expected gross profit per +1 unit of order cap for SKU '{sku}'",
+            ar=f"الزيادة في الربح الإجمالي المتوقع لكل وحدة إضافية في سقف الطلب للصنف '{sku}'",
+        )
+    # --- Model #4: Sales & CS Capacity Allocation ---------------------------
+    if constraint_name == "total_weekly_hours":
+        return BilingualText(
+            en="Extra realized margin per +1 additional team hour per week",
+            ar="الزيادة في الهامش المتحقق لكل ساعة عمل إضافية أسبوعيًا للفريق",
+        )
+    if constraint_name.startswith("task_max:"):
+        tid = constraint_name.split(":", 1)[1]
+        return BilingualText(
+            en=f"Extra realized margin per +1 extra hour allowed for task '{tid}'",
+            ar=f"الزيادة في الهامش المتحقق لكل ساعة إضافية مسموح بها للمهمة '{tid}'",
+        )
+    if constraint_name.startswith("task_min:"):
+        tid = constraint_name.split(":", 1)[1]
+        return BilingualText(
+            en=f"Realized margin lost per +1 hour of mandatory minimum for task '{tid}'",
+            ar=f"الهامش المتحقق المفقود لكل ساعة إضافية من الحد الأدنى الإلزامي للمهمة '{tid}'",
         )
     return BilingualText(
         en=f"Marginal objective impact per +1 unit of '{constraint_name}'",
@@ -81,6 +140,52 @@ def build_constraint_relaxation(
                 f"(من {current_limit:,.1f} إلى {suggested:,.1f} طلب شهريًا)."
             ),
         )
+    elif constraint_name.startswith("inventory_limit:"):
+        sku = constraint_name.split(":", 1)[1]
+        explanation = BilingualText(
+            en=(
+                f"Add at least {delta:,.0f} units of stock for SKU '{sku}' "
+                f"(from {current_limit:,.0f} to {suggested:,.0f} units)."
+            ),
+            ar=(
+                f"وفّر على الأقل {delta:,.0f} وحدة مخزون إضافية من الصنف '{sku}' "
+                f"(من {current_limit:,.0f} إلى {suggested:,.0f} وحدة)."
+            ),
+        )
+    elif constraint_name == "storage_capacity_units":
+        explanation = BilingualText(
+            en=(
+                f"Add at least {delta:,.0f} storage units "
+                f"(from {current_limit:,.0f} to {suggested:,.0f} units)."
+            ),
+            ar=(
+                f"وفّر على الأقل {delta:,.0f} وحدة مساحة تخزين إضافية "
+                f"(من {current_limit:,.0f} إلى {suggested:,.0f} وحدة)."
+            ),
+        )
+    elif constraint_name == "total_weekly_hours":
+        explanation = BilingualText(
+            en=(
+                f"Add at least {delta:,.2f} team hours per week "
+                f"(from {current_limit:,.2f} to {suggested:,.2f} hours/week)."
+            ),
+            ar=(
+                f"أضف على الأقل {delta:,.2f} ساعة عمل أسبوعيًا للفريق "
+                f"(من {current_limit:,.2f} إلى {suggested:,.2f} ساعة أسبوعيًا)."
+            ),
+        )
+    elif constraint_name.startswith("task_max:"):
+        tid = constraint_name.split(":", 1)[1]
+        explanation = BilingualText(
+            en=(
+                f"Allow at least {delta:,.2f} extra hours per week for task '{tid}' "
+                f"(from {current_limit:,.2f} to {suggested:,.2f} hours)."
+            ),
+            ar=(
+                f"اسمح بـ {delta:,.2f} ساعة إضافية على الأقل أسبوعيًا للمهمة '{tid}' "
+                f"(من {current_limit:,.2f} إلى {suggested:,.2f} ساعة)."
+            ),
+        )
     elif constraint_name == "target_min_net_profit":
         # Note: here required_relaxation is the unavoidable profit shortfall
         achievable = round(current_limit - required_relaxation, 2)
@@ -120,6 +225,101 @@ def build_constraint_relaxation(
         current_limit=round(current_limit, 2),
         required_relaxation=delta,
         suggested_new_limit=suggested,
+        explanation=explanation,
+    )
+
+
+def build_floor_relaxation(
+    *,
+    constraint_name: str,
+    current_floor: float,
+    required_reduction: float,
+    currency: Currency,
+    kind: str = "ratio",
+) -> ConstraintRelaxation:
+    """Create a bilingual relaxation for a *lower bound* (floor) constraint.
+
+    A floor is relaxed by moving it **down**, so `suggested_new_limit` is smaller than
+    `current_limit` -- the opposite direction of every ceiling in this module.
+    `kind` selects number formatting: ``ratio`` (0.28 -> 28.00%), ``hours`` or ``currency``.
+    """
+    delta = round(required_reduction, 4)
+    # A relaxed floor must land *at or below* the level that actually becomes feasible, so
+    # the suggestion is rounded down, never to the nearest value.
+    suggested = math.floor(max(0.0, current_floor - required_reduction) * 1e6) / 1e6
+
+    if kind == "ratio":
+        pct_cur = current_floor * 100.0
+        pct_delta = delta * 100.0
+        pct_sug = suggested * 100.0
+        explanation = BilingualText(
+            en=(
+                f"Lower the minimum gross-margin floor by at least {pct_delta:,.2f} percentage "
+                f"points (from {pct_cur:,.2f}% to {pct_sug:,.2f}%)."
+            ),
+            ar=(
+                f"اخفض الحد الأدنى لهامش الربح الإجمالي بمقدار لا يقل عن {pct_delta:,.2f} نقطة "
+                f"مئوية (من {pct_cur:,.2f}% إلى {pct_sug:,.2f}%)."
+            ),
+        )
+        return ConstraintRelaxation(
+            constraint_name=constraint_name,
+            current_limit=round(current_floor, 6),
+            required_relaxation=delta,
+            suggested_new_limit=suggested,
+            explanation=explanation,
+        )
+
+    if kind == "units":
+        explanation = BilingualText(
+            en=(
+                f"Lower the supplier minimum order quantity by at least {delta:,.0f} units "
+                f"(from {current_floor:,.0f} to {suggested:,.0f} units), or raise the maximum "
+                f"order quantity by the same amount."
+            ),
+            ar=(
+                f"اخفض الحد الأدنى لطلب المورد بمقدار لا يقل عن {delta:,.0f} وحدة "
+                f"(من {current_floor:,.0f} إلى {suggested:,.0f} وحدة)، أو ارفع أقصى كمية "
+                "مسموح بطلبها بنفس المقدار."
+            ),
+        )
+        return ConstraintRelaxation(
+            constraint_name=constraint_name,
+            current_limit=round(current_floor, 2),
+            required_relaxation=round(delta, 2),
+            suggested_new_limit=round(suggested, 2),
+            explanation=explanation,
+        )
+
+    if kind == "hours":
+        explanation = BilingualText(
+            en=(
+                f"Lower the mandatory minimum by at least {delta:,.2f} hours/week "
+                f"(from {current_floor:,.2f} to {suggested:,.2f} hours/week)."
+            ),
+            ar=(
+                f"اخفض الحد الأدنى الإلزامي بمقدار لا يقل عن {delta:,.2f} ساعة أسبوعيًا "
+                f"(من {current_floor:,.2f} إلى {suggested:,.2f} ساعة أسبوعيًا)."
+            ),
+        )
+    else:
+        cur = currency.value
+        explanation = BilingualText(
+            en=(
+                f"Lower '{constraint_name}' by at least {delta:,.2f} {cur} "
+                f"(from {current_floor:,.2f} to {suggested:,.2f} {cur})."
+            ),
+            ar=(
+                f"اخفض '{constraint_name}' بمقدار لا يقل عن {delta:,.2f} {cur} "
+                f"(من {current_floor:,.2f} إلى {suggested:,.2f} {cur})."
+            ),
+        )
+
+    return ConstraintRelaxation(
+        constraint_name=constraint_name,
+        current_limit=round(current_floor, 2),
+        required_relaxation=round(delta, 2),
+        suggested_new_limit=round(suggested, 2),
         explanation=explanation,
     )
 

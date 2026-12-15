@@ -174,3 +174,161 @@ def test_budget_allocation_200_seeded_property_invariants() -> None:
 
     assert optimal_count > 100
     assert optimal_count + relaxed_count == 200
+
+
+def test_budget_verified_plan_and_sensitivity_fields() -> None:
+    rng = random.Random(20261215)
+    solver = BudgetAllocationSolver()
+    optimal_checked = 0
+
+    for idx in range(80):
+        req = _generate_random_instance(rng, idx)
+        res = solver.solve(req)
+        dv = res.decision_variables
+
+        assert dv["plan_verified"] == 1.0
+        assert dv["plan_max_violation"] <= 1e-4
+        assert dv["solve_measured_ms"] <= req.time_limit_ms
+        assert dv["sensitivity_measured_rows"] == float(len(res.shadow_prices))
+        assert dv["sensitivity_unmeasured_rows"] == 0.0
+        assert dv["sensitivity_available"] == 1.0
+        assert dv["sensitivity_time_ms"] >= 0.0
+        assert dv["solver_status_code"] >= 0.0
+        assert dv["relaxed_row_count"] == float(
+            len(res.relaxation_report.relaxations) if res.relaxation_report else 0
+        )
+
+        for sp in res.shadow_prices:
+            assert sp.unit_description.en.startswith(
+                ("Measured exact LP dual", "Inactive constraint")
+            )
+
+        if res.status == OptimizationStatus.OPTIMAL:
+            optimal_checked += 1
+            if dv["baseline_feasible"] == 1.0:
+                assert dv["optimal_uplift_verified"] == 1.0
+                assert dv["uplift_negative_allowed"] == 0.0
+                assert res.optimal_objective >= res.baseline_objective - 1e-6
+            else:
+                assert dv["uplift_negative_allowed"] == 1.0
+
+    assert optimal_checked > 0
+
+
+def test_budget_monotonic_in_total_budget_hypothesis() -> None:
+    hypothesis = pytest.importorskip("hypothesis")
+    given = hypothesis.given
+    st = hypothesis.strategies
+
+    solver = BudgetAllocationSolver()
+    channels = [
+        ChannelSpec(
+            channel_id="search",
+            current_spend=200.0,
+            min_spend=0.0,
+            max_spend=2000.0,
+            net_margin_per_order=20.0,
+            response_segments=[
+                ResponseSegment(max_spend=1000.0, marginal_orders_per_currency=0.08),
+                ResponseSegment(max_spend=1000.0, marginal_orders_per_currency=0.04),
+            ],
+        ),
+        ChannelSpec(
+            channel_id="social",
+            current_spend=100.0,
+            min_spend=0.0,
+            max_spend=1500.0,
+            net_margin_per_order=15.0,
+            response_segments=[
+                ResponseSegment(max_spend=1500.0, marginal_orders_per_currency=0.06),
+            ],
+        ),
+    ]
+
+    @hypothesis.settings(max_examples=25, deadline=None, derandomize=True)
+    @given(
+        budget=st.floats(min_value=100.0, max_value=3000.0),
+        extra=st.floats(min_value=0.0, max_value=1000.0),
+    )
+    def _property(budget: float, extra: float) -> None:
+        base = solver.solve(
+            BudgetAllocationRequest(
+                business_id="hyp_budget",
+                currency=Currency.USD,
+                total_budget_max=budget,
+                channels=channels,
+            )
+        )
+        wider = solver.solve(
+            BudgetAllocationRequest(
+                business_id="hyp_budget_wider",
+                currency=Currency.USD,
+                total_budget_max=budget + extra,
+                channels=channels,
+            )
+        )
+
+        assert base.status == OptimizationStatus.OPTIMAL
+        assert wider.status == OptimizationStatus.OPTIMAL
+        assert wider.optimal_objective >= base.optimal_objective - 1e-6
+        assert wider.decision_variables["plan_verified"] == 1.0
+
+    _property()
+
+
+def test_budget_elastic_target_relaxation_is_verified_hypothesis() -> None:
+    hypothesis = pytest.importorskip("hypothesis")
+    given = hypothesis.given
+    st = hypothesis.strategies
+
+    solver = BudgetAllocationSolver()
+    channels = [
+        ChannelSpec(
+            channel_id="search",
+            max_spend=2000.0,
+            net_margin_per_order=20.0,
+            response_segments=[
+                ResponseSegment(max_spend=1000.0, marginal_orders_per_currency=0.08),
+                ResponseSegment(max_spend=1000.0, marginal_orders_per_currency=0.04),
+            ],
+        ),
+        ChannelSpec(
+            channel_id="social",
+            max_spend=1500.0,
+            net_margin_per_order=15.0,
+            response_segments=[
+                ResponseSegment(max_spend=1500.0, marginal_orders_per_currency=0.06),
+            ],
+        ),
+    ]
+
+    @hypothesis.settings(max_examples=15, deadline=None, derandomize=True)
+    @given(
+        target=st.floats(min_value=5000.0, max_value=20000.0),
+        budget=st.floats(min_value=50.0, max_value=200.0),
+    )
+    def _property(target: float, budget: float) -> None:
+        res = solver.solve(
+            BudgetAllocationRequest(
+                business_id="hyp_budget_elastic",
+                currency=Currency.USD,
+                total_budget_max=budget,
+                channels=channels,
+                target_min_net_profit=target,
+            )
+        )
+
+        assert res.status == OptimizationStatus.INFEASIBLE_RELAXED
+        assert res.decision_variables["plan_verified"] == 1.0
+        assert res.decision_variables["relaxed_row_count"] >= 1.0
+        assert res.relaxation_report is not None
+        relaxed_rows = {row.constraint_name for row in res.relaxation_report.relaxations}
+        assert "target_min_net_profit" in relaxed_rows
+        target_row = next(
+            row
+            for row in res.relaxation_report.relaxations
+            if row.constraint_name == "target_min_net_profit"
+        )
+        assert target_row.required_relaxation > 0.0
+
+    _property()

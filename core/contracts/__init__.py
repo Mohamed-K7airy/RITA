@@ -70,6 +70,7 @@ from core.contracts.optimization import (
     SalesCapacityRequest,
     SalesTaskSegment,
     ShadowPrice,
+    parse_optimization_request,
 )
 from core.contracts.playbooks_and_trust import (
     EvidenceStatus,
@@ -147,6 +148,7 @@ __all__ = [
     "OptimizationRequest",
     "OptimizationResult",
     "OptimizationSolverProtocol",
+    "parse_optimization_request",
     "OptimizationStatus",
     "PipelineStage",
     "PlanPlaybookSummary",

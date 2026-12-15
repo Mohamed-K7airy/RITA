@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from enum import StrEnum
+from typing import ClassVar
 
 from pydantic import BaseModel
 
@@ -18,44 +20,119 @@ class SolverBackend(StrEnum):
 
     SCIPY_HIGHS = "scipy_highs"
     ORTOOLS_GLOP = "ortools_glop"
+    ORTOOLS_SCIP = "ortools_scip"
+    ORTOOLS_CBC = "ortools_cbc"
+    CVXPY = "cvxpy"
+
+
+class ProblemFamily(StrEnum):
+    """Whether a model is a pure LP or a mixed-integer program."""
+
+    LP = "lp"
+    MILP = "milp"
+
+
+BACKEND_ENV_VAR = "RITA_OR_BACKEND"
+
+_FAMILY_BACKENDS: dict[ProblemFamily, tuple[SolverBackend, ...]] = {
+    ProblemFamily.LP: (
+        SolverBackend.SCIPY_HIGHS,
+        SolverBackend.ORTOOLS_GLOP,
+        SolverBackend.CVXPY,
+    ),
+    ProblemFamily.MILP: (
+        SolverBackend.SCIPY_HIGHS,
+        SolverBackend.ORTOOLS_SCIP,
+        SolverBackend.ORTOOLS_CBC,
+        SolverBackend.CVXPY,
+    ),
+}
+
+_ORTOOLS_DEFAULT: dict[ProblemFamily, SolverBackend] = {
+    ProblemFamily.LP: SolverBackend.ORTOOLS_GLOP,
+    ProblemFamily.MILP: SolverBackend.ORTOOLS_SCIP,
+}
+
+_BACKEND_ALIASES: dict[str, SolverBackend] = {
+    "highs": SolverBackend.SCIPY_HIGHS,
+    "scipy": SolverBackend.SCIPY_HIGHS,
+    "scipy_highs": SolverBackend.SCIPY_HIGHS,
+    "glop": SolverBackend.ORTOOLS_GLOP,
+    "ortools_glop": SolverBackend.ORTOOLS_GLOP,
+    "scip": SolverBackend.ORTOOLS_SCIP,
+    "ortools_scip": SolverBackend.ORTOOLS_SCIP,
+    "cbc": SolverBackend.ORTOOLS_CBC,
+    "ortools_cbc": SolverBackend.ORTOOLS_CBC,
+    "cvxpy": SolverBackend.CVXPY,
+}
 
 
 def is_backend_available(backend: SolverBackend) -> bool:
     """Check whether a solver backend package is installed in the active environment."""
     if backend == SolverBackend.SCIPY_HIGHS:
         return importlib.util.find_spec("scipy") is not None
-    if backend == SolverBackend.ORTOOLS_GLOP:
-        return importlib.util.find_spec("ortools") is not None
-    return False
+    if backend == SolverBackend.CVXPY:
+        return importlib.util.find_spec("cvxpy") is not None
+    return importlib.util.find_spec("ortools") is not None
 
 
-def resolve_backend(preferred: SolverBackend | None = None) -> SolverBackend:
-    """Resolve an available solver backend with graceful fallback to SciPy HiGHS."""
-    if preferred is not None:
-        if is_backend_available(preferred):
-            return preferred
+def _backend_from_env(family: ProblemFamily) -> SolverBackend | None:
+    raw = os.environ.get(BACKEND_ENV_VAR, "").strip().lower()
+    if not raw:
+        return None
+    if raw == "ortools":
+        return _ORTOOLS_DEFAULT[family]
+    backend = _BACKEND_ALIASES.get(raw)
+    if backend is None:
+        allowed = ", ".join(sorted(_BACKEND_ALIASES))
         raise RuntimeError(
-            f"Requested OR solver backend '{preferred}' is not installed in this environment."
+            f"Unknown {BACKEND_ENV_VAR} value '{raw}'. Use one of: {allowed}, ortools."
         )
-    if is_backend_available(SolverBackend.SCIPY_HIGHS):
-        return SolverBackend.SCIPY_HIGHS
-    if is_backend_available(SolverBackend.ORTOOLS_GLOP):
-        return SolverBackend.ORTOOLS_GLOP
-    raise RuntimeError("No supported OR solver backend found. Install `scipy` or `ortools`.")
+    return backend
+
+
+def resolve_backend(
+    preferred: SolverBackend | None = None,
+    *,
+    family: ProblemFamily = ProblemFamily.MILP,
+) -> SolverBackend:
+    """Resolve an available solver backend for a model family, with HiGHS fallback."""
+    requested = preferred if preferred is not None else _backend_from_env(family)
+    if requested is not None:
+        if not is_backend_available(requested):
+            raise RuntimeError(
+                f"Requested OR solver backend '{requested}' is not installed in this environment."
+            )
+        if requested not in _FAMILY_BACKENDS[family]:
+            usable = ", ".join(backend.value for backend in _FAMILY_BACKENDS[family])
+            raise RuntimeError(
+                f"Backend '{requested}' cannot solve a {family.value.upper()} model; "
+                f"use one of: {usable}."
+            )
+        return requested
+    for candidate in _FAMILY_BACKENDS[family]:
+        if is_backend_available(candidate):
+            return candidate
+    raise RuntimeError(
+        "No supported OR solver backend found. Install `scipy`, `ortools` or `cvxpy`."
+    )
 
 
 class BaseOptimizationSolver[TRequest: BaseModel](ABC):
     """Abstract base solver ensuring uniform timing, typing, and result shape."""
 
     model_name: OptimizationModelName
+    request_type: ClassVar[type[BaseModel]]
+    problem_family: ProblemFamily = ProblemFamily.MILP
 
     def __init__(self, backend: SolverBackend | None = None) -> None:
-        self.backend = resolve_backend(backend)
+        self.backend = resolve_backend(backend, family=self.problem_family)
 
     def solve(self, request: TRequest) -> OptimizationResult:
-        """Execute optimization and attach wall-clock solve time in milliseconds."""
+        """Validate the request type, execute optimization, and attach wall-clock time."""
+        validated = self.request_type.model_validate(request)
         t0 = time.perf_counter()
-        result = self._solve_impl(request)
+        result = self._solve_impl(validated)  # type: ignore[arg-type]
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
         return result.model_copy(update={"solve_time_ms": elapsed_ms})
 
