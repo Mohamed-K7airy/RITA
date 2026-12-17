@@ -2,6 +2,7 @@
 
 from core.optimization.base import (
     BaseOptimizationSolver,
+    ProblemFamily,
     SolverBackend,
     estimate_milp_marginal_value,
     is_backend_available,
@@ -20,6 +21,7 @@ __all__ = [
     "BudgetAllocationSolver",
     "InventoryCashflowSolver",
     "OptimizationRegistry",
+    "ProblemFamily",
     "PricingProductMixSolver",
     "SalesCapacitySolver",
     "SolverBackend",

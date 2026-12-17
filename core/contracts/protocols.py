@@ -15,6 +15,7 @@ from typing import Any, Protocol, TypeVar, runtime_checkable
 
 from pydantic import BaseModel
 
+from core.contracts.agent import LLMStreamChunk, LLMToolResponse, ReasoningEffort
 from core.contracts.common import Bottleneck, BusinessStage, Locale
 from core.contracts.data import DataAnalysisResult
 from core.contracts.facts import BusinessProfileSnapshot, Fact
@@ -82,6 +83,39 @@ class LLMGatewayProtocol(Protocol):
         locale: Locale = Locale.EN,
     ) -> AsyncIterator[str]:
         """Yield response text chunks asynchronously for SSE streaming."""
+        ...
+
+
+@runtime_checkable
+class AgentLLMProtocol(Protocol):
+    """Tool-calling & adaptive-reasoning LLM contract for the autonomous Rita Agent."""
+
+    def scrub_pii(self, text: str) -> str:
+        """Mask phone numbers, emails, and personal names before any external LLM call."""
+        ...
+
+    async def chat_with_tools(
+        self,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        reasoning_effort: ReasoningEffort = "medium",
+        max_tokens: int | None = None,
+        locale: Locale = Locale.EN,
+    ) -> LLMToolResponse:
+        """Run a multi-turn tool-calling completion with adaptive reasoning effort."""
+        ...
+
+    def stream_chat_with_tools(
+        self,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        reasoning_effort: ReasoningEffort = "medium",
+        max_tokens: int | None = None,
+        locale: Locale = Locale.EN,
+    ) -> AsyncIterator[LLMStreamChunk]:
+        """Stream text tokens live while accumulating any tool calls into the final chunk."""
         ...
 
 

@@ -40,6 +40,22 @@ class StageUpdateEvent(_BaseStreamEvent):
     data: StageUpdateData
 
 
+class AgentStepData(BaseModel):
+    """Live agent reasoning & tool-selection step emitted during autonomous turns."""
+
+    step_index: int = Field(ge=1)
+    tool: str = Field(min_length=1)
+    reason: str = ""
+    status: Literal["running", "completed", "blocked", "failed"]
+    reasoning_effort: Literal["low", "medium", "high"] = "medium"
+    latency_ms: float = Field(default=0.0, ge=0.0)
+
+
+class AgentStepEvent(_BaseStreamEvent):
+    event: Literal["agent.step"] = "agent.step"
+    data: AgentStepData
+
+
 class ProfileFactPatchItem(BaseModel):
     key: str
     value: float | int | str
@@ -170,6 +186,7 @@ class StreamErrorEvent(_BaseStreamEvent):
 
 StreamEvent = Annotated[
     StageUpdateEvent
+    | AgentStepEvent
     | ProfilePatchEvent
     | EngineResultEvent
     | ORResultEvent

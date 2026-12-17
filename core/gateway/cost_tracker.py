@@ -8,7 +8,11 @@ from datetime import UTC, datetime
 
 # Fallback USD prices per 1M tokens: (input_per_1m, output_per_1m)
 _FALLBACK_PRICING_PER_1M: dict[str, tuple[float, float]] = {
+    "groq/openai/gpt-oss-120b": (0.15, 0.75),
+    "cerebras/gpt-oss-120b": (0.25, 0.75),
+    "openai/gpt-oss-120b": (0.15, 0.75),
     "gemini/gemini-2.5-flash": (0.15, 0.60),
+    "gemini/gemini-2.5-flash-lite": (0.10, 0.40),
     "gemini/gemini-2.5-pro": (1.25, 10.00),
     "gemini/gemini-2.0-flash": (0.10, 0.40),
     "openai/gpt-4o-mini": (0.15, 0.60),
@@ -61,6 +65,8 @@ class LLMCallMetric:
     estimated_cost_usd: float
     latency_ms: float
     fallback_used: bool = False
+    cached_tokens: int = 0
+    reasoning_tokens: int = 0
     recorded_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -86,6 +92,14 @@ class CostTracker:
     @property
     def total_tokens(self) -> int:
         return sum(r.prompt_tokens + r.completion_tokens for r in self._records)
+
+    @property
+    def total_cached_tokens(self) -> int:
+        return sum(r.cached_tokens for r in self._records)
+
+    @property
+    def total_reasoning_tokens(self) -> int:
+        return sum(r.reasoning_tokens for r in self._records)
 
     @property
     def total_latency_ms(self) -> float:

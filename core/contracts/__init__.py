@@ -1,5 +1,12 @@
 """Shared Contracts Package (`core/contracts`) — Single Source of Truth for Rita."""
 
+from core.contracts.agent import (
+    AgentMessage,
+    LLMStreamChunk,
+    LLMToolResponse,
+    ReasoningEffort,
+    ToolCallSpec,
+)
 from core.contracts.common import (
     BilingualText,
     Bottleneck,
@@ -15,6 +22,8 @@ from core.contracts.data import (
     SKUContributionMargin,
 )
 from core.contracts.events import (
+    AgentStepData,
+    AgentStepEvent,
     EngineResultData,
     EngineResultEvent,
     ORAllocationEventItem,
@@ -70,6 +79,7 @@ from core.contracts.optimization import (
     SalesCapacityRequest,
     SalesTaskSegment,
     ShadowPrice,
+    parse_optimization_request,
 )
 from core.contracts.playbooks_and_trust import (
     EvidenceStatus,
@@ -82,6 +92,7 @@ from core.contracts.playbooks_and_trust import (
     TrustVerificationReport,
 )
 from core.contracts.protocols import (
+    AgentLLMProtocol,
     CheckpointerFactoryProtocol,
     DataAnalyzerProtocol,
     DiagnosticExtractorProtocol,
@@ -109,6 +120,10 @@ from core.contracts.tools import (
 
 __all__ = [
     "PIPELINE_EXECUTION_ORDER",
+    "AgentLLMProtocol",
+    "AgentMessage",
+    "AgentStepData",
+    "AgentStepEvent",
     "BilingualText",
     "Bottleneck",
     "BudgetAllocationRequest",
@@ -137,6 +152,8 @@ __all__ = [
     "InventoryCashflowRequest",
     "InventorySKUSpec",
     "LLMGatewayProtocol",
+    "LLMStreamChunk",
+    "LLMToolResponse",
     "Locale",
     "NicheBenchmark",
     "NumericClaim",
@@ -147,6 +164,7 @@ __all__ = [
     "OptimizationRequest",
     "OptimizationResult",
     "OptimizationSolverProtocol",
+    "parse_optimization_request",
     "OptimizationStatus",
     "PipelineStage",
     "PlanPlaybookSummary",
@@ -165,6 +183,7 @@ __all__ = [
     "ProfilePatchEvent",
     "ProfileRepositoryProtocol",
     "ProvenanceType",
+    "ReasoningEffort",
     "RelaxationReport",
     "ReportPayload",
     "ReportReadyData",
@@ -188,6 +207,7 @@ __all__ = [
     "StreamEvent",
     "TextDeltaData",
     "TextDeltaEvent",
+    "ToolCallSpec",
     "ToolResult",
     "ToolStatus",
     "TrustVerificationReport",

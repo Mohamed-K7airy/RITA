@@ -1,0 +1,525 @@
+{
+  "app": {
+    "name": "Rita Studio",
+    "shortName": "Rita",
+    "tagline": "AI Business Decision & OR Co-Pilot"
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "create": "Create",
+    "delete": "Delete",
+    "edit": "Edit",
+    "retry": "Retry",
+    "loading": "Loading...",
+    "back": "Back",
+    "continue": "Continue",
+    "skip": "Skip",
+    "search": "Search...",
+    "copy": "Copy",
+    "copied": "Copied",
+    "refresh": "Refresh",
+    "download": "Download",
+    "share": "Share",
+    "active": "Active",
+    "none": "None",
+    "demoBadge": "Interactive Demo",
+    "liveBadge": "Connected"
+  },
+  "theme": {
+    "dark": "Dark",
+    "lightGray": "Cool Gray",
+    "switchToLight": "Switch to Cool Gray light theme",
+    "switchToDark": "Switch to Obsidian dark theme"
+  },
+  "language": {
+    "switchTo": "Switch language",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "provenance": {
+    "user_data": "User Data",
+    "sourced": "Sourced",
+    "computed": "Computed",
+    "optimized": "OR Optimized",
+    "estimated": "Estimated"
+  },
+  "taxonomy": {
+    "niches": {
+      "ecommerce": "E-Commerce",
+      "retail": "Retail",
+      "pharmacy": "Pharmacy",
+      "clinic": "Clinic",
+      "restaurant": "Restaurant",
+      "saas": "SaaS",
+      "services": "Services",
+      "other": "Other"
+    },
+    "stages": {
+      "idea": "Idea",
+      "first_customers": "First Customers",
+      "growth": "Growth",
+      "scaling": "Scaling"
+    },
+    "bottlenecks": {
+      "high_return_rate": "High COD Return Rate",
+      "low_net_margin": "Low Net Margin",
+      "high_cac": "High Acquisition Cost (CAC)",
+      "cashflow_crunch": "Cashflow Crunch",
+      "inventory_stockout": "Inventory Stockout",
+      "slow_inventory_turnover": "Slow Inventory Turnover",
+      "low_conversion_rate": "Low Conversion Rate",
+      "sales_capacity_limit": "Sales Capacity Limit",
+      "other": "Other"
+    },
+    "channels": {
+      "acquisition": "Cold Acquisition",
+      "retargeting": "Retargeting",
+      "search": "Search Ads",
+      "whatsapp_reactivation": "WhatsApp Reactivation",
+      "other": "Other"
+    },
+    "costs": {
+      "fixed": "Fixed",
+      "variable": "Variable",
+      "advertising": "Advertising",
+      "logistics": "Logistics",
+      "payroll": "Payroll",
+      "other": "Other"
+    },
+    "periods": {
+      "monthly": "Monthly",
+      "weekly": "Weekly",
+      "one_time": "One-time"
+    },
+    "orModels": {
+      "budget_allocation": "Budget Allocation",
+      "pricing_product_mix": "Pricing & Product Mix",
+      "inventory_cashflow": "Inventory & Cashflow",
+      "sales_capacity": "Sales Capacity"
+    }
+  },
+  "landing": {
+    "nav": {
+      "capabilities": "Capabilities",
+      "playbooks": "Playbooks",
+      "caseStudies": "Case Studies",
+      "pricing": "Pricing",
+      "signIn": "Sign in",
+      "getStarted": "Get started",
+      "openStudio": "Open Studio"
+    },
+    "hero": {
+      "badge": "Rita Core v2 · Deterministic OR & Trust Gate",
+      "title": "The fastest path from raw business numbers to optimal profit",
+      "subtitle": "Rita Studio combines a Living Business Profile, deterministic financial engine, and Operations Research solvers so every recommendation is mathematically verified—zero hallucinated numbers.",
+      "primaryCta": "Get started",
+      "secondaryCta": "Try live demo",
+      "tabs": {
+        "founders": "For founders",
+        "ecommerce": "For e-commerce",
+        "operations": "For operations",
+        "analysts": "For analysts"
+      },
+      "tabCaption": {
+        "founders": "Turn scattered revenue, ad spend, and COD metrics into a verified 3-step weekly growth plan.",
+        "ecommerce": "Cut COD return rates and reallocate Meta & WhatsApp ad budgets under real fulfilment caps.",
+        "operations": "Spot binding bottlenecks via Shadow Prices before scaling spend or ordering inventory.",
+        "analysts": "Inspect versioned facts, provenance badges, 3-scenario tables, and export bilingual executive reports."
+      }
+    },
+    "sphere": {
+      "title": "Ask Rita anything about your margins, spend, or constraints",
+      "subtitle": "Attach a CSV or Excel sales export, pick Fast or Deep OR mode, and watch verified numbers stream live.",
+      "promptSample": "Shift 25,000 EGP across Meta, Retargeting, and WhatsApp under a 400 orders/week cap",
+      "modeFast": "Deep OR",
+      "cards": {
+        "or": {
+          "title": "OR Budget & Mix Solver",
+          "desc": "HiGHS & CVXPY deterministic optimization with Shadow Prices"
+        },
+        "engine": {
+          "title": "Deterministic Financial Engine",
+          "desc": "Unit economics, break-even CPA/ROAS & 3-scenario projections"
+        },
+        "trust": {
+          "title": "Zero-Hallucination Trust Gate",
+          "desc": "Every number verified against profile facts or computation outputs"
+        },
+        "reports": {
+          "title": "Bilingual Executive Reports",
+          "desc": "Signed PDF & editable Word (.docx) exports in English and Arabic"
+        }
+      }
+    },
+    "cases": {
+      "title": "How businesses grow with Rita",
+      "readMore": "Explore workflow",
+      "items": {
+        "nile": {
+          "name": "Nile Apparel D2C",
+          "metric": "+19.4% net profit uplift · COD returns 22% -> 14.5%",
+          "desc": "Reallocated cold Meta spend into retargeting and 15-min WhatsApp COD confirmation."
+        },
+        "cairo": {
+          "name": "Cairo Care Pharmacy",
+          "metric": "31% fewer stockouts · +14 days cash runway",
+          "desc": "Applied Inventory & Cashflow OR optimization across 180 fast-moving SKUs."
+        },
+        "gulf": {
+          "name": "Horizon B2B Services",
+          "metric": "2.8x sales capacity utilization",
+          "desc": "Balanced pricing mix and team hours using Shadow Price bottleneck diagnostics."
+        }
+      }
+    },
+    "learn": {
+      "title": "Built on deterministic engineering",
+      "cards": {
+        "pipeline": {
+          "title": "6-Stage Pipeline",
+          "desc": "Intake -> Diagnostic -> Compute -> Optimize -> Plan -> Verified Report."
+        },
+        "provenance": {
+          "title": "5 Provenance Tags",
+          "desc": "Every metric carries User Data, Sourced, Computed, Optimized, or Estimated tags."
+        },
+        "playbooks": {
+          "title": "Hard-Filtered Playbooks",
+          "desc": "Bilingual field-tested playbooks that ask for missing facts instead of guessing."
+        },
+        "privacy": {
+          "title": "PII Scrubbing & Tenant Isolation",
+          "desc": "Pre-call PII redaction, HttpOnly sessions, and strict multi-tenant RBAC."
+        }
+      }
+    },
+    "pricing": {
+      "title": "Transparent pricing built for MENA founders",
+      "subtitle": "Aligned directly with Rita-Backend billing & Paymob Unified Checkout.",
+      "founding": {
+        "name": "Founding Package",
+        "price": "299 EGP",
+        "period": "One-time · 90 days",
+        "cta": "Start Founding Package",
+        "features": [
+          "1 Business Profile & Living Facts",
+          "Up to 5 team members (RBAC)",
+          "500 verified AI Co-Pilot messages / month",
+          "30 bilingual PDF & Word exports / month",
+          "All 4 Operations Research solvers"
+        ]
+      },
+      "weekly": {
+        "name": "Weekly Follow-up",
+        "badge": "Most Popular",
+        "price": "79 EGP",
+        "period": "per month",
+        "cta": "Choose Weekly Follow-up",
+        "features": [
+          "2 Businesses & Multi-Org switching",
+          "Up to 10 team members",
+          "1,500 verified AI Co-Pilot messages / month",
+          "60 bilingual PDF & Word exports / month",
+          "Weekly check-ins, decision logs & market research"
+        ]
+      }
+    },
+    "footer": {
+      "ctaTitle": "Ready to stop guessing and start optimizing?",
+      "ctaSubtitle": "Meet Rita — your deterministic business decision studio.",
+      "copyright": "Rita Studio · Bilingual AI Business Decision & OR Co-Pilot"
+    }
+  },
+  "getStarted": {
+    "step1Title": "What brings you to Rita?",
+    "step2Title": "Tell Rita about your business",
+    "step3Title": "Every number verified before it reaches you",
+    "goals": {
+      "optimize_budget": "Optimize my ad budget & ROAS with Operations Research",
+      "cut_cod": "Reduce COD return rates & protect contribution margin",
+      "simulate_finance": "Simulate 3 financial scenarios & cashflow runway",
+      "weekly_plan": "Build a verified 3-step weekly growth plan"
+    },
+    "preview": {
+      "optimize_budget": {
+        "tag": "OR Budget Solver",
+        "title": "Reallocate spend across channels automatically",
+        "metric": "+19.4% projected profit uplift under capacity caps"
+      },
+      "cut_cod": {
+        "tag": "COD Margin Guard",
+        "title": "Tiered WhatsApp confirmation & unit economics",
+        "metric": "Drop COD returns from 22% -> 14.5% in 45 days"
+      },
+      "simulate_finance": {
+        "tag": "Financial Engine",
+        "title": "Pessimistic, Base & Optimistic scenarios",
+        "metric": "Exact break-even CPA, ROAS & monthly net profit"
+      },
+      "weekly_plan": {
+        "tag": "3-Step Action Plan",
+        "title": "Focused execution with weekly actual vs. expected",
+        "metric": "Zero noise — only 3 prioritized actions per cycle"
+      }
+    },
+    "businessFields": {
+      "niche": "Industry / Niche",
+      "stage": "Current Stage",
+      "currency": "Base Currency"
+    },
+    "trustPoints": [
+      "Deterministic Python/Node engines calculate every financial ratio — the LLM never invents math.",
+      "Every fact in your Living Business Profile is versioned with provenance and confidence.",
+      "Real-time streaming answers with Trust Gate verification and one-click bilingual PDF/Word reports."
+    ],
+    "createAccountCta": "Create your Studio account",
+    "haveAccount": "Already have an account? Sign in",
+    "orTryDemo": "Or explore Interactive Demo"
+  },
+  "auth": {
+    "loginTitle": "Sign in to Rita Studio",
+    "loginSubtitle": "Access your Living Business Profile, OR solvers, and live Co-Pilot.",
+    "registerTitle": "Create your Rita Studio workspace",
+    "registerSubtitle": "Set up your account and organization in under 60 seconds.",
+    "email": "Work email",
+    "password": "Password",
+    "fullName": "Full name",
+    "organizationName": "Organization / Company name",
+    "currency": "Default currency",
+    "signInButton": "Sign in",
+    "registerButton": "Create workspace",
+    "noAccount": "New to Rita?",
+    "createOne": "Get started",
+    "hasAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "tryDemo": "Preview in Interactive Demo Mode",
+    "lockoutHint": "Too many attempts. Please wait before retrying.",
+    "inviteTitle": "Accept Team Invitation",
+    "inviteSubtitle": "Join the organization workspace using your invitation token.",
+    "acceptInvite": "Accept invitation",
+    "inviteSuccess": "Invitation accepted! Redirecting to Studio..."
+  },
+  "nav": {
+    "explore": "Explore",
+    "workspace": "Workspace",
+    "chat": "Co-Pilot Chat",
+    "profile": "Business Profile",
+    "simulator": "Financial & OR",
+    "plan": "3-Step Plan",
+    "reports": "Reports",
+    "tracking": "Tracking",
+    "history": "History",
+    "newChat": "New chat",
+    "myBusinesses": "My businesses",
+    "playbooks": "Playbooks",
+    "account": "Account",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "getStartedChecklist": "Get started",
+    "planQuota": "Monthly AI Quota",
+    "upgrade": "Upgrade plan",
+    "signOut": "Sign out"
+  },
+  "chat": {
+    "heroBadge": "Rita Core · Verified OR & Trust Gate",
+    "heroTitle": "Decide & grow with Rita",
+    "placeholder": "Ask Rita about margins, COD return rates, or optimal ad budget...",
+    "modes": {
+      "fast": "Fast",
+      "deep_or": "Deep OR",
+      "diagnostic": "Diagnostic"
+    },
+    "suggest": "Suggest",
+    "uploadCsv": "Upload CSV / XLSX sales export",
+    "uploadInvalid": "Only .csv and .xlsx files are supported.",
+    "uploadTooLarge": "File exceeds the 10 MB limit.",
+    "uploading": "Uploading & queuing analysis...",
+    "uploadedOk": "Sales file uploaded and queued for aggregate analysis.",
+    "stop": "Stop",
+    "jumpToLive": "Jump to live stream",
+    "thoughtLabel": "Pipeline & Verification",
+    "verifiedNumbers": "{{count}} verified",
+    "unverifiedWarning": "{{count}} unverified — review required",
+    "piiScrubbed": "PII detected & scrubbed automatically",
+    "aborted": "Stopped",
+    "socketLive": "Live stream connected",
+    "socketOffline": "REST fallback",
+    "inspectorTitle": "Studio Inspector",
+    "activeBusiness": "Active Business",
+    "activeOrModel": "Active OR Model",
+    "pipelineTools": "Pipeline Tools",
+    "recentUploads": "Sales Uploads & Jobs",
+    "noUploads": "No CSV/XLSX exports uploaded yet.",
+    "chips": {
+      "budget": "Optimize ad budget",
+      "cod": "Cut COD returns",
+      "scenarios": "Run 3 scenarios",
+      "margin": "Audit unit economics",
+      "plan": "Build 3-step plan"
+    },
+    "chipPrompts": {
+      "budget": "How should I reallocate my monthly ad budget across Meta, Retargeting, and WhatsApp to maximize net profit?",
+      "cod": "My COD return rate is hurting margins. What deterministic steps reduce returns fastest?",
+      "scenarios": "Run pessimistic, base, and optimistic financial scenarios using my current profile facts.",
+      "margin": "Calculate my exact contribution margin per order, break-even CPA, and break-even ROAS.",
+      "plan": "Create a focused 3-step action plan prioritized by net profit uplift and effort."
+    },
+    "shelf": {
+      "businesses": "My Businesses",
+      "scenarios": "Saved Runs",
+      "playbooks": "Playbooks",
+      "browseAll": "Browse all"
+    },
+    "createBusinessFirst": "Create your first business to start chatting with Rita.",
+    "createBusinessBtn": "Create Business"
+  },
+  "profile": {
+    "title": "Living Business Profile",
+    "subtitle": "Versioned business facts, products, channels, and cost items synced to Rita-Backend.",
+    "tabs": {
+      "overview": "Overview & Facts",
+      "products": "Products",
+      "channels": "Channels",
+      "costs": "Cost Items"
+    },
+    "addFact": "Add / Update Fact",
+    "history": "Version History",
+    "factKey": "Fact key (e.g. avg_order_value)",
+    "factValue": "Value",
+    "factUnit": "Unit",
+    "provenance": "Provenance",
+    "sourceRef": "Source note",
+    "confidence": "Confidence (0-1)",
+    "estimatedCapError": "Estimated facts must have confidence <= 0.7.",
+    "invalidNumber": "Please enter a valid non-negative number.",
+    "noFacts": "No facts recorded yet. Add your first financial or operational fact.",
+    "addProduct": "Add Product",
+    "addChannel": "Add Channel",
+    "addCost": "Add Cost Item"
+  },
+  "simulator": {
+    "title": "Financial Engine & OR Workbench",
+    "subtitle": "Run deterministic unit economics and 4 Operations Research solvers directly on your business.",
+    "tabs": {
+      "engine": "Financial Engine",
+      "optimize": "OR Optimizer",
+      "history": "Saved Computations"
+    },
+    "runEngine": "Run Financial Engine",
+    "runOptimize": "Solve Optimal Allocation",
+    "inputs": {
+      "avgOrderValue": "Average Order Value",
+      "cogsPerOrder": "COGS / Order",
+      "shippingCostPerOrder": "Shipping / Order",
+      "returnRate": "Return Rate (%)",
+      "paymentFeeRate": "Payment Fee (%)",
+      "cac": "CAC / Order",
+      "monthlyOrders": "Monthly Orders",
+      "monthlyFixedCosts": "Monthly Fixed Costs",
+      "totalBudget": "Total Budget Override"
+    },
+    "kpis": {
+      "revenue": "Monthly Revenue",
+      "expenses": "Monthly Expenses",
+      "netProfit": "Monthly Net Profit",
+      "margin": "Profit Margin",
+      "netMarginOrder": "Net Margin / Order",
+      "breakevenCpa": "Break-even CPA",
+      "breakevenRoas": "Break-even ROAS",
+      "uplift": "Optimal Uplift"
+    },
+    "scenarios": {
+      "pessimistic": "Pessimistic",
+      "base": "Base",
+      "optimistic": "Optimistic"
+    }
+  },
+  "plan": {
+    "title": "3-Step Action Plan & Playbooks",
+    "subtitle": "Focused execution limited to 3 prioritized steps backed by hard-filtered playbooks.",
+    "tabs": {
+      "active": "Active Plan",
+      "playbooks": "Playbooks",
+      "glossary": "Glossary"
+    },
+    "createPlan": "Create 3-Step Plan",
+    "activate": "Activate Plan",
+    "statuses": {
+      "todo": "To Do",
+      "in_progress": "In Progress",
+      "done": "Done",
+      "skipped": "Skipped"
+    },
+    "noPlan": "No action plan yet. Generate one from recommended playbooks or create your 3-step plan."
+  },
+  "reports": {
+    "title": "Executive Reports & Share Links",
+    "subtitle": "Export verified bilingual PDF or Word (.docx) reports with temporary signed downloads.",
+    "format": "Format",
+    "reportLocale": "Report Language",
+    "exportBtn": "Generate Report",
+    "printPreview": "Print Preview",
+    "copyShareLink": "Create Share Link",
+    "shareCopied": "Share link copied",
+    "noReports": "No reports generated yet. Run a computation and export your first executive report.",
+    "sharedTitle": "Shared Rita Executive Report",
+    "sharedDownload": "Download Signed Report"
+  },
+  "tracking": {
+    "title": "Weekly Tracking, Decisions & Market Research",
+    "subtitle": "Compare actual vs. expected metrics weekly, log strategic decisions, and benchmark competitors.",
+    "tabs": {
+      "checkins": "Weekly Check-ins",
+      "decisions": "Decision Log",
+      "research": "Market Research"
+    },
+    "logCheckIn": "Log Weekly Check-in",
+    "logDecision": "Log Decision",
+    "addResearch": "Add Competitor Research",
+    "improving": "Improving vs. previous week",
+    "worsening": "Worsened vs. previous week",
+    "stable": "Unchanged vs. previous week"
+  },
+  "account": {
+    "title": "Account & Security",
+    "subtitle": "Manage your personal details, password, active sessions, and interface preferences.",
+    "profileCard": "Personal Profile",
+    "phone": "Phone number",
+    "preferredLocale": "Preferred language",
+    "securityCard": "Change Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password (min 8 chars)",
+    "updatePassword": "Update password",
+    "sessionsCard": "Sessions",
+    "signOutCurrent": "Sign out this device",
+    "signOutAll": "Sign out all devices",
+    "appearanceCard": "Appearance & Language",
+    "saved": "Changes saved successfully."
+  },
+  "settings": {
+    "title": "Workspace Settings",
+    "subtitle": "Organization configuration, team permissions, Paymob billing, data governance, and audit logs.",
+    "tabs": {
+      "org": "Organization",
+      "team": "Team & Invites",
+      "billing": "Billing",
+      "privacy": "Data & Privacy",
+      "audit": "Activity Logs"
+    },
+    "orgName": "Organization name",
+    "country": "Country code",
+    "timezone": "Timezone",
+    "weekStartsOn": "Week starts on",
+    "inviteEmail": "Teammate email",
+    "role": "Role",
+    "sendInvite": "Create Invitation",
+    "checkoutBtn": "Upgrade with Paymob",
+    "billingResultTitle": "Payment Status",
+    "requestExport": "Request Data Export",
+    "requestDeletion": "Request Deletion",
+    "noPermission": "Your current role does not have permission to modify this section."
+  }
+}

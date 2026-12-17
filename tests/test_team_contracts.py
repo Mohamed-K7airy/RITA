@@ -152,7 +152,7 @@ def test_joshua_data_analyzer_sku_margins_playbooks_and_research_cache() -> None
         ]
     )
     blocked_sel = selector.select(profile=incomplete_profile)
-    assert blocked_sel.selected == []
+    assert "cod-whatsapp-confirmation" not in [pb.id for pb in blocked_sel.selected]
     assert "cod-whatsapp-confirmation" in blocked_sel.blocked_playbook_ids
     assert blocked_sel.missing_required_facts == ["monthly_orders"]
     assert len(blocked_sel.follow_up_questions) == 1

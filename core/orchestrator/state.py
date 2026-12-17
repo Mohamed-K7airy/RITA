@@ -5,6 +5,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Any, TypedDict
 
+from core.contracts.agent import ReasoningEffort
 from core.contracts.common import Locale
 from core.contracts.events import StreamEvent
 from core.contracts.facts import BusinessProfileSnapshot, Fact
@@ -17,6 +18,7 @@ from core.contracts.playbooks_and_trust import (
 )
 from core.contracts.research import ResearchBundle
 from core.contracts.tools import ReportPayload
+from core.orchestrator.agent.memory import AgentMemory
 
 
 class OrchestratorIntent(StrEnum):
@@ -57,3 +59,14 @@ class RitaGraphState(TypedDict, total=False):
     retry_count: int
     trust_feedback: str | None
     fatal_error: str | None
+    # Autonomous Agent fields (populated when `use_autonomous_agent=True`)
+    agent_memory: AgentMemory
+    uploaded_file_bytes: bytes | None
+    uploaded_filename: str | None
+    steps_taken: int
+    reasoning_effort_peak: ReasoningEffort
+    total_prompt_tokens: int
+    total_completion_tokens: int
+    total_cached_tokens: int
+    total_reasoning_tokens: int
+    used_fallback: bool

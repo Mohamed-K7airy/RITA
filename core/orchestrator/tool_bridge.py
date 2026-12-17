@@ -7,8 +7,8 @@ Pydantic payloads, or explicitly reports missing canonical fact keys.
 
 from __future__ import annotations
 
-from core.contracts.common import BilingualText
-from core.contracts.facts import BusinessProfileSnapshot, CanonicalFactKey
+from core.contracts.common import BilingualText, FactUnit, ProvenanceType
+from core.contracts.facts import FACT_KEY_REGISTRY, BusinessProfileSnapshot, CanonicalFactKey, Fact
 from core.contracts.financial import (
     FinancialComputeRequest,
     FinancialComputeResult,
@@ -125,6 +125,45 @@ def compute_baseline_financials(request: FinancialComputeRequest) -> FinancialCo
             optimistic=round(opt_profit, 2),
         ),
     )
+
+
+def apply_scenario_overrides(
+    profile: BusinessProfileSnapshot,
+    overrides: dict[str, float] | None,
+) -> BusinessProfileSnapshot:
+    """Return an ephemeral copy of `profile` with temporary what-if numeric overrides.
+
+    Does NOT mutate or persist the Living Business Profile.
+    """
+    if not overrides:
+        return profile
+    temp_facts: list[Fact] = []
+    for raw_key, raw_val in overrides.items():
+        try:
+            ck = CanonicalFactKey(raw_key)
+            spec = FACT_KEY_REGISTRY[ck]
+            unit = spec.unit
+            val = float(raw_val)
+            if unit == FactUnit.RATIO and 1.0 < val <= 100.0:
+                val = round(val / 100.0, 6)
+            if unit == FactUnit.RATIO and not (0.0 <= val <= 1.0):
+                continue
+        except (ValueError, KeyError):
+            unit = FactUnit.CURRENCY
+            val = float(raw_val)
+        temp_facts.append(
+            Fact(
+                business_id=profile.business_id,
+                key=raw_key,
+                value=val,
+                unit=unit,
+                currency=profile.currency if unit == FactUnit.CURRENCY else None,
+                provenance_type=ProvenanceType.USER_DATA,
+                source_ref="Temporary what-if scenario override",
+                confidence=1.0,
+            )
+        )
+    return profile.upsert_facts(temp_facts) if temp_facts else profile
 
 
 def build_budget_allocation_request(

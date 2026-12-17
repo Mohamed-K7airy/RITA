@@ -19,6 +19,7 @@ const buildDefaultGateway = () =>
     openaiApiKey: env.OPENAI_API_KEY,
     anthropicApiKey: env.ANTHROPIC_API_KEY,
     geminiApiKey: env.GEMINI_API_KEY,
+    groqApiKey: env.GROQ_API_KEY,
     timeoutMs: env.LLM_TIMEOUT_MS,
   });
 

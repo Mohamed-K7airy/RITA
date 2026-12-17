@@ -12,6 +12,7 @@ Every tool call executes through `execute_*_tool_with_retry(...)` returning a lo
 
 from __future__ import annotations
 
+import contextlib
 import re
 import time
 from collections.abc import AsyncIterator
@@ -52,7 +53,9 @@ from core.contracts.facts import BusinessProfileSnapshot
 from core.contracts.optimization import BudgetAllocationRequest, OptimizationModelName
 from core.contracts.playbooks_and_trust import PlaybookSelectionResult, TrustVerificationReport
 from core.contracts.protocols import (
+    AgentLLMProtocol,
     CheckpointerFactoryProtocol,
+    DataAnalyzerProtocol,
     DiagnosticExtractorProtocol,
     FinancialEngineProtocol,
     LLMGatewayProtocol,
@@ -73,6 +76,10 @@ from core.orchestrator.adapters import (
     RuleBasedDiagnosticExtractor,
     detect_locale,
 )
+from core.orchestrator.agent.guardrails import GuardrailConfig
+from core.orchestrator.agent.loop import AutonomousAgentRunner
+from core.orchestrator.agent.memory import AgentMemory
+from core.orchestrator.agent.registry import AgentToolRegistry
 from core.orchestrator.checkpointer import create_orchestrator_checkpointer
 from core.orchestrator.execution import (
     DEFAULT_RETRY_POLICIES,
@@ -105,6 +112,10 @@ class OrchestratorDependencies:
     playbook_selector: PlaybookSelectorProtocol = field(default_factory=EmptyPlaybookSelector)
     researcher: ResearcherProtocol = field(default_factory=NoOpResearcherAdapter)
     trust_verifier: TrustVerifierProtocol = field(default_factory=BasicNumericTrustVerifier)
+    data_analyzer: DataAnalyzerProtocol | None = None
+    agent_llm: AgentLLMProtocol | None = None
+    tool_registry: AgentToolRegistry | None = None
+    guardrail_config: GuardrailConfig | None = None
     checkpointer_factory: CheckpointerFactoryProtocol | None = None
     postgres_dsn: str | None = None
     checkpointer: Any = None
@@ -112,6 +123,7 @@ class OrchestratorDependencies:
         default_factory=lambda: dict(DEFAULT_RETRY_POLICIES)
     )
     use_llm_for_synthesis: bool = False
+    use_autonomous_agent: bool = False
 
 
 class RitaOrchestrator:
@@ -123,7 +135,80 @@ class RitaOrchestrator:
             postgres_dsn=self.deps.postgres_dsn,
             factory=self.deps.checkpointer_factory,
         )
+        self._agent_runner: AutonomousAgentRunner | None = self._build_agent_runner()
         self._graph = self._compile_graph()
+        self._agent_graph = self._compile_agent_graph() if self._agent_runner is not None else None
+
+    def _build_agent_runner(self) -> AutonomousAgentRunner | None:
+        if not self.deps.use_autonomous_agent:
+            return None
+        llm: AgentLLMProtocol | None = self.deps.agent_llm
+        if llm is None and isinstance(self.deps.gateway, AgentLLMProtocol):
+            llm = self.deps.gateway
+        if llm is None:
+            raise ValueError(
+                "use_autonomous_agent=True requires `deps.agent_llm` or a `deps.gateway` "
+                "implementing `AgentLLMProtocol` (e.g. `LiteLLMGateway`)."
+            )
+        return AutonomousAgentRunner(
+            llm=llm,
+            profile_repo=self.deps.profile_repo,
+            extractor=self.deps.extractor,
+            financial_engine=self.deps.financial_engine,
+            or_registry=self.deps.or_registry,
+            playbook_selector=self.deps.playbook_selector,
+            researcher=self.deps.researcher,
+            trust_verifier=self.deps.trust_verifier,
+            data_analyzer=self.deps.data_analyzer,
+            tool_registry=self.deps.tool_registry,
+            guardrail_config=self.deps.guardrail_config,
+        )
+
+    def _compile_agent_graph(self) -> Any:
+        """Compile a LangGraph checkpointed wrapper around the autonomous tool-calling agent."""
+        builder: StateGraph[RitaGraphState] = StateGraph(RitaGraphState)
+        builder.add_node("autonomous_agent", self._node_autonomous_agent)
+        builder.set_entry_point("autonomous_agent")
+        builder.add_edge("autonomous_agent", END)
+        return builder.compile(checkpointer=self._checkpointer)
+
+    async def _node_autonomous_agent(self, state: RitaGraphState) -> dict[str, Any]:
+        assert self._agent_runner is not None
+        res = await self._agent_runner.run_turn(
+            session_id=state["session_id"],
+            user_message=state["user_message"],
+            profile=state["profile"],
+            memory=state.get("agent_memory"),
+            locale=state.get("locale"),
+            uploaded_file_bytes=state.get("uploaded_file_bytes"),
+            uploaded_filename=state.get("uploaded_filename"),
+        )
+        return {
+            "sanitized_message": res.sanitized_message,
+            "locale": res.locale,
+            "profile": res.profile,
+            "agent_memory": res.memory,
+            "financial_result": res.financial_result,
+            "or_result": res.or_result,
+            "playbook_selection": res.playbook_selection,
+            "selected_playbooks": res.selected_playbooks,
+            "research_bundle": res.research_bundle,
+            "draft_response": res.final_response,
+            "final_response": res.final_response,
+            "trust_report": res.trust_report,
+            "report_payload": res.report_payload,
+            "tool_trace": res.tool_trace,
+            "events": res.events,
+            "steps_taken": res.steps_taken,
+            "reasoning_effort_peak": res.reasoning_effort_peak,
+            "total_prompt_tokens": res.total_prompt_tokens,
+            "total_completion_tokens": res.total_completion_tokens,
+            "total_cached_tokens": res.total_cached_tokens,
+            "total_reasoning_tokens": res.total_reasoning_tokens,
+            "used_fallback": res.used_fallback,
+            "uploaded_file_bytes": None,
+            "uploaded_filename": None,
+        }
 
     def _compile_graph(self) -> Any:
         builder: StateGraph[RitaGraphState] = StateGraph(RitaGraphState)
@@ -900,14 +985,18 @@ class RitaOrchestrator:
         profile: BusinessProfileSnapshot,
         locale: Locale | None = None,
         explicit_or_request: BudgetAllocationRequest | None = None,
+        uploaded_file_bytes: bytes | None = None,
+        uploaded_filename: str | None = None,
     ) -> RitaGraphState:
-        """Execute a complete 6-stage decision turn and return the final typed state."""
+        """Execute a complete decision turn (autonomous agent OR fixed 6-stage pipeline)."""
         init_state: RitaGraphState = {
             "session_id": session_id,
             "business_id": profile.business_id,
             "user_message": user_message,
             "profile": profile,
             "explicit_or_request": explicit_or_request,
+            "uploaded_file_bytes": uploaded_file_bytes,
+            "uploaded_filename": uploaded_filename,
             "events": [],
             "tool_trace": [],
         }
@@ -915,7 +1004,11 @@ class RitaOrchestrator:
             init_state["locale"] = locale
 
         config = {"configurable": {"thread_id": session_id}}
-        result: RitaGraphState = await self._graph.ainvoke(init_state, config=config)
+        if self._agent_graph is not None and explicit_or_request is None:
+            result: RitaGraphState = await self._agent_graph.ainvoke(init_state, config=config)
+            return result
+
+        result = await self._graph.ainvoke(init_state, config=config)
         return result
 
     async def stream_turn(
@@ -927,8 +1020,95 @@ class RitaOrchestrator:
         locale: Locale | None = None,
         explicit_or_request: BudgetAllocationRequest | None = None,
         chunk_size: int = 80,
+        uploaded_file_bytes: bytes | None = None,
+        uploaded_filename: str | None = None,
     ) -> AsyncIterator[StreamEvent]:
         """Yield Typed SSE `StreamEvent` objects ready for FastAPI `StreamingResponse`."""
+        if (
+            self._agent_runner is not None
+            and self._agent_graph is not None
+            and explicit_or_request is None
+        ):
+            import asyncio
+
+            config = {"configurable": {"thread_id": session_id}}
+            prev_memory: AgentMemory | None = None
+            try:
+                snapshot = await self._agent_graph.aget_state(config)
+                if snapshot and isinstance(snapshot.values, dict):
+                    maybe_mem = snapshot.values.get("agent_memory")
+                    if isinstance(maybe_mem, AgentMemory):
+                        prev_memory = maybe_mem
+            except Exception:
+                prev_memory = None
+
+            queue: asyncio.Queue[StreamEvent | None] = asyncio.Queue()
+            result_holder: list[Any] = []
+
+            async def _producer() -> None:
+                try:
+                    assert self._agent_runner is not None
+                    turn_res = await self._agent_runner._run_core(
+                        session_id=session_id,
+                        user_message=user_message,
+                        profile=profile,
+                        memory=prev_memory,
+                        locale=locale,
+                        uploaded_file_bytes=uploaded_file_bytes,
+                        uploaded_filename=uploaded_filename,
+                        event_queue=queue,
+                        stream_tokens=True,
+                    )
+                    result_holder.append(turn_res)
+                except Exception as exc:
+                    queue.put_nowait(
+                        StreamErrorEvent(
+                            data=StreamErrorData(
+                                code="AGENT_STREAM_ERROR",
+                                stage="report",
+                                retryable=False,
+                                message_en=str(exc),
+                                message_ar=f"حدث خطأ أثناء البث: {exc}",
+                            )
+                        )
+                    )
+                    queue.put_nowait(None)
+
+            task = asyncio.create_task(_producer())
+            try:
+                while True:
+                    ev = await queue.get()
+                    if ev is None:
+                        break
+                    yield ev
+            finally:
+                if not task.done():
+                    task.cancel()
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await task
+
+            # Persist updated AgentMemory & profile back into the LangGraph checkpointer
+            if result_holder:
+                res = result_holder[0]
+                with contextlib.suppress(Exception):
+                    await self._agent_graph.aupdate_state(
+                        config,
+                        {
+                            "session_id": session_id,
+                            "business_id": res.profile.business_id,
+                            "locale": res.locale,
+                            "profile": res.profile,
+                            "agent_memory": res.memory,
+                            "final_response": res.final_response,
+                            "financial_result": res.financial_result,
+                            "or_result": res.or_result,
+                            "selected_playbooks": res.selected_playbooks,
+                            "trust_report": res.trust_report,
+                            "report_payload": res.report_payload,
+                        },
+                    )
+            return
+
         t0 = time.perf_counter()
         final_state = await self.run_turn(
             session_id=session_id,
@@ -936,6 +1116,8 @@ class RitaOrchestrator:
             profile=profile,
             locale=locale,
             explicit_or_request=explicit_or_request,
+            uploaded_file_bytes=uploaded_file_bytes,
+            uploaded_filename=uploaded_filename,
         )
 
         # Hold `trust.verified`, `report.ready`, and final `report/completed` stage update

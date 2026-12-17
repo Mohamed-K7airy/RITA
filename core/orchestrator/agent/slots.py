@@ -1,0 +1,376 @@
+"""Verified Number Slots & Streaming Slot Renderer (`core/orchestrator/agent/slots.py`).
+
+Prevents numeric hallucinations by design: deterministic tools register every
+computed/optimized/profile number under a semantic slot ID (e.g. `or.uplift_pct`,
+`alloc.meta_retargeting.optimal`). The LLM emits `[[slot_id]]` placeholders, and
+`SlotStreamRenderer` substitutes formatted verified values on the fly while streaming.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from core.contracts.common import Currency, FactUnit, ProvenanceType
+from core.contracts.facts import BusinessProfileSnapshot
+from core.contracts.financial import FinancialComputeResult
+from core.contracts.optimization import OptimizationResult
+from core.contracts.research import ResearchBundle
+
+_SLOT_RE = re.compile(r"\[\[([a-zA-Z0-9_.\-]+)\]\]")
+
+
+@dataclass(frozen=True)
+class NumberSlot:
+    """Single verified numeric slot registered by a deterministic tool or profile."""
+
+    slot_id: str
+    value: float
+    display: str
+    provenance: ProvenanceType
+    pool_key: str
+
+
+class NumberSlotRegistry:
+    """Session-turn registry mapping semantic slot IDs -> verified formatted numbers."""
+
+    def __init__(self) -> None:
+        self._slots: dict[str, NumberSlot] = {}
+        self._extra_pool: dict[str, float] = {}
+
+    def register(
+        self,
+        *,
+        slot_id: str,
+        value: float,
+        display: str,
+        provenance: ProvenanceType,
+        pool_key: str | None = None,
+    ) -> NumberSlot:
+        slot = NumberSlot(
+            slot_id=slot_id,
+            value=float(value),
+            display=display,
+            provenance=provenance,
+            pool_key=pool_key or f"{provenance.value}:{slot_id}",
+        )
+        self._slots[slot_id] = slot
+        return slot
+
+    def get(self, slot_id: str) -> NumberSlot | None:
+        return self._slots.get(slot_id)
+
+    def all_slots(self) -> dict[str, NumberSlot]:
+        return dict(self._slots)
+
+    def add_raw_pool_entries(self, entries: dict[str, float]) -> None:
+        self._extra_pool.update(entries)
+
+    def register_profile(self, profile: BusinessProfileSnapshot) -> dict[str, dict[str, str]]:
+        """Register all numeric profile facts as `profile.<key>` slots."""
+        cur = profile.currency.value
+        summary: dict[str, dict[str, str]] = {}
+        for key, fact in profile.facts.items():
+            if not isinstance(fact.value, (int, float)):
+                continue
+            val = float(fact.value)
+            slot_id = f"profile.{key}"
+            if fact.unit == FactUnit.RATIO:
+                disp = f"{val * 100:.1f}%"
+            elif fact.unit == FactUnit.CURRENCY:
+                disp = f"{val:,.2f} {cur}"
+            elif fact.unit == FactUnit.COUNT:
+                disp = f"{val:,.0f}" if abs(val - round(val)) < 1e-6 else f"{val:,.2f}"
+            else:
+                disp = f"{val:,.2f}"
+            self.register(
+                slot_id=slot_id,
+                value=val,
+                display=disp,
+                provenance=fact.provenance_type,
+                pool_key=f"profile:{key}",
+            )
+            if fact.unit == FactUnit.RATIO:
+                self._extra_pool[f"profile:{key}_pct"] = round(val * 100.0, 6)
+            summary[key] = {"slot": f"[[{slot_id}]]", "display": disp}
+        return summary
+
+    def register_financial(
+        self,
+        result: FinancialComputeResult,
+        *,
+        prefix: str = "engine",
+    ) -> dict[str, dict[str, str]]:
+        """Register unit-economics metrics & 3 scenarios under `<prefix>.*`."""
+        cur = result.currency.value
+        items: list[tuple[str, float, str]] = [
+            (
+                "net_margin_per_order",
+                result.net_margin_per_order,
+                f"{result.net_margin_per_order:,.2f} {cur}",
+            ),
+            (
+                "cod_return_loss_per_order",
+                result.cod_return_loss_per_order,
+                f"{result.cod_return_loss_per_order:,.2f} {cur}",
+            ),
+            ("breakeven_cpa", result.breakeven_cpa, f"{result.breakeven_cpa:,.2f} {cur}"),
+            ("breakeven_roas", result.breakeven_roas, f"{result.breakeven_roas:.2f}x"),
+            (
+                "monthly_net_profit",
+                result.monthly_net_profit,
+                f"{result.monthly_net_profit:,.2f} {cur}",
+            ),
+            (
+                "scenario_pessimistic",
+                result.scenarios.pessimistic,
+                f"{result.scenarios.pessimistic:,.2f} {cur}",
+            ),
+            ("scenario_base", result.scenarios.base, f"{result.scenarios.base:,.2f} {cur}"),
+            (
+                "scenario_optimistic",
+                result.scenarios.optimistic,
+                f"{result.scenarios.optimistic:,.2f} {cur}",
+            ),
+        ]
+        summary: dict[str, dict[str, str]] = {}
+        for field_name, val, disp in items:
+            sid = f"{prefix}.{field_name}"
+            pool_k = (
+                f"engine:{field_name}"
+                if prefix == "engine"
+                else f"engine:{prefix}_{field_name}"
+            )
+            self.register(
+                slot_id=sid,
+                value=val,
+                display=disp,
+                provenance=ProvenanceType.COMPUTED,
+                pool_key=pool_k,
+            )
+            summary[field_name] = {"slot": f"[[{sid}]]", "display": disp}
+        return summary
+
+    def register_optimization(
+        self,
+        result: OptimizationResult,
+        *,
+        prefix: str = "or",
+    ) -> dict[str, Any]:
+        """Register optimal objective, uplift, channel allocations, shadow prices & relaxations."""
+        cur = result.currency.value
+        self._extra_pool.update(result.verified_number_pool())
+
+        def _reg(sub: str, val: float, disp: str) -> dict[str, str]:
+            sid = f"{prefix}.{sub}"
+            pool_k = f"or:{sub}" if prefix == "or" else f"or:{prefix}_{sub}"
+            self.register(
+                slot_id=sid,
+                value=val,
+                display=disp,
+                provenance=ProvenanceType.OPTIMIZED,
+                pool_key=pool_k,
+            )
+            return {"slot": f"[[{sid}]]", "display": disp}
+
+        out: dict[str, Any] = {
+            "model_name": result.model_name.value,
+            "status": result.status.value,
+            "baseline_profit": _reg(
+                "baseline_profit",
+                result.baseline_objective,
+                f"{result.baseline_objective:,.2f} {cur}",
+            ),
+            "optimal_profit": _reg(
+                "optimal_profit",
+                result.optimal_objective,
+                f"{result.optimal_objective:,.2f} {cur}",
+            ),
+            "uplift": _reg(
+                "uplift",
+                result.objective_uplift,
+                f"{result.objective_uplift:,.2f} {cur}",
+            ),
+            "uplift_pct": _reg(
+                "uplift_pct",
+                result.objective_uplift_pct,
+                f"{result.objective_uplift_pct:.2f}%",
+            ),
+            "allocations": {},
+            "binding_shadow_prices": [],
+        }
+
+        for alloc in result.allocations:
+            cid = alloc.channel_id
+            sign = "+" if alloc.delta_spend >= 0 else ""
+            out["allocations"][cid] = {
+                "current": _reg(
+                    f"alloc.{cid}.current",
+                    alloc.current_spend,
+                    f"{alloc.current_spend:,.2f} {cur}",
+                ),
+                "optimal": _reg(
+                    f"alloc.{cid}.optimal",
+                    alloc.optimal_spend,
+                    f"{alloc.optimal_spend:,.2f} {cur}",
+                ),
+                "delta": _reg(
+                    f"alloc.{cid}.delta",
+                    alloc.delta_spend,
+                    f"{sign}{alloc.delta_spend:,.2f} {cur}",
+                ),
+                "expected_orders": _reg(
+                    f"alloc.{cid}.orders",
+                    alloc.expected_orders_optimal,
+                    f"{alloc.expected_orders_optimal:,.1f}",
+                ),
+            }
+
+        for sp in result.shadow_prices:
+            if not sp.is_binding:
+                continue
+            cname = sp.constraint_name
+            out["binding_shadow_prices"].append(
+                {
+                    "constraint": cname,
+                    "dual_value": _reg(
+                        f"shadow.{cname}",
+                        sp.dual_value,
+                        f"{sp.dual_value:,.2f} {cur}",
+                    ),
+                    "unit_en": sp.unit_description.en,
+                    "unit_ar": sp.unit_description.ar,
+                }
+            )
+
+        if result.relaxation_report is not None:
+            rel_items: list[dict[str, Any]] = []
+            for rel in result.relaxation_report.relaxations:
+                cname = rel.constraint_name
+                rel_items.append(
+                    {
+                        "constraint": cname,
+                        "current_limit": _reg(
+                            f"relax.{cname}.current",
+                            rel.current_limit,
+                            f"{rel.current_limit:,.2f}",
+                        ),
+                        "suggested_new_limit": _reg(
+                            f"relax.{cname}.suggested",
+                            rel.suggested_new_limit,
+                            f"{rel.suggested_new_limit:,.2f}",
+                        ),
+                        "required_relaxation": _reg(
+                            f"relax.{cname}.delta",
+                            rel.required_relaxation,
+                            f"{rel.required_relaxation:,.2f}",
+                        ),
+                        "explanation_en": rel.explanation.en,
+                        "explanation_ar": rel.explanation.ar,
+                    }
+                )
+            out["relaxation"] = {
+                "reason_en": result.relaxation_report.reason.en,
+                "reason_ar": result.relaxation_report.reason.ar,
+                "items": rel_items,
+            }
+
+        return out
+
+    def register_research(self, bundle: ResearchBundle) -> None:
+        self._extra_pool.update(bundle.verified_number_pool())
+
+    def to_verified_number_pool(self) -> dict[str, float]:
+        """Build the complete verified numeric pool for `TrustVerifierProtocol.verify_text`."""
+        pool = dict(self._extra_pool)
+        for slot in self._slots.values():
+            pool[slot.pool_key] = slot.value
+            if slot.display.endswith("%"):
+                pool[f"{slot.pool_key}_ratio"] = round(slot.value / 100.0, 6)
+        return pool
+
+    def render_text(self, text: str) -> tuple[str, list[str]]:
+        """Replace all `[[slot_id]]` tokens with verified displays.
+
+        Returns `(rendered_text, unknown_slot_ids)`.
+        """
+        unknown: list[str] = []
+
+        def _replace(match: re.Match[str]) -> str:
+            sid = match.group(1)
+            slot = self._slots.get(sid)
+            if slot is None:
+                unknown.append(sid)
+                return match.group(0)
+            return slot.display
+
+        return _SLOT_RE.sub(_replace, text), unknown
+
+
+class SlotStreamRenderer:
+    """Incremental streaming renderer that resolves `[[slot_id]]` across chunk boundaries."""
+
+    def __init__(self, registry: NumberSlotRegistry) -> None:
+        self._registry = registry
+        self._buffer = ""
+        self.unknown_slots: list[str] = []
+        self.resolved_slots: list[str] = []
+
+    def feed(self, chunk: str) -> str:
+        """Feed a new token delta and return the safe rendered prefix ready to emit."""
+        if not chunk:
+            return ""
+        self._buffer += chunk
+        output_parts: list[str] = []
+
+        while self._buffer:
+            open_idx = self._buffer.find("[[")
+            if open_idx == -1:
+                # Hold a trailing single '[' in case the next chunk starts with '['
+                if self._buffer.endswith("["):
+                    output_parts.append(self._buffer[:-1])
+                    self._buffer = "["
+                else:
+                    output_parts.append(self._buffer)
+                    self._buffer = ""
+                break
+
+            if open_idx > 0:
+                output_parts.append(self._buffer[:open_idx])
+                self._buffer = self._buffer[open_idx:]
+
+            close_idx = self._buffer.find("]]", 2)
+            if close_idx == -1:
+                # Safety valve: if buffer grows too long without closing ']]', flush as literal
+                if len(self._buffer) > 80:
+                    output_parts.append(self._buffer[:2])
+                    self._buffer = self._buffer[2:]
+                    continue
+                break
+
+            slot_id = self._buffer[2:close_idx].strip()
+            self._buffer = self._buffer[close_idx + 2 :]
+            slot = self._registry.get(slot_id)
+            if slot is not None:
+                self.resolved_slots.append(slot_id)
+                output_parts.append(slot.display)
+            else:
+                self.unknown_slots.append(slot_id)
+                output_parts.append(f"[[{slot_id}]]")
+
+        return "".join(output_parts)
+
+    def flush(self) -> str:
+        """Flush any remaining buffered text at stream completion."""
+        if not self._buffer:
+            return ""
+        rem = self._buffer
+        self._buffer = ""
+        rendered, unknown = self._registry.render_text(rem)
+        self.unknown_slots.extend(unknown)
+        return rendered
+
+
+def format_currency(value: float, currency: Currency) -> str:
+    return f"{value:,.2f} {currency.value}"

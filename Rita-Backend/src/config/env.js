@@ -63,12 +63,13 @@ const envSchema = z.object({
 
   // AI Gateway & Trust Policy (Q1 & Q3)
   LLM_PROVIDER: z
-    .enum(["mock", "openai", "anthropic", "gemini"])
+    .enum(["mock", "openai", "anthropic", "gemini", "groq"])
     .default("mock"),
   LLM_MODEL: z.string().optional().default("mock-rita-v1"),
   OPENAI_API_KEY: z.string().optional().default(""),
   ANTHROPIC_API_KEY: z.string().optional().default(""),
   GEMINI_API_KEY: z.string().optional().default(""),
+  GROQ_API_KEY: z.string().optional().default(""),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
   TRUST_MAX_REPAIRS: z.coerce.number().int().min(0).max(2).default(1),
 

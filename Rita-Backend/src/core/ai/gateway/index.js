@@ -9,11 +9,21 @@ export const createLlmGateway = ({
   openaiApiKey = "",
   anthropicApiKey = "",
   geminiApiKey = "",
+  groqApiKey = "",
   timeoutMs = 30000,
   fetchFn = globalThis.fetch,
   customMockGenerator = null,
 } = {}) => {
   switch (provider) {
+    case "groq":
+      return createOpenAiAdapter({
+        apiKey: groqApiKey,
+        model: model || "openai/gpt-oss-120b",
+        baseUrl: "https://api.groq.com/openai/v1",
+        providerName: "groq",
+        timeoutMs,
+        fetchFn,
+      });
     case "openai":
       return createOpenAiAdapter({
         apiKey: openaiApiKey,

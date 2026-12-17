@@ -55,6 +55,7 @@ On tool failure, `stream.error` is emitted with `code`, `stage`, `retryable`, `m
 | `event` | Producer Stage | Key Fields |
 |---|---|---|
 | `stage.update` | All 6 stages | `step` (`intake\|diagnostic\|compute\|optimize\|plan\|report`), `status` (`running\|completed\|skipped\|failed`), `label_en`, `label_ar` |
+| `agent.step` | Autonomous Agent | `step_index`, `tool`, `reason` (LLM justification for selecting this tool), `status` (`running\|completed\|blocked\|failed`), `reasoning_effort`, `latency_ms` |
 | `profile.patch` | `diagnostic` | `facts_updated`: `[{key, value, currency, type, version}]` |
 | `engine.result` | `compute` | `net_margin_per_order`, `breakeven_cpa`, `breakeven_roas`, `monthly_net_profit`, `scenarios` |
 | `or.result` | `optimize` | `model_name`, `status`, `objective_uplift_pct`, `baseline_objective`, `optimal_objective`, `allocations`, `binding_constraint`, `shadow_prices`, `relaxation_summary` |

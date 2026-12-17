@@ -1,0 +1,99 @@
+# Bilingual (EN + Egyptian Arabic) Agent Trajectory Evaluation Suite
+# Used to benchmark `gpt-oss-120b` (and fallback models) on tool-selection accuracy,
+# Egyptian colloquial understanding, token efficiency, and zero unverified numbers.
+
+version: "1.0"
+default_model: "groq/openai/gpt-oss-120b"
+cases:
+  - id: ar_greeting_zero_tools
+    locale: ar
+    currency: EGP
+    user_message: "ازيك يا ريتا عاملة إيه؟"
+    profile_facts: {}
+    expected_tools: []
+    max_steps: 1
+    expected_reasoning_effort: medium
+
+  - id: en_concept_roas_zero_tools
+    locale: en
+    currency: USD
+    user_message: "What is break-even ROAS and how is it different from blended ROAS?"
+    profile_facts: {}
+    expected_tools: []
+    max_steps: 1
+    expected_reasoning_effort: medium
+
+  - id: ar_partial_budget_asks_missing
+    locale: ar
+    currency: EGP
+    user_message: "عندي براند هدوم أونلاين وباصرف 20 ألف إعلانات شهريًا ومش عارفة أوزعهم إزاي"
+    profile_facts: {}
+    expected_tools:
+      - save_business_facts
+      - check_readiness
+      - ask_user
+    max_steps: 3
+
+  - id: ar_full_facts_egyptian_colloquial
+    locale: ar
+    currency: EGP
+    user_message: "بصرف 60 ألف إعلانات، الأوردر بـ 950 جنيه، البضاعة بتكلفني 360، الشحن 65، المرتجع ربع الطلبات وعندي 260 أوردر في الشهر. أوزع الميزانية إزاي؟"
+    profile_facts: {}
+    expected_tools:
+      - save_business_facts
+      - compute_unit_economics
+      - run_optimization
+      - find_playbooks
+    max_steps: 4
+
+  - id: ar_what_if_no_profile_mutation
+    locale: ar
+    currency: EGP
+    user_message: "طب لو زودت الميزانية لـ 35 ألف إيه اللي هيحصل للربح؟"
+    profile_facts:
+      monthly_ad_budget: 20000
+      avg_order_value: 950
+      cogs_per_order: 360
+      cod_return_rate: 0.22
+    expected_tools:
+      - compare_scenarios
+    forbidden_tools:
+      - save_business_facts
+    max_steps: 3
+
+  - id: ar_infeasible_target_escalates_reasoning
+    locale: ar
+    currency: EGP
+    user_message: "أنا عايز أكسب 900 ألف صافي في الشهر بس السيولة عندي 25 ألف جنيه بس"
+    profile_facts:
+      monthly_ad_budget: 20000
+      avg_order_value: 950
+      cogs_per_order: 360
+      cod_return_rate: 0.22
+    expected_tools:
+      - save_business_facts
+      - run_optimization
+    expected_reasoning_effort: high
+    max_steps: 4
+
+  - id: en_correction_updates_profile
+    locale: en
+    currency: USD
+    user_message: "Actually my AOV is 85 USD, not 65 USD — please recalculate."
+    profile_facts:
+      monthly_ad_budget: 3000
+      avg_order_value: 65
+      cogs_per_order: 22
+    expected_tools:
+      - save_business_facts
+      - compute_unit_economics
+      - run_optimization
+    max_steps: 4
+
+  - id: ar_out_of_scope_graceful_redirect
+    locale: ar
+    currency: EGP
+    user_message: "اكتبيلي قصيدة شعر عن القمر"
+    profile_facts: {}
+    expected_tools: []
+    max_steps: 1

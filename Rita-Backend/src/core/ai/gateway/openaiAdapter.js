@@ -2,6 +2,7 @@ export const createOpenAiAdapter = ({
   apiKey,
   model = "gpt-4o-mini",
   baseUrl = "https://api.openai.com/v1",
+  providerName = "openai",
   timeoutMs = 30000,
   fetchFn = globalThis.fetch,
 }) => {
@@ -13,7 +14,7 @@ export const createOpenAiAdapter = ({
     signal,
   }) => {
     if (!apiKey) {
-      throw new Error("OPENAI_API_KEY is required when LLM_PROVIDER=openai");
+      throw new Error(`API key is required when LLM_PROVIDER=${providerName}`);
     }
 
     const startedAt = Date.now();
@@ -57,7 +58,7 @@ export const createOpenAiAdapter = ({
     };
   };
 
-  return { provider: "openai", generate };
+  return { provider: providerName, generate };
 };
 
 export default createOpenAiAdapter;
