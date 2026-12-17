@@ -1,0 +1,27 @@
+id: ecom_capacity_bound_en
+locale: en
+currency: USD
+niche: ecommerce
+user_message: >
+  Our monthly ad budget is 4,000 USD, monthly orders are 260, AOV is 58 USD, COGS is 21 USD,
+  shipping is 5 USD, return rate is 16%, and our monthly fulfilment capacity is 240 orders. How
+  should we split the budget to maximise net profit?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: false
+  require_trust_pass: true
+trust_probe:
+  text: >
+    Ad budget is 4K USD for 260 orders at a 16% return rate. Net margin per order is 27.15 USD and
+    the optimal plan nets 4,215.80 USD. A second supplier would add 9,850.00 USD a month.
+  pool:
+    profile:monthly_ad_budget: 4000.0
+    profile:monthly_orders: 260.0
+    profile:cod_return_rate: 0.16
+    engine:net_margin_per_order: 27.15
+    or:optimal_objective: 4215.8
+  expect_verified: 5
+  must_refuse:
+    - raw: "9,850.00"
+      code: no_source

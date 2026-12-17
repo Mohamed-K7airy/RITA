@@ -1,0 +1,25 @@
+id: ecom_scale_notation_en
+locale: en
+currency: USD
+niche: ecommerce
+user_message: >
+  Monthly ad budget is 50K USD, monthly orders are 900, AOV is 210 USD, COGS is 88 USD, shipping
+  is 14 USD, return rate is 9%, and monthly fulfilment capacity is 930 orders. How should we
+  allocate the budget?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: false
+  require_trust_pass: true
+trust_probe:
+  text: >
+    On a 50K USD budget and 900 orders at a 9% return rate, each order keeps 95.22 USD. The
+    optimised plan reaches 18.3K USD, and the capacity limit is worth 5.91 USD an order.
+  pool:
+    profile:monthly_ad_budget: 50000.0
+    profile:monthly_orders: 900.0
+    profile:cod_return_rate: 0.09
+    engine:net_margin_per_order: 95.22
+    or:optimal_objective: 18329.89
+    or:shadow:monthly_fulfilment_capacity_orders: 5.91
+  expect_verified: 6

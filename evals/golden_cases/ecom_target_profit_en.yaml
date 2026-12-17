@@ -1,0 +1,26 @@
+id: ecom_target_profit_en
+locale: en
+currency: EGP
+niche: ecommerce
+user_message: >
+  Monthly ad budget is 55,000 EGP, monthly orders are 240, AOV is 700 EGP, COGS is 360 EGP,
+  shipping is 30 EGP, return rate is 13%, and our target monthly net profit is 25,000 EGP. Can the
+  budget get us there?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    A target of 25K EGP against a 55K EGP budget and 240 orders at a 13% return rate needs 242.30
+    EGP of margin an order. The plan reaches 33,880.40 EGP, so the target is reachable once returns
+    fall.
+  pool:
+    profile:monthly_ad_budget: 55000.0
+    profile:monthly_orders: 240.0
+    profile:cod_return_rate: 0.13
+    profile:target_monthly_net_profit: 25000.0
+    engine:net_margin_per_order: 242.3
+    or:optimal_objective: 33880.4
+  expect_verified: 6

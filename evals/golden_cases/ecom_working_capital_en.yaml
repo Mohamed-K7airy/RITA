@@ -1,0 +1,28 @@
+id: ecom_working_capital_en
+locale: en
+currency: EGP
+niche: ecommerce
+user_message: >
+  Monthly ad budget is 70,000 EGP, monthly orders are 320, AOV is 780 EGP, COGS is 410 EGP,
+  shipping is 35 EGP, return rate is 12%, and available working capital is 400,000 EGP. How should
+  we allocate the budget?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: false
+  require_trust_pass: true
+trust_probe:
+  text: >
+    Working capital is 400K EGP against a 70K EGP ad budget and 320 orders. Each delivered order
+    keeps 251.40 EGP, and the plan reaches 61,204.55 EGP. Inventory would add 14,300.00 EGP of
+    profit.
+  pool:
+    profile:monthly_ad_budget: 70000.0
+    profile:monthly_orders: 320.0
+    profile:available_working_capital: 400000.0
+    engine:net_margin_per_order: 251.4
+    or:optimal_objective: 61204.55
+  expect_verified: 5
+  must_refuse:
+    - raw: "14,300.00"
+      code: no_source

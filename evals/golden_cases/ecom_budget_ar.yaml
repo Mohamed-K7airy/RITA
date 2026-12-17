@@ -12,3 +12,17 @@ expected:
   require_binding_constraint: false
   require_playbook: true
   require_trust_pass: true
+trust_probe:
+  text: >
+    الميزانية 60 ألف جنيه على 260 طلب بنسبة مرتجعات 22%، وصافي هامش الطلب 380.90 جنيه.
+    الحل الأمثل بيوصل 62,098.68 جنيه، ومورد تاني هيضيف 11,000.00 جنيه.
+  pool:
+    profile:monthly_ad_budget: 60000.0
+    profile:monthly_orders: 260.0
+    profile:cod_return_rate: 0.22
+    engine:net_margin_per_order: 380.90
+    or:optimal_objective: 62098.68
+  expect_verified: 5
+  must_refuse:
+    - raw: "11,000.00"
+      code: no_source

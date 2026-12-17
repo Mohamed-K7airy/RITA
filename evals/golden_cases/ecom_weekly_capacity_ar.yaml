@@ -1,0 +1,25 @@
+id: ecom_weekly_capacity_ar
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات 36,000 جنيه، عدد الطلبات 200، متوسط الطلب 590 جنيه، تكلفة البضاعة 300 جنيه،
+  الشحن 28 جنيه، نسبة المرتجعات 17%، وطاقتنا 45 طلب في الأسبوع. إزاي نوزّع الميزانية؟
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    طاقة 45 طلب في الأسبوع يعني 195 طلب شهريًا، مع ميزانية 36 ألف جنيه و200 طلب ونسبة مرتجعات 17%.
+    صافي هامش الطلب 189.30 جنيه، والحل الأمثل بيوصل 9,260.70 جنيه.
+  pool:
+    profile:monthly_ad_budget: 36000.0
+    profile:monthly_orders: 200.0
+    profile:cod_return_rate: 0.17
+    profile:weekly_fulfilment_capacity: 45.0
+    profile:monthly_fulfilment_capacity: 195.0
+    engine:net_margin_per_order: 189.3
+    or:optimal_objective: 9260.7
+  expect_verified: 7

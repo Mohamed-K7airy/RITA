@@ -1,0 +1,29 @@
+id: ecom_fixed_costs_ar
+locale: ar
+currency: AED
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات 30,000 درهم، عدد الطلبات 150، متوسط الطلب 480 درهم، تكلفة البضاعة 230 درهم،
+  الشحن 25 درهم، نسبة المرتجعات 12%، والمصاريف الثابتة 18,000 درهم شهريًا. وزّع الميزانية.
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    المصاريف الثابتة 18 ألف درهم وميزانية 30 ألف درهم على 150 طلب بنسبة مرتجعات 12%، وصافي هامش
+    الطلب 167.20 درهم. الحل الأمثل بيوصل 6,580.40 درهم، ورفع السعر 15.00 درهم يضيف 1,980.00 درهم.
+  pool:
+    profile:monthly_ad_budget: 30000.0
+    profile:monthly_orders: 150.0
+    profile:cod_return_rate: 0.12
+    profile:fixed_monthly_costs: 18000.0
+    engine:net_margin_per_order: 167.2
+    or:optimal_objective: 6580.4
+  expect_verified: 6
+  must_refuse:
+    - raw: "15.00"
+      code: no_source
+    - raw: "1,980.00"
+      code: no_source

@@ -1,9 +1,15 @@
 """Automated CI evaluation & regression runner for Rita (`evals/runner.py`).
 
 Owner: أمير (`core/trust` + `evals`).
+
 Runs all bilingual golden cases in `evals/golden_cases/` through the full 6-stage
-`RitaOrchestrator`, enforcing OR optimality, playbook matching, ReportPayload integrity,
-and Zero-Unverified-Numbers trust gates. Exits non-zero on any regression to block CI.
+`RitaOrchestrator`, enforcing OR optimality, playbook matching, ReportPayload
+integrity, and the Zero-Unverified-Numbers trust gate. Each case may also carry a
+`trust_probe`: a short reply written the way a model writes it (shorthand scale,
+currency symbols, Arabic-Indic digits) with its own documented-number pool, plus the
+figures that must be refused and the reason code each one must carry.
+
+Exits non-zero on any regression, so CI blocks the merge.
 """
 
 from __future__ import annotations
@@ -26,6 +32,49 @@ from core.profile import VersionedProfileRepository  # noqa: E402
 from core.trust import DeterministicTrustVerifier  # noqa: E402
 
 
+def _check_trust_probe(case_id: str, probe: dict, verifier: DeterministicTrustVerifier) -> tuple[
+    list[str], str
+]:
+    """Verify one `trust_probe` block and return (errors, one-line summary)."""
+    errors: list[str] = []
+    pool = {str(key): float(value) for key, value in probe["pool"].items()}
+    verification = verifier.verify(
+        response_text=probe["text"],
+        verified_number_pool=pool,
+    )
+    report = verification.report
+    refused = probe.get("must_refuse") or []
+
+    expected_verified = probe.get("expect_verified")
+    if expected_verified is not None and report.verified_numbers != expected_verified:
+        errors.append(
+            f"trust_probe: expected {expected_verified} verified numbers, "
+            f"got {report.verified_numbers} "
+            f"({[claim.token.raw for claim in verification.claims if claim.matched]})"
+        )
+    if report.unverified_numbers != len(refused):
+        errors.append(
+            f"trust_probe: expected {len(refused)} refused number(s), "
+            f"got {report.unverified_numbers} - {report.rejection_reason}"
+        )
+    for item in refused:
+        raw = str(item["raw"])
+        expected_code = str(item["code"])
+        code = verification.rejection_code(raw)
+        if code is None:
+            errors.append(
+                f"trust_probe: '{raw}' was verified but must be refused ({expected_code})"
+            )
+        elif code.value != expected_code:
+            errors.append(f"trust_probe: '{raw}' refused as {code.value}, expected {expected_code}")
+
+    summary = (
+        f"probe={report.verified_numbers} verified/{report.unverified_numbers} refused"
+        + (f" [{', '.join(str(item['code']) for item in refused)}]" if refused else "")
+    )
+    return errors, summary
+
+
 async def run_golden_suite(cases_dir: Path | None = None) -> tuple[int, int]:
     """Execute all YAML golden cases and return (passed_count, total_count)."""
     target_dir = cases_dir or (Path(__file__).parent / "golden_cases")
@@ -34,16 +83,18 @@ async def run_golden_suite(cases_dir: Path | None = None) -> tuple[int, int]:
         print(f"[Rita Evals] No golden cases found in {target_dir}")
         return 0, 0
 
+    verifier = DeterministicTrustVerifier()
     orchestrator = RitaOrchestrator(
         OrchestratorDependencies(
             profile_repo=VersionedProfileRepository(),
             extractor=BilingualDiagnosticExtractor(),
             playbook_selector=RuleBasedPlaybookSelector(),
-            trust_verifier=DeterministicTrustVerifier(),
+            trust_verifier=verifier,
         )
     )
 
     passed = 0
+    verified_total = 0
     for path in case_files:
         case = yaml.safe_load(path.read_text(encoding="utf-8"))
         case_id = case["id"]
@@ -92,6 +143,12 @@ async def run_golden_suite(cases_dir: Path | None = None) -> tuple[int, int]:
             reason = trust_rep.rejection_reason if trust_rep else "trust_report missing"
             errors.append(f"trust gate failed: {reason}")
 
+        probe_summary = "probe=none"
+        probe = case.get("trust_probe")
+        if probe:
+            probe_errors, probe_summary = _check_trust_probe(case_id, probe, verifier)
+            errors.extend(probe_errors)
+
         if errors:
             print(f"[FAIL] {case_id} ({locale.value}): " + " | ".join(errors))
         else:
@@ -99,14 +156,18 @@ async def run_golden_suite(cases_dir: Path | None = None) -> tuple[int, int]:
             uplift = or_res.objective_uplift if or_res else 0.0
             solve_ms = or_res.solve_time_ms if or_res else 0.0
             verified = trust_rep.verified_numbers if trust_rep else 0
+            verified_total += verified
             pb_ids = ",".join(p.id for p in playbooks) or "none"
             print(
                 f"[PASS] {case_id} ({locale.value}) | OR={or_res.status.value if or_res else '-'} "
-                f"| uplift=+{uplift:,.2f} {currency.value} | solve={solve_ms:.2f}ms "
-                f"| playbook={pb_ids} | verified_nums={verified}"
+                f"| uplift={uplift:+,.2f} {currency.value} | solve={solve_ms:.2f}ms "
+                f"| playbook={pb_ids} | verified_nums={verified} | {probe_summary}"
             )
 
-    print(f"\n[Rita Evals] Summary: {passed}/{len(case_files)} golden cases passed.")
+    print(
+        f"\n[Rita Evals] Summary: {passed}/{len(case_files)} golden cases passed "
+        f"({verified_total} report numbers verified, 0 unverified required)."
+    )
     return passed, len(case_files)
 
 

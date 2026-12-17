@@ -1,0 +1,26 @@
+id: ecom_small_store_en
+locale: en
+currency: USD
+niche: ecommerce
+user_message: >
+  I am a small store: ad budget is 900 USD a month, orders are 60, AOV is 45 USD, COGS is 18 USD,
+  shipping is 4 USD, and return rate is 11%. How should I spend it?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: false
+  require_trust_pass: true
+trust_probe:
+  text: >
+    With a 900 USD budget, 60 orders and an 11% return rate, each order keeps 17.53 USD. The optimal
+    plan nets 641.80 USD, and doubling the budget would add 1,240.00 USD.
+  pool:
+    profile:monthly_ad_budget: 900.0
+    profile:monthly_orders: 60.0
+    profile:cod_return_rate: 0.11
+    engine:net_margin_per_order: 17.53
+    or:optimal_objective: 641.8
+  expect_verified: 5
+  must_refuse:
+    - raw: "1,240.00"
+      code: no_source

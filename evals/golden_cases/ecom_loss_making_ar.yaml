@@ -1,0 +1,26 @@
+id: ecom_loss_making_ar
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات 15,000 جنيه، عدد الطلبات 180، متوسط الطلب 280 جنيه، تكلفة البضاعة 175 جنيه،
+  الشحن 35 جنيه، ونسبة المرتجعات 26%. أعمل إيه في الميزانية؟
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: false
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    كل طلب متسلّم صافي هامشه -15.60 جنيه، وعلى 180 طلب ونسبة مرتجعات 26% الشهر بينتهي على -19,308.00
+    جنيه. لو رفعنا السعر 20.00 جنيه الوضع بيتحسن.
+  pool:
+    profile:monthly_ad_budget: 15000.0
+    profile:monthly_orders: 180.0
+    profile:cod_return_rate: 0.26
+    engine:net_margin_per_order: -15.6
+    engine:monthly_net_profit: -19308.0
+  expect_verified: 4
+  must_refuse:
+    - raw: "20.00"
+      code: no_source

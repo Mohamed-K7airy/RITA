@@ -12,3 +12,15 @@ expected:
   require_binding_constraint: true
   require_playbook: true
   require_trust_pass: true
+trust_probe:
+  text: >
+    On a 3K USD budget and 180 orders at an 18% return rate, each order keeps 25.26 USD.
+    The optimised plan reaches 3,410.26 USD, and the capacity limit is worth 0.39 USD an order.
+  pool:
+    profile:monthly_ad_budget: 3000.0
+    profile:monthly_orders: 180.0
+    profile:cod_return_rate: 0.18
+    engine:net_margin_per_order: 25.26
+    or:optimal_objective: 3410.26
+    or:shadow:monthly_fulfilment_capacity_orders: 0.39
+  expect_verified: 6

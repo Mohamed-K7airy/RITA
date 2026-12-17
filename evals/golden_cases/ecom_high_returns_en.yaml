@@ -1,0 +1,29 @@
+id: ecom_high_returns_en
+locale: en
+currency: SAR
+niche: ecommerce
+user_message: >
+  Our ad budget is 60,000 SAR a month, orders are 340, average order value is 620 SAR, COGS is 250
+  SAR, shipping is 28 SAR, and the return rate is 24%. Where should the budget go?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    At a 24% return rate and 340 orders, the ad budget of 60K SAR buys 340 orders. Net margin per
+    order is 191.68 SAR and the optimal plan nets 5,171.20 SAR. Cutting returns to 15% would add
+    22,140.00 SAR.
+  pool:
+    profile:monthly_ad_budget: 60000.0
+    profile:monthly_orders: 340.0
+    profile:cod_return_rate: 0.24
+    engine:net_margin_per_order: 191.68
+    or:optimal_objective: 5171.2
+  expect_verified: 6
+  must_refuse:
+    - raw: "15%"
+      code: no_source
+    - raw: "22,140.00"
+      code: no_source

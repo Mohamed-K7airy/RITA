@@ -1,0 +1,26 @@
+id: ecom_arabic_digits_ar
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات الشهرية ٥٠٬٠٠٠ جنيه، عدد الطلبات ٣٠٠، متوسط الطلب ٦٥٠ جنيه، تكلفة البضاعة ٣٤٠
+  جنيه، الشحن ٣٥ جنيه، ونسبة المرتجعات ١٥٪. وزّع الميزانية.
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    الميزانية ٥٠ ألف جنيه على ٣٠٠ طلب بنسبة مرتجعات ١٥٪، وصافي هامش الطلب ٢٢٦٫٧٥ جنيه. الحل الأمثل
+    بيوصل ٢٢٬٤٨٠٫٦٠ جنيه، ومورد تاني هيضيف ٩٬٧٥٠٫٠٠ جنيه.
+  pool:
+    profile:monthly_ad_budget: 50000.0
+    profile:monthly_orders: 300.0
+    profile:cod_return_rate: 0.15
+    engine:net_margin_per_order: 226.75
+    or:optimal_objective: 22480.6
+  expect_verified: 5
+  must_refuse:
+    - raw: "9,750.00"
+      code: no_source
