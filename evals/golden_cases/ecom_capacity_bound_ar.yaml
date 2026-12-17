@@ -1,0 +1,27 @@
+id: ecom_capacity_bound_ar
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات الشهرية 40,000 جنيه، عدد الطلبات 240، متوسط الطلب 620 جنيه، تكلفة البضاعة 300
+  جنيه، الشحن 30 جنيه، نسبة المرتجعات 18%، وطاقة التجهيز 220 طلب شهريًا. وزّع الميزانية بأفضل شكل.
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    طاقة التجهيز 220 طلب بسقف ميزانية 40 ألف جنيه وعدد طلبات 240 ونسبة مرتجعات 18%. صافي هامش الطلب
+    206.40 جنيه، والخطة المثلى بتوصل 12,180.50 جنيه. مورد تاني هيضيف 7,420.00 جنيه.
+  pool:
+    profile:monthly_ad_budget: 40000.0
+    profile:monthly_orders: 240.0
+    profile:cod_return_rate: 0.18
+    profile:monthly_fulfilment_capacity: 220.0
+    engine:net_margin_per_order: 206.4
+    or:optimal_objective: 12180.5
+  expect_verified: 6
+  must_refuse:
+    - raw: "7,420.00"
+      code: no_source

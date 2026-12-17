@@ -1,0 +1,31 @@
+id: ecom_fixed_costs_en
+locale: en
+currency: EGP
+niche: ecommerce
+user_message: >
+  Our monthly ad budget is 45,000 EGP, monthly orders are 210, AOV is 850 EGP, COGS is 500 EGP,
+  shipping is 40 EGP, return rate is 14%, and fixed monthly costs are 30,000 EGP. How do we
+  maximise net profit?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: false
+  require_playbook: false
+  require_trust_pass: true
+trust_probe:
+  text: >
+    Fixed costs of 30K EGP plus a 45K EGP ad budget on 210 orders at a 14% return rate leave a net
+    margin of 226.70 EGP an order. The optimal plan nets 20,140.60 EGP, and a price rise of 35.00
+    EGP would add 6,930.00 EGP.
+  pool:
+    profile:monthly_ad_budget: 45000.0
+    profile:monthly_orders: 210.0
+    profile:cod_return_rate: 0.14
+    profile:fixed_monthly_costs: 30000.0
+    engine:net_margin_per_order: 226.7
+    or:optimal_objective: 20140.6
+  expect_verified: 6
+  must_refuse:
+    - raw: "35.00"
+      code: no_source
+    - raw: "6,930.00"
+      code: no_source

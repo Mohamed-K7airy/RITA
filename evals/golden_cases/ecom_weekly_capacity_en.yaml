@@ -1,0 +1,28 @@
+id: ecom_weekly_capacity_en
+locale: en
+currency: AED
+niche: ecommerce
+user_message: >
+  Our monthly ad budget is 38,000 AED, monthly orders are 190, AOV is 410 AED, COGS is 190 AED,
+  shipping is 22 AED, return rate is 15%, and our weekly fulfilment capacity is 40 orders/week.
+  How should we allocate it?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: false
+  require_trust_pass: true
+trust_probe:
+  text: >
+    Weekly capacity of 40 orders caps the month at 173 orders, against a 38K AED budget and a 15%
+    return rate. Net margin per order is 147.35 AED and the optimal plan nets 9,410.25 AED. Extra
+    capacity is worth 3.40 AED an order.
+  pool:
+    profile:monthly_ad_budget: 38000.0
+    profile:monthly_orders: 190.0
+    profile:cod_return_rate: 0.15
+    profile:weekly_fulfilment_capacity: 40.0
+    profile:monthly_fulfilment_capacity: 173.0
+    engine:net_margin_per_order: 147.35
+    or:optimal_objective: 9410.25
+    or:shadow:monthly_fulfilment_capacity_orders: 3.4
+  expect_verified: 7

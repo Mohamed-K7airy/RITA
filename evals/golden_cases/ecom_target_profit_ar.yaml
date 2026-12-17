@@ -1,0 +1,27 @@
+id: ecom_target_profit_ar
+locale: ar
+currency: SAR
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات 48,000 ريال، عدد الطلبات 260، متوسط الطلب 560 ريال، تكلفة البضاعة 270 ريال،
+  الشحن 26 ريال، نسبة المرتجعات 14%، وهدف الربح الشهري 20,000 ريال. هل الميزانية تكفي؟
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    هدف ربح 20 ألف ريال مع ميزانية 48 ألف ريال و260 طلب ونسبة مرتجعات 14%. صافي هامش الطلب 222.36
+    ريال، والخطة المثلى بتوصل 21,410.80 ريال، والفجوة 1,410.80 ريال لو المرتجع قل.
+  pool:
+    profile:monthly_ad_budget: 48000.0
+    profile:monthly_orders: 260.0
+    profile:cod_return_rate: 0.14
+    profile:target_monthly_net_profit: 20000.0
+    engine:net_margin_per_order: 222.36
+    or:optimal_objective: 21410.8
+  expect_verified: 6
+  must_refuse:
+    - raw: "1,410.80"
+      code: no_source

@@ -1,0 +1,28 @@
+id: ecom_working_capital_ar
+locale: ar
+currency: SAR
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات 60,000 ريال، عدد الطلبات 340، متوسط الطلب 620 ريال، تكلفة البضاعة 250 ريال،
+  الشحن 28 ريال، نسبة المرتجعات 18%، والسيولة المتاحة 350,000 ريال. وزّع الميزانية عشان أعظّم صافي
+  الربح.
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    السيولة المتاحة 350 ألف ريال مع ميزانية 60 ألف ريال وعدد طلبات 340 ونسبة مرتجعات 18%. صافي هامش
+    الطلب 266.36 ريال، والحل الأمثل بيوصل 16,718.79 ريال. قناة إضافية ممكن تجيب 591 طلب.
+  pool:
+    profile:monthly_ad_budget: 60000.0
+    profile:monthly_orders: 340.0
+    profile:cod_return_rate: 0.18
+    profile:available_working_capital: 350000.0
+    engine:net_margin_per_order: 266.36
+    or:optimal_objective: 16718.79
+  expect_verified: 6
+  must_refuse:
+    - raw: "591"
+      code: no_source

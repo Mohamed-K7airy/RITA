@@ -1,0 +1,28 @@
+id: ecom_high_returns_ar
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  بصرف 25 ألف إعلانات شهريًا، عندي 200 طلب، متوسط الطلب 540 جنيه، تكلفة البضاعة 290 جنيه، الشحن 30
+  جنيه، والمرتجع ربع الطلبات. إزاي أوزّع الميزانية؟
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: false
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    الميزانية 25 ألف جنيه و200 طلب والمرتجع 25%، فكل طلب بيسيب 157.50 جنيه. الحل الأمثل بيوصل
+    8,940.30 جنيه، وتقليل المرتجع 5% يضيف 13,650.00 جنيه.
+  pool:
+    profile:monthly_ad_budget: 25000.0
+    profile:monthly_orders: 200.0
+    profile:cod_return_rate: 0.25
+    engine:net_margin_per_order: 157.5
+    or:optimal_objective: 8940.3
+  expect_verified: 5
+  must_refuse:
+    - raw: "5%"
+      code: no_source
+    - raw: "13,650.00"
+      code: no_source

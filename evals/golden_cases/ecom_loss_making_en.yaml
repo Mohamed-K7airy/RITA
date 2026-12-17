@@ -1,0 +1,26 @@
+id: ecom_loss_making_en
+locale: en
+currency: USD
+niche: ecommerce
+user_message: >
+  Monthly ad budget is 2,500 USD, monthly orders are 150, AOV is 32 USD, COGS is 19 USD, shipping
+  is 6 USD, and return rate is 28%. What should we do with the budget?
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: false
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    Each delivered order keeps -2.32 USD, so 150 orders and a 28% return rate leave the month at
+    -2,848.00 USD. Fixing the price by 4.50 USD would turn the month around.
+  pool:
+    profile:monthly_ad_budget: 2500.0
+    profile:monthly_orders: 150.0
+    profile:cod_return_rate: 0.28
+    engine:net_margin_per_order: -2.32
+    engine:monthly_net_profit: -2848.0
+  expect_verified: 4
+  must_refuse:
+    - raw: "4.50"
+      code: no_source

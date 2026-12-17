@@ -1,0 +1,26 @@
+id: ecom_scale_words_ar
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات 50 ألف جنيه، عدد الطلبات 320، متوسط الطلب 700 جنيه، تكلفة البضاعة 380 جنيه،
+  الشحن 32 جنيه، ونسبة المرتجعات 20%. وزّع الميزانية بأفضل شكل.
+expected:
+  or_status: OPTIMAL
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true
+trust_probe:
+  text: >
+    بميزانية 50 ألف جنيه و320 طلب ونسبة مرتجعات 20%، صافي هامش الطلب 188.40 جنيه. الحل الأمثل بيوصل
+    14,860.20 جنيه، ولو ضاعفنا الميزانية ممكن نوصل نص مليون جنيه.
+  pool:
+    profile:monthly_ad_budget: 50000.0
+    profile:monthly_orders: 320.0
+    profile:cod_return_rate: 0.2
+    engine:net_margin_per_order: 188.4
+    or:optimal_objective: 14860.2
+  expect_verified: 5
+  must_refuse:
+    - raw: "نص مليون"
+      code: no_source
