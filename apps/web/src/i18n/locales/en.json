@@ -1,0 +1,584 @@
+{
+  "app": {
+    "name": "Rita",
+    "tagline": "AI Business Decision & Growth Co-Pilot",
+    "phaseBadge": "MVP Ready · v1.0",
+    "businessLabel": "Active Business",
+    "stageLabel": "Session Stage",
+    "designSystemToggle": "Design System",
+    "backToWorkspace": "Back to Workspace",
+    "loading": "Loading workspace...",
+    "close": "Close"
+  },
+  "nav": {
+    "chat": "Co-Pilot Chat",
+    "profile": "Business Profile",
+    "simulator": "Financial & OR",
+    "plan": "3-Step Plan",
+    "reports": "Reports",
+    "tracking": "Tracking",
+    "mobileUpdatedHint": "Updated live"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ar": "العربية",
+    "switchTo": "Switch to Arabic"
+  },
+  "currency": {
+    "label": "Currency",
+    "USD": "USD ($)",
+    "EGP": "EGP (E£)",
+    "SAR": "SAR (﷼)",
+    "AED": "AED (د.إ)"
+  },
+  "provenance": {
+    "label": "Source Provenance",
+    "user_data": "Client Data",
+    "sourced": "Verified Source",
+    "computed": "Financial Engine",
+    "optimized": "OR Optimal",
+    "estimated": "Estimated"
+  },
+  "stages": {
+    "ready": "Ready",
+    "diagnostic": "Diagnostic",
+    "compute": "Financial Compute",
+    "optimization": "OR Optimization",
+    "verification": "Trust Verification"
+  },
+  "chat": {
+    "paneTitle": "AI Decision Co-Pilot",
+    "paneSubtitle": "Real-time Typed SSE streaming · Mock adapter active",
+    "emptyTitle": "Start a Decision Session with Rita",
+    "emptyDescription": "Ask about budget allocation, COD return rates, unit economics, or upload a CSV/Excel sales sheet to run deterministic financial & OR analysis.",
+    "composerPlaceholder": "Ask Rita about unit economics, budget allocation, or upload sales data...",
+    "sendButton": "Send",
+    "stopGenerating": "Stop",
+    "sprintTag": "Sprint 1 · S1-14 Live",
+    "bidiSampleLabel": "Mixed BiDi & Numeric Isolation Check",
+    "bidiSampleText": "With a 400 orders/week cap, shifting $550 to retargeting improves net profit by +19.4% (ROAS 3.4x).",
+    "historyLabel": "Session History",
+    "newSession": "New Session",
+    "untitledSession": "New Co-Pilot Session",
+    "deleteSession": "Delete session",
+    "continueReading": "Continue reading",
+    "thinking": "Connecting to Rita orchestrator...",
+    "trustVerified": "{{count}} verified figures",
+    "stoppedBadge": "Generation stopped",
+    "copy": "Copy",
+    "copied": "Copied",
+    "openReport": "Open Report",
+    "rateHelpful": "Mark response helpful",
+    "rateNotHelpful": "Mark response not helpful",
+    "feedbackThanks": "Thanks for your feedback",
+    "keyboardHint": "Press Enter to send · Shift+Enter for a new line",
+    "streamErrorTitle": "Stream Interrupted",
+    "uploadLabel": "Upload CSV or Excel sales file",
+    "uploadHint": "Upload CSV / Excel (.csv, .xlsx, .xls · max 10MB)",
+    "uploading": "Analyzing...",
+    "uploadErrorTitle": "Invalid File",
+    "uploadInvalidType": "Please upload a .csv, .xlsx, or .xls file.",
+    "uploadTooLarge": "File exceeds the 10MB limit.",
+    "uploadedFilePrompt": "Analyze my uploaded sales file and highlight key unit economics.",
+    "startersTitle": "Try a bilingual decision prompt",
+    "starters": {
+      "budget": "I have a $3,000 monthly budget and a 400 orders/week cap — how should I split spend across Meta, Retargeting, and WhatsApp?",
+      "cod": "Our COD return rate is 22% with a $14.20 margin per order. What is the fastest 3-step plan to protect profit?",
+      "inventory": "How should we prioritize inventory replenishment under a tight cashflow constraint?"
+    }
+  },
+  "profile": {
+    "title": "Living Business Profile",
+    "subtitle": "Structured facts with versioning, currency, and mandatory provenance tags.",
+    "sprintTag": "Sprint 1 · S1-15 Live",
+    "emptyTitle": "Living Business Profile Shell Ready",
+    "emptyDescription": "Guided diagnostic questions, live profile.patch updates, version history, and Polars CSV/Excel ingestion will activate in Sprint 1 (S1-15).",
+    "sampleFactsHeading": "Contract-Aligned Fact Preview (Isolated Mock)",
+    "versionLabel": "v{{version}}",
+    "confidenceLabel": "{{pct}}% confidence",
+    "lastUpdated": "Updated {{timestamp}}",
+    "savedBadge": "Saved",
+    "actions": {
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "addItem": "Add item",
+      "removeItem": "Remove item",
+      "editFact": "Edit {{label}}"
+    },
+    "validation": {
+      "overviewRequired": "Business name and location are required.",
+      "positiveNumber": "Please enter a valid number greater than or equal to 0.",
+      "percentRange": "Percentage must be between 0 and 100."
+    },
+    "overview": {
+      "title": "Business Overview",
+      "subtitle": "Core company identity used to tailor Playbooks and optimization models.",
+      "fields": {
+        "name": "Business Name",
+        "industry": "Industry",
+        "model": "Business Model",
+        "location": "Location",
+        "size": "Team Size",
+        "description": "Business Description"
+      },
+      "industries": {
+        "ecommerce": "E-Commerce",
+        "retail": "Retail",
+        "pharmacy": "Pharmacy & Healthcare",
+        "saas": "SaaS & Software",
+        "services": "B2B / Agency Services",
+        "food_beverage": "Food & Beverage"
+      },
+      "models": {
+        "d2c_cod": "D2C (Cash on Delivery)",
+        "d2c_prepaid": "D2C (Prepaid Online)",
+        "b2b": "B2B Wholesale",
+        "marketplace": "Marketplace",
+        "subscription": "Recurring Subscription"
+      },
+      "sizes": {
+        "solo": "Solo Founder",
+        "2_10": "2–10 Employees",
+        "11_50": "11–50 Employees",
+        "51_200": "51–200 Employees",
+        "200_plus": "200+ Employees"
+      }
+    },
+    "financials": {
+      "title": "Financial Information",
+      "note": "Values displayed from structured profile facts (computed by backend engines)"
+    },
+    "assumptions": {
+      "title": "Business Assumptions & Constraints",
+      "subtitle": "Active operating bounds, growth goals, and available monthly budget.",
+      "budgetLabel": "Available Monthly Budget",
+      "itemsLabel": "Business Assumptions",
+      "constraintsLabel": "Operating Constraints",
+      "targetsLabel": "Growth Targets"
+    },
+    "facts": {
+      "monthly_revenue": "Monthly Revenue",
+      "monthly_expenses": "Monthly Expenses",
+      "operating_costs": "Operating Costs",
+      "profit_margin": "Profit Margin",
+      "customer_acquisition_cost": "Customer Acquisition Cost (CAC)",
+      "avg_order_value": "Average Order Value (AOV)",
+      "cod_return_rate": "COD Return Rate",
+      "net_margin_per_order": "Net Margin / Order",
+      "optimal_uplift_pct": "OR Profit Uplift"
+    }
+  },
+  "diagnostic": {
+    "title": "Guided Business Diagnostic",
+    "subtitle": "Complete the 4-step intake to populate your Living Business Profile.",
+    "startButton": "Guided Diagnostic",
+    "resumeButton": "Resume Diagnostic",
+    "retakeButton": "Update Diagnostic",
+    "backToProfile": "Back to Profile",
+    "completedBadge": "Diagnostic Complete",
+    "progressSaved": "Progress saved",
+    "stepCounter": "Step {{current}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "saveProgress": "Save Progress",
+    "complete": "Complete Diagnostic",
+    "financialsHelper": "Enter your latest known figures. Rita never guesses calculations on the client—values sync to backend engines.",
+    "primaryAssumptionLabel": "Primary Business Assumption",
+    "primaryConstraintLabel": "Primary Operating Constraint",
+    "primaryTargetLabel": "Primary 60-Day Growth Target",
+    "bottleneckQuestion": "What is your primary growth bottleneck right now?",
+    "channelsQuestion": "Which acquisition & retention channels are currently active?",
+    "validation": {
+      "selectChannel": "Please select at least one active channel."
+    },
+    "steps": {
+      "overview": "Overview",
+      "financials": "Financials",
+      "assumptions": "Assumptions",
+      "bottleneck": "Bottleneck"
+    },
+    "bottlenecks": {
+      "high_return_rate": "High COD Return Rate",
+      "low_net_margin": "Low Net Profit Margin",
+      "high_cac": "Rising Customer Acquisition Cost (CAC)",
+      "fulfilment_cap": "Fulfilment / Operations Capacity Cap",
+      "cashflow_limit": "Working Capital / Cashflow Limit"
+    },
+    "channels": {
+      "meta_ads": "Meta Ads",
+      "whatsapp": "WhatsApp",
+      "google_ads": "Google Ads",
+      "organic_social": "Organic Social",
+      "retail_pos": "Retail / POS"
+    }
+  },
+  "simulator": {
+    "title": "Financial & OR Interactive Workbench",
+    "subtitle": "3-Scenario financial projections paired with deterministic OR-Tools / HiGHS optimization.",
+    "sprintTag": "Sprint 2 · S2-12 Target",
+    "emptyTitle": "Financial & OR Workbench Shell Ready",
+    "emptyDescription": "Constraint sliders, 3-scenario Recharts comparisons, Shadow Price bottleneck alerts, and Infeasibility Relaxation will connect to /compute and /optimize in Sprint 2 (S2-12).",
+    "chartPreviewTitle": "Chart Token Preview (Recharts + Logical RTL/LTR)",
+    "currentLabel": "Current Split",
+    "optimalLabel": "OR Optimal",
+    "upliftBadge": "+19.4% Optimal Uplift",
+    "channels": {
+      "meta": "Meta Ads",
+      "retarget": "Retargeting",
+      "whatsapp": "WhatsApp"
+    }
+  },
+  "workbench": {
+    "adapterBadge": "S2-12 · Isolated /compute & /optimize Mock",
+    "tabs": {
+      "dashboard": "Financial Dashboard",
+      "budget": "Budget Allocation",
+      "or_workbench": "OR Workbench",
+      "scenarios": "What-If Scenarios"
+    },
+    "kpis": {
+      "revenue": "Monthly Revenue",
+      "expenses": "Monthly Expenses",
+      "netProfit": "Net Profit",
+      "profitMargin": "Profit Margin"
+    },
+    "expenses": {
+      "cogs": "COGS",
+      "operating": "Operating",
+      "shipping_cod": "Shipping & COD",
+      "marketing": "Marketing"
+    },
+    "economics": {
+      "title": "Order Economics & Break-Even",
+      "aov": "Average Order Value (AOV)",
+      "cac": "Customer Acquisition Cost (CAC)",
+      "codReturn": "COD Return Rate",
+      "costPerOrder": "Cost per Order",
+      "contributionMargin": "Contribution Margin",
+      "breakevenCpa": "Break-even CPA",
+      "breakevenRoas": "Break-even ROAS"
+    },
+    "charts": {
+      "revenueVsExpenses": "Revenue vs. Expenses",
+      "profitabilityTrend": "Net Profitability Trend",
+      "expenseBreakdown": "Expenses Breakdown",
+      "budgetAllocation": "Current vs. OR-Optimal Channel Allocation",
+      "scenarioComparison": "3-Scenario & OR Optimal Net Profit Comparison"
+    },
+    "channels": {
+      "meta": "Meta Ads",
+      "retarget": "Retargeting",
+      "whatsapp": "WhatsApp",
+      "google": "Google Ads / Other"
+    },
+    "budget": {
+      "title": "Interactive Budget Allocation",
+      "subtitle": "Adjust channel spend against your monthly budget constraint.",
+      "totalAvailable": "Total Available Monthly Budget",
+      "applyOptimal": "Apply OR Optimal Split",
+      "orSuggested": "OR Suggested",
+      "withinBudget": "Within Budget Constraint",
+      "overBudget": "Budget Constraint Exceeded"
+    },
+    "or": {
+      "modelSelectorTitle": "Operations Research Solver Models",
+      "modelSelectorSubtitle": "Select an approved optimization model and tune operational constraints.",
+      "upliftShort": "Uplift",
+      "optimalBarLabel": "OR Optimal",
+      "recommendedTag": "Recommended",
+      "currentProfit": "Current Net Profit",
+      "optimalProfit": "OR Optimal Net Profit",
+      "optimalUplift": "Optimal Uplift",
+      "bindingConstraint": "Binding Constraint",
+      "relaxationTitle": "Infeasibility Relaxation Guidance",
+      "status": {
+        "OPTIMAL": "Global Optimal Solution Found",
+        "RELAXED": "Target Relaxed — Constraint Active",
+        "INFEASIBLE": "Infeasible — Constraint Violated"
+      },
+      "constraints": {
+        "fulfilmentCap": "Weekly Fulfilment Cap (orders)",
+        "codReturn": "COD Return Rate (%)",
+        "targetProfit": "Target Monthly Net Profit"
+      },
+      "models": {
+        "budget_allocation": {
+          "title": "Budget Allocation Model",
+          "solver": "LP / Piecewise-Linear Convex (OR-Tools)"
+        },
+        "pricing_mix": {
+          "title": "Pricing & Product Mix Model",
+          "solver": "MILP (SciPy HiGHS)"
+        },
+        "inventory_cashflow": {
+          "title": "Inventory & Cashflow Model",
+          "solver": "MILP / Newsvendor + MOQ"
+        },
+        "sales_capacity": {
+          "title": "Sales Capacity Assignment",
+          "solver": "LP / Assignment Solver"
+        }
+      }
+    },
+    "presets": {
+      "pessimistic": "Pessimistic",
+      "base": "Base Case",
+      "optimistic": "Optimistic"
+    },
+    "scenarios": {
+      "title": "What-If Scenario Analysis",
+      "subtitle": "Switch presets, compare KPIs side by side, or save custom configurations.",
+      "reset": "Reset Baseline",
+      "metricCol": "Metric",
+      "savedTitle": "Saved Scenarios (Local)",
+      "namePlaceholder": "Name this scenario (e.g. Q1 Low-COD Plan)...",
+      "saveButton": "Save Scenario",
+      "loadButton": "Load",
+      "deleteButton": "Delete scenario",
+      "emptySaved": "No saved scenarios yet. Tune sliders or presets and save a configuration for quick comparison."
+    }
+  },
+  "plan": {
+    "title": "Three-Step Action Plan & Glossary",
+    "subtitle": "Playbook-driven execution steps with interactive business terminology explanations.",
+    "sprintTag": "Sprint 1 · S1-16 Live",
+    "emptyTitle": "3-Step Action Plan Shell Ready",
+    "emptyDescription": "Bilingual YAML playbook matching, step completion tracking, and interactive Glossary popovers (CAC, ROAS, Shadow Price) will launch in Sprint 1 (S1-16).",
+    "progressTitle": "Execution Progress",
+    "progressSummary": "{{completed}} of {{total}} priority actions completed",
+    "statusLabel": "Action status",
+    "tabs": {
+      "actions": "3-Step Plan",
+      "glossary": "Business Glossary"
+    },
+    "statuses": {
+      "not_started": "Not Started",
+      "in_progress": "In Progress",
+      "completed": "Completed"
+    },
+    "priorities": {
+      "critical": "Priority 1 · Critical",
+      "high": "Priority 2 · High",
+      "medium": "Priority 3 · Medium"
+    },
+    "efforts": {
+      "low": "Low Effort",
+      "medium": "Medium Effort",
+      "high": "High Effort"
+    },
+    "actions": {
+      "viewDetails": "Details",
+      "hideDetails": "Hide",
+      "editStep": "Edit action"
+    },
+    "details": {
+      "problem": "Business Problem Addressed",
+      "recommendedAction": "Recommended Action",
+      "reasoning": "Reasoning",
+      "expectedOutcome": "Expected Outcome",
+      "resources": "Required Resources",
+      "kpis": "Success Metrics (Click to open Glossary)",
+      "implementationSteps": "Implementation Steps"
+    },
+    "edit": {
+      "titleLabel": "Action Title",
+      "descriptionLabel": "Action Description",
+      "ownerNoteLabel": "Owner Notes",
+      "ownerNotePlaceholder": "Add assignee, deadline, or execution notes..."
+    },
+    "validation": {
+      "requiredFields": "Action title and description are required."
+    }
+  },
+  "glossary": {
+    "title": "Business & Financial Glossary",
+    "searchPlaceholder": "Search terms (ROAS, CAC, AOV, COD, Shadow Price...)",
+    "exampleLabel": "Example",
+    "noResultsTitle": "No matching terms found",
+    "noResultsDescription": "Try searching by acronym (ROAS, CAC, COD) or switching the category filter.",
+    "categories": {
+      "all": "All Terms",
+      "marketing": "Marketing",
+      "finance": "Finance",
+      "operations": "Operations & OR"
+    }
+  },
+  "reports": {
+    "title": "Executive Reports & Export",
+    "subtitle": "Single verified ReportPayload rendered to print-grade PDF and editable Word (.docx).",
+    "sprintTag": "Sprint 2 · S2-13 Live",
+    "adapterBadge": "S2-13 · Isolated /reports/export Mock",
+    "emptyTitle": "Reports Preview & Export Shell Ready",
+    "emptyDescription": "Bilingual PDF (Playwright) and editable Word (.docx) export controls with secure share links will activate in Sprint 2 (S2-13).",
+    "exportSuccess": "Exported {{file}}",
+    "exportingProgress": "Generating verified {{format}} report ({{locale}})...",
+    "historyTitle": "Recent Exports & Share Links",
+    "controls": {
+      "reportLanguage": "Report Language",
+      "englishLtr": "English (LTR)",
+      "arabicRtl": "العربية (RTL)",
+      "includeSections": "Include Sections in Report"
+    },
+    "actions": {
+      "exportPdf": "Export PDF",
+      "exportWord": "Export Word (.docx)",
+      "printPreview": "Print",
+      "copyShareLink": "Copy Share Link"
+    },
+    "sections": {
+      "executive_summary": "Executive Summary",
+      "financial_scenarios": "3-Scenario Financial Table",
+      "or_optimization": "OR Optimal Allocation & Shadow Prices",
+      "action_plan": "3-Step Action Plan",
+      "provenance_footnotes": "Provenance Footnotes"
+    },
+    "preview": {
+      "brandHeader": "Rita Executive Decision Brief",
+      "verifiedSeal": "core/trust Verified",
+      "channelCol": "Channel",
+      "footerDisclaimer": "Every figure in this report carries explicit provenance from core/profile, core/engine, or core/optimization. Zero unverified AI math."
+    }
+  },
+  "onboarding": {
+    "triggerButton": "Quick Setup",
+    "fastTrackBadge": "< 5 Min Setup",
+    "title": "Welcome to Rita — Fast Workspace Setup",
+    "subtitle": "Configure your language, currency, and core operating constraints in 3 quick steps.",
+    "step2Helper": "These values initialize your Living Business Profile and OR Workbench constraints immediately.",
+    "validationError": "Please enter valid non-negative numbers (COD Return Rate must be 0–100%).",
+    "readyTitle": "{{name}} is ready for AI decision & OR analysis!",
+    "readyBody": "Your bilingual workspace, financial baseline, and report generator are configured. Choose where to jump in:",
+    "finishButton": "Enter Workspace"
+  },
+  "tracking": {
+    "title": "Weekly Tracking & Market Signals",
+    "subtitle": "Compare weekly expected vs. actual performance and benchmark against local competitors.",
+    "adapterBadge": "S3-07 · Isolated /check-ins & core/research Mock",
+    "expectedShort": "Expected",
+    "actualShort": "Actual",
+    "tabs": {
+      "weekly": "Weekly Tracking",
+      "competitors": "Competitors"
+    },
+    "kpis": {
+      "latestRevenue": "Latest Weekly Revenue",
+      "latestProfit": "Weekly Net Profit",
+      "latestCod": "Latest COD Return Rate",
+      "codImproving": "Improving week-over-week",
+      "weeksLogged": "Check-Ins Logged"
+    },
+    "actions": {
+      "logCheckIn": "Log Weekly Check-In"
+    },
+    "form": {
+      "title": "Log Weekly Performance Check-In",
+      "weekLabel": "Week Label",
+      "actualRevenue": "Actual Weekly Revenue",
+      "actualProfit": "Actual Weekly Net Profit",
+      "codReturnPct": "Actual COD Return Rate (%)",
+      "notes": "Execution Notes",
+      "notesPlaceholder": "What changed this week (campaigns, confirmation speed, stock)?",
+      "saveCheckIn": "Save Check-In"
+    },
+    "charts": {
+      "expectedVsActual": "Expected vs. Actual Weekly Revenue",
+      "codTrend": "Weekly COD Return Rate Trend (%)"
+    },
+    "timeline": {
+      "title": "Business Evolution Timeline",
+      "aboveTarget": "Above Target",
+      "belowTarget": "Below Target",
+      "stepsDone": "{{count}} steps done"
+    }
+  },
+  "competitors": {
+    "saturationTitle": "Market Saturation & Demand Signals",
+    "saturationScoreLabel": "Category Saturation Index",
+    "chartTitle": "Demand Score & Price Index Comparison",
+    "tableTitle": "Competitor Comparison Matrix",
+    "addManual": "Add Competitor",
+    "removeCompetitor": "Remove competitor",
+    "youTag": "You",
+    "yes": "Yes",
+    "no": "No",
+    "yourBenchmarkNote": "Fast 2-day shipping + COD enabled — baseline index 100.",
+    "nameCol": "Competitor",
+    "ratingCol": "Rating",
+    "priceIndexCol": "Price Index",
+    "deliveryCol": "Delivery",
+    "codCol": "COD",
+    "demandCol": "Demand Score",
+    "gapCol": "Competitive Gap",
+    "trends": {
+      "rising": "Demand Rising (+14%)",
+      "stable": "Demand Stable",
+      "cooling": "Demand Cooling"
+    },
+    "sources": {
+      "google_places": "Google Places",
+      "google_trends": "Google Trends",
+      "manual": "Manual Entry"
+    },
+    "form": {
+      "name": "Competitor Name",
+      "rating": "Rating (1–5)"
+    }
+  },
+  "states": {
+    "emptyBadge": "Empty State",
+    "loadingTitle": "Loading Metric Cards",
+    "errorTitle": "Connection Interrupted",
+    "boundaryTitle": "Something went wrong in this panel",
+    "chunkErrorTitle": "Failed to load this module",
+    "chunkErrorDescription": "A newer version may be available or your connection dropped. Click retry to reload this view.",
+    "chunkReloadBlocked": "Still unable to load this module after reloading. Please check your network connection and try again shortly.",
+    "errorDescription": "Unable to reach the session API. Your typed workspace state is preserved locally.",
+    "retryAction": "Retry Request"
+  },
+  "privacy": {
+    "bannerTitle": "Privacy-First Product Analytics",
+    "bannerDescription": "Help improve Rita during Paid Beta with anonymous feature usage metrics. We never collect PII, business numbers, or chat text.",
+    "acceptAnalytics": "Accept Analytics",
+    "essentialOnly": "Essential Only",
+    "modalTitle": "Privacy & Telemetry Preferences",
+    "modalSubtitle": "Control anonymous product telemetry in compliance with GDPR and Data Protection Law 151/2020.",
+    "currentStatusLabel": "Current Preference",
+    "piiGuaranteeTitle": "Zero-PII Telemetry Guarantee",
+    "piiGuaranteeBody": "Only anonymous milestone events (such as report export format or active language) are dispatched when enabled. No business data or personal information leaves your workspace.",
+    "statuses": {
+      "unset": "Not Set",
+      "accepted": "Analytics Enabled",
+      "declined": "Essential Only"
+    }
+  },
+  "feedback": {
+    "triggerButton": "Beta Feedback",
+    "title": "Share Paid Beta Feedback",
+    "subtitle": "Tell us what feels smooth or what we should polish next.",
+    "areaLabel": "Which workspace area?",
+    "ratingLabel": "Overall experience rating",
+    "starOption": "{{count}} out of 5 stars",
+    "commentLabel": "Optional notes (please avoid personal data)",
+    "commentPlaceholder": "Share a quick suggestion, bug, or UX friction point...",
+    "submitButton": "Submit Feedback",
+    "successTitle": "Thank you for helping improve Rita!",
+    "successDescription": "Your feedback has been recorded for our Beta UX polish cycle."
+  },
+  "designSystem": {
+    "title": "Rita Bilingual Design System (F-18)",
+    "subtitle": "Tailwind CSS v4 logical properties, BiDi numeric isolation, Inter + IBM Plex Sans Arabic + JetBrains Mono, and component states.",
+    "sections": {
+      "typography": "Typography & BiDi Numeric Isolation",
+      "provenance": "Five-Type Provenance System",
+      "states": "Loading, Empty & Error States",
+      "wireframe": "Split-View & Mobile Architecture"
+    },
+    "typographySampleTitle": "Heading & Tabular Numbers",
+    "typographyEnNote": "LTR uses Inter for prose and JetBrains Mono (tabular-nums) for KPI alignment.",
+    "typographyArNote": "RTL switches automatically to IBM Plex Sans Arabic while isolating numbers and acronyms.",
+    "splitDesktopNote": "Desktop (lg+): 42% Co-Pilot Pane / 58% Live Workbench using CSS Grid logical mirroring.",
+    "splitMobileNote": "Mobile (<1024px): Single-pane full-height view with bottom navigation and live update pulse badges."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "rita",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0"
+  }
+}

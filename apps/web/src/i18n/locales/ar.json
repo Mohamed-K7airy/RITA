@@ -1,0 +1,584 @@
+{
+  "app": {
+    "name": "ريتا",
+    "tagline": "مساعد القرار والنمو الذكي للبيزنس",
+    "phaseBadge": "جاهز للإطلاق · v1.0",
+    "businessLabel": "الشركة النشطة",
+    "stageLabel": "مرحلة الجلسة",
+    "designSystemToggle": "نظام التصميم",
+    "backToWorkspace": "العودة لمساحة العمل",
+    "loading": "جاري تحميل مساحة العمل...",
+    "close": "إغلاق"
+  },
+  "nav": {
+    "chat": "المحادثة الذكية",
+    "profile": "ملف البيزنس",
+    "simulator": "المالي و الـ OR",
+    "plan": "خطة الـ 3 خطوات",
+    "reports": "التقارير",
+    "tracking": "المتابعة",
+    "mobileUpdatedHint": "تحديث لحظي"
+  },
+  "language": {
+    "label": "اللغة",
+    "en": "English",
+    "ar": "العربية",
+    "switchTo": "التبديل إلى الإنجليزية"
+  },
+  "currency": {
+    "label": "العملة",
+    "USD": "دولار ($)",
+    "EGP": "جنيه مصري (ج.م)",
+    "SAR": "ريال سعودي (ر.س)",
+    "AED": "درهم إماراتي (د.إ)"
+  },
+  "provenance": {
+    "label": "مصدر الرقم",
+    "user_data": "بيانات العميل",
+    "sourced": "مصدر موثّق",
+    "computed": "المحرك المالي",
+    "optimized": "حل أمثل OR",
+    "estimated": "تقدير صريح"
+  },
+  "stages": {
+    "ready": "جاهز",
+    "diagnostic": "التشخيص",
+    "compute": "الحسابات المالية",
+    "optimization": "تحسين الـ OR",
+    "verification": "التحقق من الثقة"
+  },
+  "chat": {
+    "paneTitle": "مساعد القرار الذكي",
+    "paneSubtitle": "بث لحظي Typed SSE · محول تجريبي معزول",
+    "emptyTitle": "ابدأ جلسة قرار ذكي مع ريتا",
+    "emptyDescription": "اسأل عن التوزيع الأمثل للميزانية، أو نسبة مرتجعات الدفع عند الاستلام، أو ارفع ملف مبيعات \u2066CSV/Excel\u2069 لتشغيل المحرك المالي و \u2066OR\u2069.",
+    "composerPlaceholder": "اسأل ريتا عن اقتصاديات الطلب، توزيع الميزانية، أو ارفع ملف المبيعات...",
+    "sendButton": "إرسال",
+    "stopGenerating": "إيقاف",
+    "sprintTag": "سبرنت 1 · S1-14 نشط",
+    "bidiSampleLabel": "اختبار عزل الأرقام والمصطلحات (BiDi)",
+    "bidiSampleText": "مع سقف 400 طلب أسبوعيًا، نقل مبلغ $550 لإعادة الاستهداف يرفع صافي الربح بنسبة +19.4% (عائد ROAS 3.4x).",
+    "historyLabel": "سجل الجلسات",
+    "newSession": "جلسة جديدة",
+    "untitledSession": "جلسة جديدة مع ريتا",
+    "deleteSession": "حذف الجلسة",
+    "continueReading": "متابعة القراءة",
+    "thinking": "جاري الاتصال بمنسّق ريتا...",
+    "trustVerified": "{{count}} أرقام موثقة",
+    "stoppedBadge": "تم إيقاف التوليد",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "openReport": "فتح التقرير",
+    "rateHelpful": "رد مفيد",
+    "rateNotHelpful": "رد غير مفيد",
+    "feedbackThanks": "شكرًا لملاحظتك",
+    "keyboardHint": "اضغط Enter للإرسال · Shift+Enter لسطر جديد",
+    "streamErrorTitle": "انقطع البث اللحظي",
+    "uploadLabel": "رفع ملف مبيعات CSV أو Excel",
+    "uploadHint": "رفع ملف CSV / Excel (الحد الأقصى 10MB)",
+    "uploading": "جاري التحليل...",
+    "uploadErrorTitle": "ملف غير صالح",
+    "uploadInvalidType": "يرجى رفع ملف بصيغة .csv أو .xlsx أو .xls.",
+    "uploadTooLarge": "حجم الملف يتجاوز الحد الأقصى 10MB.",
+    "uploadedFilePrompt": "حلل ملف المبيعات المرفق واستخلص أهم مؤشرات اقتصاديات الطلب.",
+    "startersTitle": "جرّب أحد أسئلة القرار الجاهزة",
+    "starters": {
+      "budget": "لدي ميزانية $3,000 وسقف 400 طلب أسبوعيًا — كيف أوزع الإنفاق بين إعلانات Meta وإعادة الاستهداف وواتساب لتعظيم الربح؟",
+      "cod": "نسبة مرتجعات الدفع عند الاستلام 22% وصافي الهامش $14.20 للطلب. ما أسرع خطة من 3 خطوات لحماية الربحية؟",
+      "inventory": "كيف نرتب أولويات إعادة طلب المخزون تحت قيد السيولة النقدية المحدودة؟"
+    }
+  },
+  "profile": {
+    "title": "ملف البيزنس الحي",
+    "subtitle": "حقائق مهيكلة بالإصدارات والعملات وأوسمة المصادر الإلزامية.",
+    "sprintTag": "سبرنت 1 · S1-15 نشط",
+    "emptyTitle": "هيكل ملف البيزنس الحي جاهز",
+    "emptyDescription": "سيتم تفعيل التشخيص الموجّه وتحديثات profile.patch اللحظية وسجل الإصدارات وتحليل ملفات CSV/Excel عبر Polars في سبرنت 1 (S1-15).",
+    "sampleFactsHeading": "معاينة حقائق متوافقة مع العقد (بيانات تجريبية معزولة)",
+    "versionLabel": "إصدار {{version}}",
+    "confidenceLabel": "ثقة {{pct}}%",
+    "lastUpdated": "آخر تحديث {{timestamp}}",
+    "savedBadge": "تم الحفظ",
+    "actions": {
+      "edit": "تعديل",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "addItem": "إضافة بند",
+      "removeItem": "حذف بند",
+      "editFact": "تعديل {{label}}"
+    },
+    "validation": {
+      "overviewRequired": "اسم البيزنس والموقع حقول مطلوبة.",
+      "positiveNumber": "يرجى إدخال رقم صحيح أكبر من أو يساوي صفر.",
+      "percentRange": "يجب أن تكون النسبة المئوية بين 0 و 100."
+    },
+    "overview": {
+      "title": "نظرة عامة على البيزنس",
+      "subtitle": "هوية المشروع الأساسية لتخصيص خطط العمل ونماذج التحسين الرياضي.",
+      "fields": {
+        "name": "اسم البيزنس",
+        "industry": "القطاع / الصناعة",
+        "model": "نموذج العمل",
+        "location": "الموقع",
+        "size": "حجم الفريق",
+        "description": "وصف المشروع"
+      },
+      "industries": {
+        "ecommerce": "تجارة إلكترونية",
+        "retail": "تجزئة ومتاجر",
+        "pharmacy": "صيدليات ورعاية صحية",
+        "saas": "برمجيات و SaaS",
+        "services": "خدمات ووكالات B2B",
+        "food_beverage": "أغذية ومشروبات"
+      },
+      "models": {
+        "d2c_cod": "بيع مباشر (الدفع عند الاستلام COD)",
+        "d2c_prepaid": "بيع مباشر (دفع إلكتروني مسبق)",
+        "b2b": "مبيعات جملة B2B",
+        "marketplace": "سوق متعدد التجار",
+        "subscription": "اشتراكات دورية"
+      },
+      "sizes": {
+        "solo": "مؤسس فردي",
+        "2_10": "2–10 موظفين",
+        "11_50": "11–50 موظفًا",
+        "51_200": "51–200 موظف",
+        "200_plus": "أكثر من 200 موظف"
+      }
+    },
+    "financials": {
+      "title": "المعلومات المالية",
+      "note": "قيم مهيكلة من ملف البيزنس (تُجرى الحسابات حصريًا في محركات الباك إند)"
+    },
+    "assumptions": {
+      "title": "الافتراضات والقيود التشغيلية",
+      "subtitle": "الافتراضات الحالية، القيود الواقعية، أهداف النمو، والميزانية المتاحة.",
+      "budgetLabel": "الميزانية الشهرية المتاحة",
+      "itemsLabel": "افتراضات البيزنس",
+      "constraintsLabel": "القيود التشغيلية",
+      "targetsLabel": "أهداف النمو"
+    },
+    "facts": {
+      "monthly_revenue": "الإيرادات الشهرية",
+      "monthly_expenses": "المصروفات الشهرية",
+      "operating_costs": "التكاليف التشغيلية",
+      "profit_margin": "هامش الربح",
+      "customer_acquisition_cost": "تكلفة اكتساب العميل (CAC)",
+      "avg_order_value": "متوسط قيمة الطلب (AOV)",
+      "cod_return_rate": "نسبة مرتجعات الدفع عند الاستلام",
+      "net_margin_per_order": "صافي الهامش لكل طلب",
+      "optimal_uplift_pct": "الزيادة المثلى عبر الـ OR"
+    }
+  },
+  "diagnostic": {
+    "title": "التشخيص الموجّه للبيزنس",
+    "subtitle": "أكمل الخطوات الأربع لتعبئة ملف البيزنس الحي بدقة.",
+    "startButton": "التشخيص الموجّه",
+    "resumeButton": "استكمال التشخيص",
+    "retakeButton": "تحديث التشخيص",
+    "backToProfile": "العودة للملف الحي",
+    "completedBadge": "اكتمل التشخيص",
+    "progressSaved": "تم حفظ التقدم",
+    "stepCounter": "الخطوة {{current}} من {{total}}",
+    "previous": "السابق",
+    "next": "التالي",
+    "saveProgress": "حفظ التقدم",
+    "complete": "إتمام التشخيص",
+    "financialsHelper": "أدخل أحدث الأرقام المعروفة لديك. لا تُجرى أي حسابات مالية في المتصفح وتُرسل البيانات للمحركات الحتمية في الباك إند.",
+    "primaryAssumptionLabel": "الافتراض الأساسي للبيزنس",
+    "primaryConstraintLabel": "القيد التشغيلي الأساسي",
+    "primaryTargetLabel": "هدف النمو الأساسي خلال 60 يومًا",
+    "bottleneckQuestion": "ما هو عنق الزجاجة الأساسي الذي يواجه نمو المشروع حاليًا؟",
+    "channelsQuestion": "ما هي قنوات الاستحواذ والتسويق النشطة حاليًا؟",
+    "validation": {
+      "selectChannel": "يرجى اختيار قناة تسويقية نشطة واحدة على الأقل."
+    },
+    "steps": {
+      "overview": "البيزنس",
+      "financials": "المالية",
+      "assumptions": "الافتراضات",
+      "bottleneck": "عنق الزجاجة"
+    },
+    "bottlenecks": {
+      "high_return_rate": "ارتفاع نسبة مرتجعات الدفع عند الاستلام",
+      "low_net_margin": "انخفاض صافي هامش الربح",
+      "high_cac": "ارتفاع تكلفة اكتساب العميل (CAC)",
+      "fulfilment_cap": "سقف الطاقة التشغيلية والتجهيز",
+      "cashflow_limit": "قيد السيولة ورأس المال العامل"
+    },
+    "channels": {
+      "meta_ads": "إعلانات Meta",
+      "whatsapp": "واتساب",
+      "google_ads": "إعلانات Google",
+      "organic_social": "محتوى عضوي",
+      "retail_pos": "فروع ونقاط بيع"
+    }
+  },
+  "simulator": {
+    "title": "منصة المحاكاة المالية وبحوث العمليات (OR)",
+    "subtitle": "توقعات السيناريوهات الثلاثة مع الحل الأمثل الحتمي من OR-Tools و HiGHS.",
+    "sprintTag": "سبرنت 2 · مهمة S2-12",
+    "emptyTitle": "هيكل المحاكي المالي والـ OR جاهز",
+    "emptyDescription": "سيتم ربط منزلقات القيود، ومقارنات Recharts للسيناريوهات الثلاثة، وأسعار الظل، وتشخيص عدم القابلية للحل بـ /compute و /optimize في سبرنت 2 (S2-12).",
+    "chartPreviewTitle": "معاينة ألوان الرسوم البيانية (Recharts + دعم RTL/LTR)",
+    "currentLabel": "التوزيع الحالي",
+    "optimalLabel": "الحل الأمثل OR",
+    "upliftBadge": "+19.4% زيادة مثلى",
+    "channels": {
+      "meta": "إعلانات Meta",
+      "retarget": "إعادة الاستهداف",
+      "whatsapp": "واتساب"
+    }
+  },
+  "workbench": {
+    "adapterBadge": "S2-12 · محول تجريبي معزول لـ /compute و /optimize",
+    "tabs": {
+      "dashboard": "لوحة المالية",
+      "budget": "توزيع الميزانية",
+      "or_workbench": "منصة الـ OR",
+      "scenarios": "تحليل السيناريوهات"
+    },
+    "kpis": {
+      "revenue": "الإيرادات الشهرية",
+      "expenses": "المصروفات الشهرية",
+      "netProfit": "صافي الربح",
+      "profitMargin": "هامش الربح"
+    },
+    "expenses": {
+      "cogs": "تكلفة البضاعة",
+      "operating": "تشغيلية ثابتة",
+      "shipping_cod": "الشحن و COD",
+      "marketing": "التسويق"
+    },
+    "economics": {
+      "title": "اقتصاديات الطلب ونقطة التعادل",
+      "aov": "متوسط قيمة الطلب (AOV)",
+      "cac": "تكلفة اكتساب العميل (CAC)",
+      "codReturn": "نسبة مرتجعات COD",
+      "costPerOrder": "تكلفة الطلب الواحد",
+      "contributionMargin": "هامش المساهمة",
+      "breakevenCpa": "تكلفة الاستحواذ التعادلية",
+      "breakevenRoas": "ROAS التعادل"
+    },
+    "charts": {
+      "revenueVsExpenses": "الإيرادات مقابل المصروفات",
+      "profitabilityTrend": "اتجاه صافي الربحية",
+      "expenseBreakdown": "تفصيل المصروفات",
+      "budgetAllocation": "التوزيع الحالي مقابل الحل الأمثل (OR)",
+      "scenarioComparison": "مقارنة صافي الربح عبر السيناريوهات والحل الأمثل"
+    },
+    "channels": {
+      "meta": "إعلانات Meta",
+      "retarget": "إعادة الاستهداف",
+      "whatsapp": "واتساب",
+      "google": "إعلانات Google / أخرى"
+    },
+    "budget": {
+      "title": "توزيع الميزانية التفاعلي",
+      "subtitle": "اضبط إنفاق القنوات التسويقية ضمن سقف الميزانية الشهرية.",
+      "totalAvailable": "إجمالي الميزانية الشهرية المتاحة",
+      "applyOptimal": "تطبيق التوزيع الأمثل (OR)",
+      "orSuggested": "اقتراح الـ OR",
+      "withinBudget": "ضمن سقف الميزانية المتاحة",
+      "overBudget": "تجاوز قيد الميزانية المتاحة"
+    },
+    "or": {
+      "modelSelectorTitle": "نماذج محرك بحوث العمليات (OR)",
+      "modelSelectorSubtitle": "اختر نموذج التحسين الرياضي واضبط القيود التشغيلية الفعلية.",
+      "upliftShort": "زيادة",
+      "optimalBarLabel": "الحل الأمثل OR",
+      "recommendedTag": "موصى به",
+      "currentProfit": "صافي الربح الحالي",
+      "optimalProfit": "صافي الربح الأمثل (OR)",
+      "optimalUplift": "الزيادة المثلى",
+      "bindingConstraint": "القيد الخانق النشط",
+      "relaxationTitle": "تفسير عدم القابلية للحل والبديل الممكن",
+      "status": {
+        "OPTIMAL": "تم إيجاد الحل الأمثل العالمي",
+        "RELAXED": "تم ارتخاء الهدف — يوجد قيد خانق",
+        "INFEASIBLE": "غير قابل للحل — تم كسر أحد القيود"
+      },
+      "constraints": {
+        "fulfilmentCap": "سقف التجهيز الأسبوعي (طلب)",
+        "codReturn": "نسبة مرتجعات COD (%)",
+        "targetProfit": "صافي الربح الشهري المستهدف"
+      },
+      "models": {
+        "budget_allocation": {
+          "title": "نموذج تخصيص الميزانية والقنوات",
+          "solver": "برمجة خطية/محدبة (OR-Tools)"
+        },
+        "pricing_mix": {
+          "title": "نموذج التسعير ومزيج المنتجات",
+          "solver": "MILP (SciPy HiGHS)"
+        },
+        "inventory_cashflow": {
+          "title": "نموذج المخزون والسيولة النقدية",
+          "solver": "MILP / Newsvendor + MOQ"
+        },
+        "sales_capacity": {
+          "title": "نموذج توزيع طاقة فريق المبيعات",
+          "solver": "LP / Assignment Solver"
+        }
+      }
+    },
+    "presets": {
+      "pessimistic": "المتشائم",
+      "base": "الأساسي",
+      "optimistic": "المتفائل"
+    },
+    "scenarios": {
+      "title": "تحليل السيناريوهات (ماذا لو)",
+      "subtitle": "بدّل بين السيناريوهات وقارن المؤشرات أو احفظ إعداداتك محليًا.",
+      "reset": "إعادة للوضع الأساسي",
+      "metricCol": "المؤشر",
+      "savedTitle": "السيناريوهات المحفوظة (محليًا)",
+      "namePlaceholder": "سمِّ هذا السيناريو (مثال: خطة خفض المرتجعات)...",
+      "saveButton": "حفظ السيناريو",
+      "loadButton": "تحميل",
+      "deleteButton": "حذف السيناريو",
+      "emptySaved": "لا توجد سيناريوهات محفوظة بعد. عدّل القيم واحفظ سيناريو للمقارنة السريعة."
+    }
+  },
+  "plan": {
+    "title": "خطة الـ 3 خطوات وقاموس المصطلحات",
+    "subtitle": "خطوات تنفيذية من مكتبة الـ Playbooks مع شرح تفاعلي لمصطلحات البيزنس.",
+    "sprintTag": "سبرنت 1 · S1-16 نشط",
+    "emptyTitle": "هيكل خطة الـ 3 خطوات جاهز",
+    "emptyDescription": "سيتم إطلاق مطابقة الـ Playbooks ثنائية اللغة، وتتبع إنجاز الخطوات، وشرح المصطلحات التفاعلي (CAC، ROAS، Shadow Price) في سبرنت 1 (S1-16).",
+    "progressTitle": "تقدّم التنفيذ",
+    "progressSummary": "تم إنجاز {{completed}} من {{total}} خطوات ذات أولوية",
+    "statusLabel": "حالة الخطوة",
+    "tabs": {
+      "actions": "خطة الـ 3 خطوات",
+      "glossary": "قاموس المصطلحات"
+    },
+    "statuses": {
+      "not_started": "لم تبدأ",
+      "in_progress": "قيد التنفيذ",
+      "completed": "مكتملة"
+    },
+    "priorities": {
+      "critical": "أولوية 1 · حرجة",
+      "high": "أولوية 2 · مرتفعة",
+      "medium": "أولوية 3 · متوسطة"
+    },
+    "efforts": {
+      "low": "جهد منخفض",
+      "medium": "جهد متوسط",
+      "high": "جهد مرتفع"
+    },
+    "actions": {
+      "viewDetails": "التفاصيل",
+      "hideDetails": "إخفاء",
+      "editStep": "تعديل الخطوة"
+    },
+    "details": {
+      "problem": "مشكلة البيزنس المستهدفة",
+      "recommendedAction": "الإجراء الموصى به",
+      "reasoning": "سبب التوصية",
+      "expectedOutcome": "النتيجة المتوقعة",
+      "resources": "الموارد المطلوبة",
+      "kpis": "مؤشرات النجاح (اضغط لشرح المصطلح)",
+      "implementationSteps": "خطوات التنفيذ العملية"
+    },
+    "edit": {
+      "titleLabel": "عنوان الخطوة",
+      "descriptionLabel": "وصف الخطوة",
+      "ownerNoteLabel": "ملاحظات المسؤول",
+      "ownerNotePlaceholder": "أضف اسم المسؤول أو الموعد المستهدف أو ملاحظات التنفيذ..."
+    },
+    "validation": {
+      "requiredFields": "عنوان الخطوة والوصف حقول مطلوبة."
+    }
+  },
+  "glossary": {
+    "title": "قاموس مصطلحات البيزنس والمالية",
+    "searchPlaceholder": "ابحث عن مصطلح (ROAS، CAC، AOV، COD، سعر الظل...)",
+    "exampleLabel": "مثال عملي",
+    "noResultsTitle": "لا توجد مصطلحات مطابقة",
+    "noResultsDescription": "جرّب البحث بالاختصار الإنجليزي (ROAS، CAC، COD) أو تغيير تصنيف البحث.",
+    "categories": {
+      "all": "كل المصطلحات",
+      "marketing": "التسويق",
+      "finance": "المالية",
+      "operations": "التشغيل و OR"
+    }
+  },
+  "reports": {
+    "title": "معاينة وتصدير التقارير التنفيذية",
+    "subtitle": "حمولة بيانات موحدة موثقة تُصدَّر بصيغة PDF وملفات Word (.docx) قابلة للتعديل.",
+    "sprintTag": "سبرنت 2 · S2-13 نشط",
+    "adapterBadge": "S2-13 · محول تجريبي معزول لـ /reports/export",
+    "emptyTitle": "هيكل معاينة وتصدير التقارير جاهز",
+    "emptyDescription": "سيتم تفعيل تصدير PDF (عبر Playwright) و Word (.docx) باللغتين مع روابط المشاركة المؤمنة في سبرنت 2 (S2-13).",
+    "exportSuccess": "تم تصدير {{file}}",
+    "exportingProgress": "جاري تجهيز تقرير {{format}} الموثّق ({{locale}})...",
+    "historyTitle": "أحدث التقارير المصدّرة وروابط المشاركة",
+    "controls": {
+      "reportLanguage": "لغة التقرير",
+      "englishLtr": "English (LTR)",
+      "arabicRtl": "العربية (RTL)",
+      "includeSections": "الأقسام المضمنة في التقرير"
+    },
+    "actions": {
+      "exportPdf": "تصدير PDF",
+      "exportWord": "تصدير Word (.docx)",
+      "printPreview": "طباعة",
+      "copyShareLink": "نسخ رابط المشاركة"
+    },
+    "sections": {
+      "executive_summary": "الملخص التنفيذي",
+      "financial_scenarios": "جدول السيناريوهات المالية الثلاثة",
+      "or_optimization": "الحل الأمثل للـ OR وأسعار الظل",
+      "action_plan": "خطة الـ 3 خطوات التنفيذية",
+      "provenance_footnotes": "حواشي المصادر والموثوقية"
+    },
+    "preview": {
+      "brandHeader": "ملخص القرار التنفيذي من ريتا",
+      "verifiedSeal": "موثّق عبر core/trust",
+      "channelCol": "القناة",
+      "footerDisclaimer": "يحمل كل رقم في هذا التقرير وسم مصدر صريح من ملف البيزنس أو المحرك المالي أو محرك الـ OR دون أي تخمين من الذكاء الاصطناعي."
+    }
+  },
+  "onboarding": {
+    "triggerButton": "إعداد سريع",
+    "fastTrackBadge": "إعداد في أقل من 5 دقائق",
+    "title": "مرحبًا بك في ريتا — الإعداد السريع لمساحة العمل",
+    "subtitle": "اضبط اللغة والعملة والقيود التشغيلية الأساسية في 3 خطوات سريعة.",
+    "step2Helper": "تُستخدم هذه القيم لتهيئة ملف البيزنس الحي ومنصة بحوث العمليات فورًا.",
+    "validationError": "يرجى إدخال أرقام صحيحة موجبة (نسبة المرتجعات بين 0 و 100%).",
+    "readyTitle": "شركة {{name}} جاهزة الآن لتحليل القرارات والـ OR!",
+    "readyBody": "تم إعداد مساحة العمل ثنائية اللغة والبيانات المالية المبدئية ومحرّك التقارير. اختر القسم الذي تريد البدء منه:",
+    "finishButton": "الدخول لمساحة العمل"
+  },
+  "tracking": {
+    "title": "المتابعة الأسبوعية ومقارنة المنافسين",
+    "subtitle": "قارن الأداء الأسبوعي المتوقع بالفعلي وتابع موقعك التنافسي في السوق.",
+    "adapterBadge": "S3-07 · محول تجريبي معزول لـ /check-ins و core/research",
+    "expectedShort": "المتوقع",
+    "actualShort": "الفعلي",
+    "tabs": {
+      "weekly": "المتابعة الأسبوعية",
+      "competitors": "المنافسون"
+    },
+    "kpis": {
+      "latestRevenue": "إيرادات آخر أسبوع",
+      "latestProfit": "صافي الربح الأسبوعي",
+      "latestCod": "مرتجعات COD الأخيرة",
+      "codImproving": "تحسّن أسبوعي مستمر",
+      "weeksLogged": "عدد الأسابيع المسجلة"
+    },
+    "actions": {
+      "logCheckIn": "تسجيل متابعة أسبوعية"
+    },
+    "form": {
+      "title": "تسجيل نتائج المتابعة الأسبوعية",
+      "weekLabel": "رمز الأسبوع",
+      "actualRevenue": "الإيراد الأسبوعي الفعلي",
+      "actualProfit": "صافي الربح الأسبوعي الفعلي",
+      "codReturnPct": "نسبة مرتجعات COD الفعلية (%)",
+      "notes": "ملاحظات التنفيذ",
+      "notesPlaceholder": "ما أبرز ما تغيّر هذا الأسبوع (الحملات، سرعة التأكيد، المخزون)؟",
+      "saveCheckIn": "حفظ المتابعة"
+    },
+    "charts": {
+      "expectedVsActual": "الإيراد الأسبوعي المتوقع مقابل الفعلي",
+      "codTrend": "اتجاه نسبة مرتجعات COD أسبوعيًا (%)"
+    },
+    "timeline": {
+      "title": "الخط الزمني لتطور البيزنس",
+      "aboveTarget": "أعلى من المستهدف",
+      "belowTarget": "أقل من المستهدف",
+      "stepsDone": "{{count}} خطوات منجزة"
+    }
+  },
+  "competitors": {
+    "saturationTitle": "مؤشر تشبّع السوق وإشارات الطلب",
+    "saturationScoreLabel": "مؤشر تشبّع القطاع",
+    "chartTitle": "مقارنة قوة الطلب ومؤشر الأسعار",
+    "tableTitle": "جدول مقارنة المنافسين",
+    "addManual": "إضافة منافس",
+    "removeCompetitor": "حذف المنافس",
+    "youTag": "مشروعك",
+    "yes": "نعم",
+    "no": "لا",
+    "yourBenchmarkNote": "شحن سريع خلال يومين مع دعم COD — مؤشر السعر الأساسي 100.",
+    "nameCol": "المنافس",
+    "ratingCol": "التقييم",
+    "priceIndexCol": "مؤشر السعر",
+    "deliveryCol": "مدة الشحن",
+    "codCol": "دعم COD",
+    "demandCol": "مؤشر الطلب",
+    "gapCol": "الفجوة التنافسية",
+    "trends": {
+      "rising": "طلب متصاعد (+14%)",
+      "stable": "طلب مستقر",
+      "cooling": "طلب متراجع"
+    },
+    "sources": {
+      "google_places": "Google Places",
+      "google_trends": "Google Trends",
+      "manual": "إدخال يدوي"
+    },
+    "form": {
+      "name": "اسم المنافس",
+      "rating": "التقييم (1–5)"
+    }
+  },
+  "states": {
+    "emptyBadge": "حالة فارغة",
+    "loadingTitle": "جاري تحميل بطاقات المؤشرات",
+    "errorTitle": "انقطع الاتصال",
+    "boundaryTitle": "حدث خطأ غير متوقع في هذا القسم",
+    "chunkErrorTitle": "تعذر تحميل هذا القسم",
+    "chunkErrorDescription": "قد يتوفر تحديث جديد أو انقطع الاتصال مؤقتًا. اضغط إعادة المحاولة لتحديث الصفحة وتحميل القسم.",
+    "chunkReloadBlocked": "تعذر تحميل القسم بعد إعادة التحميل. يرجى التحقق من اتصالك بالإنترنت والمحاولة بعد قليل.",
+    "errorDescription": "تعذر الوصول إلى خادم الجلسة. تم الحفاظ على حالة مساحة العمل محليًا.",
+    "retryAction": "إعادة المحاولة"
+  },
+  "privacy": {
+    "bannerTitle": "تحليلات منتج تحترم الخصوصية",
+    "bannerDescription": "ساعدنا في تحسين ريتا خلال الإطلاق التجريبي عبر مقاييس استخدام مجهولة الهوية. لا نجمع أبدًا بيانات شخصية أو أرقام البيزنس أو نصوص المحادثات.",
+    "acceptAnalytics": "موافقة على التحليلات",
+    "essentialOnly": "الأساسي فقط",
+    "modalTitle": "تفضيلات الخصوصية والقياسات",
+    "modalSubtitle": "تحكم في قياسات المنتج مجهولة الهوية وفقًا لقانون حماية البيانات 151/2020 و GDPR.",
+    "currentStatusLabel": "الحالة الحالية",
+    "piiGuaranteeTitle": "ضمان عدم جمع البيانات الشخصية (Zero-PII)",
+    "piiGuaranteeBody": "تُرسل فقط إشارات استخدام عامة (مثل صيغة تصدير التقرير أو اللغة النشطة) عند تفعيلها، دون إرسال أي بيانات مالية أو شخصية خارج مساحة العمل.",
+    "statuses": {
+      "unset": "غير محدد",
+      "accepted": "التحليلات مفعّلة",
+      "declined": "الأساسي فقط"
+    }
+  },
+  "feedback": {
+    "triggerButton": "ملاحظات Beta",
+    "title": "شاركنا ملاحظاتك في الإطلاق التجريبي",
+    "subtitle": "أخبرنا بما أعجبك أو ما يحتاج إلى تحسين فوري في تجربة الاستخدام.",
+    "areaLabel": "أي قسم في مساحة العمل؟",
+    "ratingLabel": "تقييمك العام للتجربة",
+    "starOption": "{{count}} من 5 نجوم",
+    "commentLabel": "ملاحظات إضافية (يرجى عدم كتابة بيانات شخصية)",
+    "commentPlaceholder": "اكتب اقتراحًا سريعًا أو أي صعوبة واجهتك...",
+    "submitButton": "إرسال الملاحظات",
+    "successTitle": "شكرًا لمساهمتك في تطوير ريتا!",
+    "successDescription": "تم تسجيل ملاحظاتك بنجاح ضمن تحسينات تجربة مستخدمي الـ Beta."
+  },
+  "designSystem": {
+    "title": "نظام التصميم ثنائي اللغة لريتا (F-18)",
+    "subtitle": "خصائص Tailwind CSS v4 المنطقية، عزل الأرقام BiDi، خطوط Inter و IBM Plex Sans Arabic و JetBrains Mono، وحالات المكونات.",
+    "sections": {
+      "typography": "الخطوط وعزل الأرقام ثنائية الاتجاه",
+      "provenance": "نظام أوسمة المصادر الخماسي",
+      "states": "حالات التحميل والفراغ والخطأ",
+      "wireframe": "معمارية الشاشة المقسومة والموبايل"
+    },
+    "typographySampleTitle": "العناوين ومحاذاة الأرقام الجدولية",
+    "typographyEnNote": "تستخدم الواجهة الإنجليزية خط Inter للنصوص و JetBrains Mono لمحاذاة الأرقام.",
+    "typographyArNote": "تتحول الواجهة العربية تلقائيًا إلى IBM Plex Sans Arabic مع عزل الأرقام والمصطلحات الإنجليزية.",
+    "splitDesktopNote": "الديسكتوب (lg+): 42% للمحادثة الذكية / 58% لمساحة العمل الحية مع انعكاس منطقي تلقائي.",
+    "splitMobileNote": "الموبايل (<1024px): شاشة كاملة لكل قسم مع شريط تنقل سفلي ومؤشر نبض للتحديثات الحية."
+  }
+}
