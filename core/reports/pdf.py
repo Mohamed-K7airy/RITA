@@ -6,6 +6,8 @@ browser is a system dependency: `playwright install chromium` once per machine.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 
 class PdfRendererUnavailable(RuntimeError):
     """Raised when Chromium cannot be started."""
@@ -17,7 +19,8 @@ def is_available() -> bool:
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as playwright:
-            return bool(playwright.chromium.executable_path)
+            exe = playwright.chromium.executable_path
+            return bool(exe) and Path(exe).is_file()
     except Exception:
         return False
 

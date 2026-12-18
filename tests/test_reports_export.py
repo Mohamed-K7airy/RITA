@@ -10,6 +10,7 @@ from report_samples import demo_document
 
 from core.reports import check_outputs, export_document
 from core.reports.docx import docx_is_rtl, read_docx_text
+from core.reports.pdf import PdfRendererUnavailable
 from core.reports.pdf import is_available as pdf_is_available
 from core.reports.verify import PdfTextUnavailable, pdf_text
 
@@ -21,7 +22,10 @@ requires_browser = pytest.mark.skipif(
 @pytest.fixture(scope="module")
 def exported():
     document = demo_document()
-    return document, export_document(document)
+    try:
+        return document, export_document(document)
+    except PdfRendererUnavailable as error:  # pragma: no cover - depends on the machine
+        pytest.skip(str(error))
 
 
 @pytest.fixture(scope="module")
