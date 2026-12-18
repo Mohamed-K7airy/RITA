@@ -60,6 +60,8 @@ from core.contracts.financial import (
     FinancialComputeRequest,
     FinancialComputeResult,
     FinancialScenarios,
+    FinancialSensitivity,
+    FinancialSensitivityCell,
 )
 from core.contracts.optimization import (
     BudgetAllocationRequest,
@@ -149,6 +151,8 @@ __all__ = [
     "FinancialComputeResult",
     "FinancialEngineProtocol",
     "FinancialScenarios",
+    "FinancialSensitivity",
+    "FinancialSensitivityCell",
     "InventoryCashflowRequest",
     "InventorySKUSpec",
     "LLMGatewayProtocol",

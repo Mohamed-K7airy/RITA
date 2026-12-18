@@ -318,3 +318,48 @@ async def test_pii_is_scrubbed_and_trust_gate_recovers_from_llm_hallucination() 
     assert state["trust_report"].unverified_numbers == 0
     assert state["report_payload"] is not None
     assert FactUnit.CURRENCY.value == "currency"
+
+
+@pytest.mark.asyncio
+async def test_orchestrator_uses_core_engine_and_feeds_core_reports() -> None:
+    from core.contracts import BilingualText
+    from core.engine import ENGINE_VERSION
+    from core.orchestrator.factory import build_offline_orchestrator
+    from core.reports import build_document, render_html
+
+    orch = build_offline_orchestrator()
+    profile = BusinessProfileSnapshot(
+        business_id="biz_report_pipe",
+        name="متجر النور",
+        niche="ecommerce",
+        locale=Locale.AR,
+        currency=Currency.EGP,
+    )
+    state = await orch.run_turn(
+        session_id="sess_report_pipe",
+        user_message=(
+            "ميزانية الإعلانات 5000 جنيه، عدد الطلبات 100، متوسط الطلب 500 جنيه، "
+            "تكلفة البضاعة 200 جنيه، الشحن 50 جنيه، نسبة المرتجعات 20%."
+        ),
+        profile=profile,
+    )
+    payload = state["report_payload"]
+    assert payload is not None
+    assert payload.financial_result is not None
+    assert payload.financial_result.engine_version == ENGINE_VERSION
+    assert payload.financial_result.sensitivity is not None
+    assert len(payload.financial_result.sensitivity.cells) == 25
+    assert "engine:monthly_revenue" in payload.financial_result.sources
+
+    net_margin = f"{payload.financial_result.net_margin_per_order:,.2f} EGP"
+    doc = build_document(
+        payload,
+        summary=BilingualText(
+            en=f"Net margin per order is {net_margin}.",
+            ar=f"صافي هامش الطلب هو {net_margin}.",
+        ),
+        country_code="EG",
+    )
+    html_ar = render_html(doc, Locale.AR)
+    assert "مصر" in html_ar
+    assert net_margin in html_ar

@@ -134,6 +134,87 @@ class NumberSlotRegistry:
                 f"{result.scenarios.optimistic:,.2f} {cur}",
             ),
         ]
+        if prefix == "engine":
+            self._extra_pool.update(result.verified_number_pool())
+        else:
+            for key, val in result.verified_number_pool().items():
+                short = key.removeprefix("engine:")
+                self._extra_pool[f"engine:{prefix}_{short}"] = val
+
+        if result.engine_version:
+            items.extend(
+                [
+                    (
+                        "monthly_revenue",
+                        result.monthly_revenue,
+                        f"{result.monthly_revenue:,.2f} {cur}",
+                    ),
+                    (
+                        "delivered_orders",
+                        result.delivered_orders,
+                        f"{result.delivered_orders:,.2f}",
+                    ),
+                    (
+                        "contribution_margin_per_order",
+                        result.contribution_margin_per_order,
+                        f"{result.contribution_margin_per_order:,.2f} {cur}",
+                    ),
+                    (
+                        "monthly_contribution_margin",
+                        result.monthly_contribution_margin,
+                        f"{result.monthly_contribution_margin:,.2f} {cur}",
+                    ),
+                ]
+            )
+
+        optional_items: list[tuple[str, float | None, str]] = [
+            (
+                "breakeven_orders",
+                result.breakeven_orders,
+                f"{result.breakeven_orders:,.2f}" if result.breakeven_orders is not None else "",
+            ),
+            (
+                "breakeven_revenue",
+                result.breakeven_revenue,
+                f"{result.breakeven_revenue:,.2f} {cur}"
+                if result.breakeven_revenue is not None
+                else "",
+            ),
+            (
+                "orders_to_target",
+                result.orders_to_target,
+                f"{result.orders_to_target:,.2f}" if result.orders_to_target is not None else "",
+            ),
+            ("ltv", result.ltv, f"{result.ltv:,.2f} {cur}" if result.ltv is not None else ""),
+            (
+                "ltv_to_cac",
+                result.ltv_to_cac,
+                f"{result.ltv_to_cac:.2f}x" if result.ltv_to_cac is not None else "",
+            ),
+            (
+                "cac_payback_orders",
+                result.cac_payback_orders,
+                f"{result.cac_payback_orders:,.2f}"
+                if result.cac_payback_orders is not None
+                else "",
+            ),
+            (
+                "runway_months",
+                result.runway_months,
+                f"{result.runway_months:,.2f}" if result.runway_months is not None else "",
+            ),
+            (
+                "capacity_utilisation",
+                result.capacity_utilisation,
+                f"{result.capacity_utilisation * 100:.1f}%"
+                if result.capacity_utilisation is not None
+                else "",
+            ),
+        ]
+        for field_name, opt_val, disp in optional_items:
+            if opt_val is not None:
+                items.append((field_name, opt_val, disp))
+
         summary: dict[str, dict[str, str]] = {}
         for field_name, val, disp in items:
             sid = f"{prefix}.{field_name}"

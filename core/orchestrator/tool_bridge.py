@@ -15,6 +15,7 @@ from core.contracts.financial import (
     FinancialScenarios,
 )
 from core.contracts.optimization import BudgetAllocationRequest, ChannelSpec
+from core.engine import compute as compute_engine_financials
 
 REQUIRED_BUDGET_OR_KEYS: tuple[CanonicalFactKey, ...] = (
     CanonicalFactKey.MONTHLY_AD_BUDGET,
@@ -52,6 +53,17 @@ def build_financial_request(profile: BusinessProfileSnapshot) -> FinancialComput
         cpa = profile.get_numeric(CanonicalFactKey.BLENDED_CAC) or max(aov * 0.25, 1.0)
         monthly_orders = budget / cpa
 
+    repeat_rate = profile.get_numeric(CanonicalFactKey.REPEAT_PURCHASE_RATE, 0.0) or 0.0
+    gross_margin = profile.get_numeric(CanonicalFactKey.GROSS_MARGIN_RATIO)
+    blended_cac = profile.get_numeric(CanonicalFactKey.BLENDED_CAC)
+    monthly_cap = profile.get_numeric(CanonicalFactKey.MONTHLY_FULFILMENT_CAPACITY)
+    if monthly_cap is None:
+        weekly_cap = profile.get_numeric(CanonicalFactKey.WEEKLY_FULFILMENT_CAPACITY)
+        if weekly_cap is not None:
+            monthly_cap = round(weekly_cap * 4.33, 2)
+    working_capital = profile.get_numeric(CanonicalFactKey.AVAILABLE_WORKING_CAPITAL)
+    target_profit = profile.get_numeric(CanonicalFactKey.TARGET_MONTHLY_NET_PROFIT)
+
     return FinancialComputeRequest(
         business_id=profile.business_id,
         currency=profile.currency,
@@ -64,6 +76,12 @@ def build_financial_request(profile: BusinessProfileSnapshot) -> FinancialComput
         monthly_orders=monthly_orders,
         monthly_ad_budget=budget,
         fixed_monthly_costs=fixed_costs,
+        repeat_purchase_rate=repeat_rate,
+        gross_margin_ratio=gross_margin,
+        blended_cac=blended_cac,
+        monthly_fulfilment_capacity=monthly_cap,
+        available_working_capital=working_capital,
+        target_monthly_net_profit=target_profit,
     )
 
 
@@ -194,7 +212,7 @@ def build_budget_allocation_request(
     if financial_result is None:
         fin_req = build_financial_request(profile)
         assert fin_req is not None
-        financial_result = compute_baseline_financials(fin_req)
+        financial_result = compute_engine_financials(fin_req)
 
     net_margin = financial_result.net_margin_per_order
     wc_per_order = cogs + shipping

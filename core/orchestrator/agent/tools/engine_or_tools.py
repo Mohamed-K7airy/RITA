@@ -49,16 +49,16 @@ _FINANCIAL_CACHE_KEYS = (
     "return_shipping_loss",
     "fixed_monthly_costs",
     "monthly_orders",
+    "repeat_purchase_rate",
+    "gross_margin_ratio",
     "blended_cac",
-)
-
-_OR_CACHE_KEYS = (
-    *_FINANCIAL_CACHE_KEYS,
-    "available_working_capital",
     "monthly_fulfilment_capacity",
     "weekly_fulfilment_capacity",
+    "available_working_capital",
     "target_monthly_net_profit",
 )
+
+_OR_CACHE_KEYS = _FINANCIAL_CACHE_KEYS
 
 
 class ComputeUnitEconomicsArgs(AgentToolArgs):

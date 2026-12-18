@@ -29,7 +29,7 @@ from core.contracts.playbooks_and_trust import (
     TrustVerificationReport,
 )
 from core.contracts.research import ResearchBundle, ResearchRequest
-from core.orchestrator.tool_bridge import compute_baseline_financials
+from core.engine import compute as compute_financials
 
 TModel = TypeVar("TModel", bound=BaseModel)
 
@@ -357,10 +357,10 @@ class BasicNumericTrustVerifier:
 
 
 class DefaultFinancialEngineAdapter:
-    """Fallback deterministic financial engine until `core/engine` plugs in."""
+    """Deterministic financial engine adapter backed by `core.engine.compute`."""
 
     def compute(self, request: FinancialComputeRequest) -> FinancialComputeResult:
-        return compute_baseline_financials(request)
+        return compute_financials(request)
 
 
 class EmptyPlaybookSelector:
