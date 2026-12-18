@@ -18,6 +18,7 @@ from core.contracts import (
     DiagnosticExtractorProtocol,
     Fact,
     FactUnit,
+    FinancialEngineProtocol,
     LLMGatewayProtocol,
     Locale,
     OptimizationSolverProtocol,
@@ -31,6 +32,7 @@ from core.contracts import (
 )
 from core.data import SalesDataAnalyzer
 from core.diagnostic import BilingualDiagnosticExtractor, get_next_diagnostic_questions
+from core.engine import DeterministicFinancialEngine
 from core.gateway import CostTracker, LiteLLMGateway, LLMCallMetric, scrub_pii
 from core.optimization import BudgetAllocationSolver
 from core.playbooks import RuleBasedPlaybookSelector, load_playbooks_from_dir
@@ -55,6 +57,8 @@ def test_all_5_team_streams_conform_to_locked_protocols() -> None:
     assert isinstance(BackgroundResearcherAgent(), ResearcherProtocol)
     # أمير: trust
     assert isinstance(DeterministicTrustVerifier(), TrustVerifierProtocol)
+    # عمر حسين: engine
+    assert isinstance(DeterministicFinancialEngine(), FinancialEngineProtocol)
 
 
 @pytest.mark.asyncio
@@ -229,6 +233,8 @@ def test_strict_one_way_architecture_dag_no_reverse_imports() -> None:
     """Enforces that leaf/domain modules NEVER import from `core.orchestrator` or `apps`."""
     leaf_dirs = [
         REPO_ROOT / "core" / "contracts",
+        REPO_ROOT / "core" / "engine",
+        REPO_ROOT / "core" / "reports",
         REPO_ROOT / "core" / "profile",
         REPO_ROOT / "core" / "optimization",
         REPO_ROOT / "core" / "gateway",

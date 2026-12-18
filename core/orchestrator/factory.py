@@ -16,9 +16,9 @@ from typing import Any
 from core.contracts.protocols import AgentLLMProtocol, ProfileRepositoryProtocol
 from core.data import SalesDataAnalyzer
 from core.diagnostic import BilingualDiagnosticExtractor
+from core.engine import DeterministicFinancialEngine
 from core.gateway import CostTracker, GatewayConfig, LiteLLMGateway
 from core.optimization.registry import OptimizationRegistry
-from core.orchestrator.adapters import DefaultFinancialEngineAdapter
 from core.orchestrator.agent.guardrails import GuardrailConfig
 from core.orchestrator.graph import OrchestratorDependencies, RitaOrchestrator
 from core.playbooks import RuleBasedPlaybookSelector
@@ -57,7 +57,7 @@ def build_production_agent(
         gateway=gw,
         agent_llm=llm,
         extractor=BilingualDiagnosticExtractor(gateway=gw),
-        financial_engine=DefaultFinancialEngineAdapter(),
+        financial_engine=DeterministicFinancialEngine(),
         or_registry=OptimizationRegistry(),
         playbook_selector=RuleBasedPlaybookSelector(),
         researcher=BackgroundResearcherAgent(cache=research_cache or NicheResearchCache()),
@@ -81,7 +81,7 @@ def build_offline_orchestrator(
     deps = OrchestratorDependencies(
         profile_repo=VersionedProfileRepository(),
         extractor=BilingualDiagnosticExtractor(),
-        financial_engine=DefaultFinancialEngineAdapter(),
+        financial_engine=DeterministicFinancialEngine(),
         or_registry=OptimizationRegistry(),
         playbook_selector=RuleBasedPlaybookSelector(),
         researcher=BackgroundResearcherAgent(cache=research_cache or NicheResearchCache()),
