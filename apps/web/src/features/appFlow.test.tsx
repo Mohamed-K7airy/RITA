@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 import "@/i18n";
@@ -91,17 +91,18 @@ describe("Rita Studio UI & Streaming Integration", () => {
     expect(msgsBefore.filter((m) => m.role === "assistant")).toHaveLength(1);
 
     // Simulate a failed assistant message and call retryLastFailed
-    useStreamStore.setState((s) => ({
-      messagesByConversation: {
-        ...s.messagesByConversation,
-        [activeId]: [
-          msgsBefore[0]!,
-          { ...msgsBefore[1]!, status: "failed", content: "" },
-        ],
-      },
-    }));
-
-    await useStreamStore.getState().retryLastFailed("biz_demo_01", "en");
+    await act(async () => {
+      useStreamStore.setState((s) => ({
+        messagesByConversation: {
+          ...s.messagesByConversation,
+          [activeId]: [
+            msgsBefore[0]!,
+            { ...msgsBefore[1]!, status: "failed", content: "" },
+          ],
+        },
+      }));
+      await useStreamStore.getState().retryLastFailed("biz_demo_01", "en");
+    });
     const msgsAfter = useStreamStore.getState().messagesByConversation[activeId] ?? [];
     expect(msgsAfter.filter((m) => m.role === "user")).toHaveLength(1);
     expect(msgsAfter.filter((m) => m.role === "assistant")).toHaveLength(1);

@@ -286,4 +286,69 @@ describe("Phase 6 Integration Tests: Grounded AI Chat, Idempotency, Quota, RBAC 
       .send({ content: "Second message exceeds quota" });
     expect(msg2.status).toBe(429);
   });
+
+  it("extracts Arabic facts in chat, runs unit economics automatically, and preserves memory across turns", async () => {
+    const org = await registerAgent({ email: "memory-ar@rita.test" });
+    const biz = (
+      await request(app)
+        .post("/api/v1/businesses")
+        .set(csrfHeaders)
+        .set("Cookie", org.cookies)
+        .send({ name: "متجر النيل", niche: "ecommerce", baseCurrency: "EGP" })
+    ).body.data;
+
+    const conv = (
+      await request(app)
+        .post(`/api/v1/businesses/${biz._id}/conversations`)
+        .set(csrfHeaders)
+        .set("Cookie", org.cookies)
+        .send({ title: "تحليل الأرباح", locale: "ar" })
+    ).body.data;
+
+    // Turn 1: User gives Egyptian Arabic business numbers in chat
+    const turn1 = await request(app)
+      .post(`/api/v1/businesses/${biz._id}/conversations/${conv._id}/messages`)
+      .set(csrfHeaders)
+      .set("Cookie", org.cookies)
+      .send({
+        content:
+          "متوسط الطلب 950 جنيه، تكلفة البضاعة 360 جنيه، الشحن 65 جنيه، نسبة المرتجعات 22%، عدد الطلبات 260، ومصاريف ثابتة 30 ألف جنيه",
+      });
+    expect(turn1.status).toBe(201);
+    expect(turn1.body.data.extractedFacts.length).toBeGreaterThanOrEqual(5);
+    expect(turn1.body.data.assistantMessage.trust.state).toBe("verified");
+
+    // Verify facts persisted in Living Business Profile + computed facts auto-created
+    const factsRes = await request(app)
+      .get(`/api/v1/businesses/${biz._id}/facts?limit=50`)
+      .set("Cookie", org.cookies);
+    expect(factsRes.status).toBe(200);
+    const factKeys = factsRes.body.data.facts.map((f) => f.key);
+    expect(factKeys).toContain("avg_order_value");
+    expect(factKeys).toContain("cogs_per_order");
+    expect(factKeys).toContain("return_rate");
+    expect(factKeys).toContain("monthly_orders");
+    expect(factKeys).toContain("monthly_fixed_costs");
+    expect(factKeys).toContain("monthly_net_profit");
+
+    // Verify deterministic computation was persisted
+    const compsRes = await request(app)
+      .get(`/api/v1/businesses/${biz._id}/computations?limit=10`)
+      .set("Cookie", org.cookies);
+    expect(compsRes.status).toBe(200);
+    expect(compsRes.body.data.computations.length).toBeGreaterThanOrEqual(1);
+    const latestComp = compsRes.body.data.computations[0];
+    expect(latestComp.output?.base?.monthlyEffectiveRevenue).toBeDefined();
+    expect(latestComp.output?.base?.breakevenCpa).toBeDefined();
+
+    // Turn 2: Follow-up question with no repeated numbers -> remembers conversation context
+    const turn2 = await request(app)
+      .post(`/api/v1/businesses/${biz._id}/conversations/${conv._id}/messages`)
+      .set(csrfHeaders)
+      .set("Cookie", org.cookies)
+      .send({ content: "بناءً على أرقامي السابقة إيه أهم خطوة أعملها؟" });
+    expect(turn2.status).toBe(201);
+    expect(turn2.body.data.assistantMessage.trust.state).toBe("verified");
+    expect(turn2.body.data.assistantMessage.content).not.toContain("[غير موثق]");
+  });
 });

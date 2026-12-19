@@ -1,4 +1,4 @@
-name: Rita AI Core Quality Gate
+name: Rita Full-Stack Quality Gate
 
 on:
   pull_request:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   ai-core-gate:
-    name: Lint + Unit & Property Tests + Bilingual Eval Gate
+    name: Python AI Core (Ruff + Pytest + Bilingual Evals)
     runs-on: ubuntu-latest
 
     steps:
@@ -27,10 +27,66 @@ jobs:
         run: uv pip install --system -e ".[dev]"
 
       - name: Ruff lint check
-        run: ruff check core evals tests scripts
+        run: ruff check core apps evals tests scripts
 
-      - name: Run unit, contract & OR property tests
+      - name: Run unit, contract, API & OR property tests
         run: pytest -v
 
       - name: Run bilingual golden eval gate (blocks merge on regression)
         run: python evals/runner.py
+
+  web-gate:
+    name: Frontend Studio (Typecheck + Lint + Tests + Build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install monorepo dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm --workspace apps/web run typecheck
+
+      - name: ESLint
+        run: npm --workspace apps/web run lint
+
+      - name: Unit & UI integration tests
+        run: npm --workspace apps/web run test
+
+      - name: Production Vite build
+        run: npm --workspace apps/web run build
+
+  backend-gate:
+    name: Node.js SaaS Backend (Lint + Unit/Integration/Isolation Tests)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: Rita-Backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: Rita-Backend
+        run: npm ci
+
+      - name: ESLint
+        working-directory: Rita-Backend
+        run: npm run lint
+
+      - name: Run Vitest suite
+        working-directory: Rita-Backend
+        run: npm test

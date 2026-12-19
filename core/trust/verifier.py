@@ -12,21 +12,33 @@ import re
 from core.contracts.common import ProvenanceType
 from core.contracts.playbooks_and_trust import NumericClaim, TrustVerificationReport
 
-_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 _NUMBER_RE = re.compile(
-    r"(?<![A-Za-z0-9_])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(%?)"
+    r"(?<![A-Za-z0-9_])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+    r"(%|(?<![\s])[kKmM](?![A-Za-z0-9_])|\s+(?:ألف|الف|الاف|آلاف|مليون)(?![\u0600-\u06FF]))?",
 )
+_ARABIC_PHRASE_NUMBERS: tuple[tuple[re.Pattern[str], float], ...] = (
+    (re.compile(r"\b(?:نص|نصف)\s+مليون\b"), 500_000.0),
+    (re.compile(r"\bربع\s+مليون\b"), 250_000.0),
+)
+_MULTIPLIERS: dict[str, float] = {
+    "k": 1_000.0,
+    "m": 1_000_000.0,
+    "ألف": 1_000.0,
+    "الف": 1_000.0,
+    "الاف": 1_000.0,
+    "آلاف": 1_000.0,
+    "مليون": 1_000_000.0,
+}
 _LIST_ORDINAL_LINE_RE = re.compile(r"^\s*\d+\.\s+")
 
 
 class DeterministicTrustVerifier:
     """Numeric verifier + provenance tagger + Critic pass implementing `TrustVerifierProtocol`.
 
-    TODO (أمير):
-        1. Support shorthand formats (`1.5K`, `2M`, `3 آلاف`, `نص مليون`) and currency symbols.
-        2. Expand `run_critic_pass` to check deeper logical alignment (e.g., cashflow limits,
-           negative net margin warnings, and honest uncertainty language).
-        3. Scale `evals/golden_cases/` to 20 bilingual cases with 0 unverified numbers.
+    Supports Western & Arabic-Indic digits, shorthand magnitudes (`1.5K`, `2M`,
+    `20 ألف`, `نص مليون`), percentage-to-ratio matching, provenance tagging, and
+    deterministic Critic checks against binding OR constraints.
     """
 
     def verify_text(
@@ -47,17 +59,39 @@ class DeterministicTrustVerifier:
             clean_line = clean_line.replace("(3 خطوات)", "")
             clean_line = re.sub(r"`[^`]+`", "", clean_line)
 
+            for phrase_re, phrase_val in _ARABIC_PHRASE_NUMBERS:
+                for phrase_match in phrase_re.finditer(clean_line):
+                    raw_token = phrase_match.group(0)
+                    matched_src = self._find_match(
+                        phrase_val, verified_number_pool, tolerance_ratio
+                    )
+                    prov = self._source_to_provenance(matched_src) if matched_src else None
+                    if prov is not None:
+                        provenance_tags[raw_token] = prov
+                    claims.append(
+                        NumericClaim(
+                            raw_text=raw_token,
+                            parsed_value=phrase_val,
+                            matched=matched_src is not None,
+                            matched_source=matched_src,
+                            provenance_type=prov,
+                        )
+                    )
+
             for match in _NUMBER_RE.finditer(clean_line):
                 raw_num = match.group(1)
-                pct_suffix = match.group(2)
-                parsed = float(raw_num.replace(",", ""))
+                raw_suffix = match.group(2) or ""
+                suffix_clean = raw_suffix.strip()
+                pct_suffix = "%" if suffix_clean == "%" else ""
+                multiplier = _MULTIPLIERS.get(suffix_clean.lower(), 1.0)
+                parsed = float(raw_num.replace(",", "")) * multiplier
                 matched_src = self._find_match(parsed, verified_number_pool, tolerance_ratio)
                 if matched_src is None and pct_suffix == "%":
                     matched_src = self._find_match(
                         parsed / 100.0, verified_number_pool, tolerance_ratio
                     )
                 prov = self._source_to_provenance(matched_src) if matched_src else None
-                raw_token = f"{raw_num}{pct_suffix}"
+                raw_token = f"{raw_num}{raw_suffix}"
                 if prov is not None:
                     provenance_tags[raw_token] = prov
                 claims.append(
@@ -75,6 +109,7 @@ class DeterministicTrustVerifier:
         critic_issues = self.run_critic_pass(
             response_text=response_text,
             binding_constraints=binding_constraints or [],
+            verified_number_pool=verified_number_pool,
         )
         critic_passed = len(critic_issues) == 0
         passed = (unverified_count == 0) and critic_passed
@@ -105,8 +140,9 @@ class DeterministicTrustVerifier:
         *,
         response_text: str,
         binding_constraints: list[str],
+        verified_number_pool: dict[str, float] | None = None,
     ) -> list[str]:
-        """Starter Critic check catching obvious logical contradictions vs binding OR limits."""
+        """Deterministic Critic checks catching logical contradictions vs binding OR limits."""
         issues: list[str] = []
         low = response_text.lower()
         if (
@@ -117,6 +153,30 @@ class DeterministicTrustVerifier:
             issues.append(
                 "Critic conflict: recommends scaling ad budget while fulfilment capacity "
                 "is the binding bottleneck."
+            )
+        if (
+            "working_capital_limit" in binding_constraints
+            and (
+                "scale ad spend aggressively" in low
+                or "ضاعف ميزانية الإعلانات" in response_text
+            )
+        ):
+            issues.append(
+                "Critic conflict: recommends aggressive ad spend expansion while working capital "
+                "is the binding bottleneck."
+            )
+        net_margin = (verified_number_pool or {}).get("engine:net_margin_per_order")
+        if (
+            net_margin is not None
+            and net_margin < 0
+            and (
+                "strong positive unit margin" in low
+                or "هامش ربح قوي لكل طلب" in response_text
+            )
+        ):
+            issues.append(
+                "Critic conflict: claims positive unit margin while computed net_margin_per_order "
+                "is negative."
             )
         return issues
 

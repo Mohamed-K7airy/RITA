@@ -73,9 +73,17 @@ const evaluateSingleScenario = ({
   const monthlyEffectiveRevenue = effectiveRevenuePerOrder.mul(orders);
   const monthlyContribution = contributionMarginPerOrder.mul(orders);
   const monthlyNetProfit = monthlyContribution.minus(fixed);
+  const monthlyExpenses = monthlyEffectiveRevenue.minus(monthlyNetProfit);
   const netMarginRatio = monthlyEffectiveRevenue.gt(0)
     ? monthlyNetProfit.div(monthlyEffectiveRevenue)
     : D(0);
+
+  const preCacMarginPerOrder = effectiveRevenuePerOrder
+    .minus(expectedCogsPerOrder)
+    .minus(expectedShippingPerOrder)
+    .minus(expectedPaymentFeePerOrder);
+  const breakevenCpa = preCacMarginPerOrder.gt(0) ? preCacMarginPerOrder : D(0);
+  const breakevenRoas = breakevenCpa.gt(0) ? aov.div(breakevenCpa) : D(0);
 
   const breakEvenOrders = contributionMarginPerOrder.gt(0)
     ? fixed.div(contributionMarginPerOrder).ceil()
@@ -88,9 +96,13 @@ const evaluateSingleScenario = ({
     expectedShippingPerOrder: expectedShippingPerOrder.toFixed(2),
     expectedPaymentFeePerOrder: expectedPaymentFeePerOrder.toFixed(2),
     contributionMarginPerOrder: contributionMarginPerOrder.toFixed(2),
+    netMarginPerOrder: contributionMarginPerOrder.toFixed(2),
     contributionMarginRatio: contributionMarginRatio.toFixed(4),
+    breakevenCpa: breakevenCpa.toFixed(2),
+    breakevenRoas: breakevenRoas.toFixed(4),
     monthlyGrossRevenue: monthlyGrossRevenue.toFixed(2),
     monthlyEffectiveRevenue: monthlyEffectiveRevenue.toFixed(2),
+    monthlyExpenses: monthlyExpenses.toFixed(2),
     monthlyContribution: monthlyContribution.toFixed(2),
     monthlyNetProfit: monthlyNetProfit.toFixed(2),
     netMarginRatio: netMarginRatio.toFixed(4),

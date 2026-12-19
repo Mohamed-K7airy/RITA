@@ -1,6 +1,5 @@
 import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { useThemeStore } from "@/stores/themeStore";
 import { cn } from "@/lib/utils";
 
@@ -19,23 +18,27 @@ export function ThemeToggle({
     theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark");
 
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      size={compact ? "icon" : "sm"}
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className={cn(compact ? "size-8" : "h-8 gap-1.5 text-xs", className)}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-surface/70 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+        compact ? "size-8" : "h-8 gap-1.5 px-3",
+        className,
+      )}
     >
       {theme === "dark" ? (
-        <Sun className="size-4 text-zinc-300" />
+        <Sun className="size-3.5 shrink-0" />
       ) : (
-        <Moon className="size-4 text-zinc-700" />
+        <Moon className="size-3.5 shrink-0" />
       )}
       {!compact && (
-        <span>{theme === "dark" ? t("theme.lightGray") : t("theme.dark")}</span>
+        <span className="leading-none">
+          {theme === "dark" ? t("theme.lightGray") : t("theme.dark")}
+        </span>
       )}
-    </Button>
+    </button>
   );
 }

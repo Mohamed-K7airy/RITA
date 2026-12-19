@@ -1,0 +1,13 @@
+id: retail_cod_ar_04
+locale: ar
+currency: EGP
+niche: retail
+user_message: >
+  متجر ريتيل بيصرف ميزانية إعلانات 40000 جنيه، عدد الطلبات 300، متوسط الطلب 650 جنيه،
+  تكلفة البضاعة 240 جنيه، الشحن 50 جنيه، ونسبة المرتجعات 24%. ساعديني أوزع الميزانية.
+expected:
+  or_status: OPTIMAL
+  min_uplift: 0.0
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true

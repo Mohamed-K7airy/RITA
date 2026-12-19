@@ -174,7 +174,7 @@ class GetMarketResearchTool(BaseAgentTool):
             req = ResearchRequest(
                 niche=ctx.profile.niche,
                 market=args.market,
-                query=f"{ctx.profile.niche} benchmarks {args.market}",
+                query_topics=[f"{ctx.profile.niche} benchmarks {args.market}"],
             )
             if ctx.background_task_spawner is not None:
                 ctx.background_task_spawner(ctx.researcher.run_background_research(req))
@@ -305,7 +305,7 @@ class AnalyzeSalesFileTool(BaseAgentTool):
             status="ok",
             summary={
                 "filename": ctx.uploaded_filename,
-                "rows_analyzed": analysis.rows_analyzed,
+                "rows_analyzed": analysis.rows_processed,
                 "pii_columns_dropped": analysis.pii_columns_dropped,
                 "extracted_facts": {
                     f.key: slots_summary[f.key]

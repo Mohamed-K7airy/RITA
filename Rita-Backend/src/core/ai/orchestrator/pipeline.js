@@ -34,11 +34,12 @@ export const runAiTurn = async ({
     content: filterPii(m.content, { knownNames }).sanitizedText,
   }));
 
-  // 2) Build per-turn Number Registry
+  // 2) Build per-turn Number Registry (facts + computations + current message + recent history)
   const registry = buildNumberRegistry({
     facts,
     computations,
     userMessage: piiResult.sanitizedText,
+    history: sanitizedHistory,
   });
   const registryEntries = registry.list();
 

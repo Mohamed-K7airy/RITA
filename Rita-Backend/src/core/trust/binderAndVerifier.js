@@ -3,7 +3,7 @@ import { normalizeDigits } from "./numberRegistry.js";
 
 const PLACEHOLDER_REGEX = /\[\[n:([A-Za-z0-9_-]+)\]\]/g;
 const RAW_NUMBER_REGEX =
-  /(?<![A-Za-z0-9_])(-?[0-9٠-٩۰-۹]+(?:[,٬][0-9٠-٩۰-۹]{3})*(?:[.٫][0-9٠-٩۰-۹]+)?%?)(?![A-Za-z0-9_])/g;
+  /(?<![A-Za-z0-9_])(-?[0-9٠-٩۰-۹]+(?:[,٬][0-9٠-٩۰-۹]{3})*(?:[.٫][0-9٠-٩۰-۹]+)?(?:%|(?<!\s)[kKmM](?![A-Za-z0-9_])|\s+(?:ألف|الف|الاف|آلاف|مليون)(?![\u0600-\u06FF]))?)(?![A-Za-z0-9_])/g;
 
 const ISO_DATE_REGEX = /\b\d{4}-\d{2}-\d{2}\b/g;
 const SLASH_DATE_REGEX = /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g;

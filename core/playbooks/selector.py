@@ -16,12 +16,19 @@ import yaml
 from core.contracts.common import BilingualText
 from core.contracts.facts import FACT_KEY_REGISTRY, BusinessProfileSnapshot, CanonicalFactKey
 from core.contracts.playbooks_and_trust import (
+    EvidenceStatus,
     Playbook,
     PlaybookFollowUpQuestion,
     PlaybookSelectionResult,
 )
 
 DEFAULT_PLAYBOOKS_DIR = Path(__file__).resolve().parents[2] / "content" / "playbooks"
+
+_EVIDENCE_PRIORITY: dict[EvidenceStatus, int] = {
+    EvidenceStatus.FIELD_TESTED: 0,
+    EvidenceStatus.BENCHMARK_BACKED: 1,
+    EvidenceStatus.HYPOTHESIS: 2,
+}
 
 
 def load_playbooks_from_dir(directory: Path = DEFAULT_PLAYBOOKS_DIR) -> list[Playbook]:
@@ -99,6 +106,9 @@ class RuleBasedPlaybookSelector:
             else:
                 selected.append(pb)
 
+        selected.sort(
+            key=lambda pb: (_EVIDENCE_PRIORITY.get(pb.evidence_status, 99), pb.id)
+        )
         follow_ups = [_question_for_fact_key(k) for k in missing_keys]
         return PlaybookSelectionResult(
             selected=selected[:limit],

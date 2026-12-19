@@ -30,6 +30,7 @@ import type {
   PlanStepStatus,
   Playbook,
   Product,
+  RecommendedPlaybookItem,
   ReportRecord,
   SalesUpload,
   SupportedCurrency,
@@ -213,7 +214,7 @@ export const businessApi = {
       body: { facts },
     }),
   getFactHistory: (businessId: string, key: string) =>
-    apiFetch<{ history: Fact[] }>(
+    apiFetch<{ key?: string; versions?: Fact[]; history?: Fact[] }>(
       `/businesses/${businessId}/facts/${encodeURIComponent(key)}/history`,
     ),
 
@@ -370,14 +371,16 @@ export const planApi = {
   createPlan: (
     businessId: string,
     body: {
-      title?: string;
       activate?: boolean;
+      sourceComputationIds?: string[];
+      conversationId?: string | null;
       steps: Array<{
         stepId: string;
         order: number;
-        title: string | { en: string; ar: string };
-        description?: string;
-        status?: PlanStepStatus;
+        title: { en: string; ar: string };
+        description?: { en: string; ar: string };
+        playbookId?: string | null;
+        playbookVersion?: number | null;
       }>;
     },
   ) =>
@@ -402,7 +405,7 @@ export const planApi = {
   listPlaybooks: () =>
     apiFetch<{ playbooks: Playbook[] } & PaginatedMeta>("/playbooks?limit=30"),
   recommendedPlaybooks: (businessId: string) =>
-    apiFetch<{ playbooks: Playbook[] }>(
+    apiFetch<RecommendedPlaybookItem[] | { playbooks: Playbook[] }>(
       `/businesses/${businessId}/playbooks/recommended?limit=10`,
     ),
 };
@@ -482,9 +485,11 @@ export const trackingApi = {
     }),
 
   listResearch: (businessId: string) =>
-    apiFetch<{ research?: MarketResearchEntry[]; entries?: MarketResearchEntry[] }>(
-      `/businesses/${businessId}/research?limit=30`,
-    ),
+    apiFetch<{
+      signals?: MarketResearchEntry[];
+      research?: MarketResearchEntry[];
+      entries?: MarketResearchEntry[];
+    }>(`/businesses/${businessId}/research?limit=30`),
   createResearch: (
     businessId: string,
     body: {

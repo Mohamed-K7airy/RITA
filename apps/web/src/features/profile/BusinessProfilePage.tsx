@@ -264,7 +264,7 @@ export function BusinessProfilePage() {
     }
     try {
       const res = await businessApi.getFactHistory(business._id, key);
-      setHistoryItems(res.history ?? []);
+      setHistoryItems(res.versions ?? res.history ?? []);
     } catch {
       setHistoryItems([]);
     }
@@ -499,6 +499,13 @@ export function BusinessProfilePage() {
                 {facts.map((fact) => {
                   const isCurrency = fact.unit === "currency";
                   const isRatio = fact.unit === "ratio";
+                  const isPercent = fact.unit === "percent";
+                  const displayVal =
+                    fact.valueNumber !== null && fact.valueNumber !== undefined
+                      ? isPercent
+                        ? Number(fact.valueNumber) / 100
+                        : fact.valueNumber
+                      : null;
                   return (
                     <Card key={fact._id}>
                       <CardContent className="space-y-3 p-4">
@@ -514,12 +521,11 @@ export function BusinessProfilePage() {
                         </div>
 
                         <div className="text-xl font-bold text-foreground">
-                          {fact.valueNumber !== null &&
-                          fact.valueNumber !== undefined ? (
+                          {displayVal !== null ? (
                             <CurrencyAmount
-                              value={fact.valueNumber}
+                              value={displayVal}
                               kind={
-                                isRatio
+                                isRatio || isPercent
                                   ? "percent"
                                   : isCurrency
                                     ? "currency"

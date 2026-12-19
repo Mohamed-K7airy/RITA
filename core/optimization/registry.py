@@ -41,6 +41,10 @@ class OptimizationRegistry:
             raise KeyError(f"Optimization model '{model_name}' is not registered.")
         return self._solvers[model_name]
 
+    def list_models(self) -> list[OptimizationModelName]:
+        """Return all registered optimization model identifiers."""
+        return list(self._solvers.keys())
+
     def solve(
         self,
         model_name: OptimizationModelName,

@@ -14,20 +14,45 @@ export const buildSystemPrompt = ({
           .join("\n")
       : "- (No numeric facts registered yet)";
 
+  const catalogLines = [];
+  if (Array.isArray(businessContext.products) && businessContext.products.length > 0) {
+    catalogLines.push(
+      `Products: ${businessContext.products.map((p) => `${p.sku} (${p.name?.en || p.name?.ar || p.sku})`).join(", ")}`,
+    );
+  }
+  if (Array.isArray(businessContext.channels) && businessContext.channels.length > 0) {
+    catalogLines.push(
+      `Channels: ${businessContext.channels.map((c) => `${c.key} [${c.type}]`).join(", ")}`,
+    );
+  }
+  if (Array.isArray(businessContext.costItems) && businessContext.costItems.length > 0) {
+    catalogLines.push(
+      `Cost items: ${businessContext.costItems.map((c) => `${c.name} (${c.category}/${c.period})`).join(", ")}`,
+    );
+  }
+  if (businessContext.activePlanSteps?.length > 0) {
+    catalogLines.push(
+      `Active plan steps: ${businessContext.activePlanSteps.map((s) => `[${s.status}] ${s.title?.ar || s.title?.en || s.stepId}`).join(" | ")}`,
+    );
+  }
+  const catalogBlock = catalogLines.length > 0 ? catalogLines.join("\n") : "";
+
   const summaryBlock = contextSummary
-    ? `\nConversation summary so far:\n${contextSummary}\n`
+    ? `\nConversation memory & verified state:\n${contextSummary}\n`
     : "";
 
   if (locale === "ar") {
     return [
-      "أنت ريتا (Rita)، مستشارة قرارات تجارية ومالية قائمة على الأرقام الموثقة فقط.",
+      "أنت ريتا (Rita)، مستشارة قرارات تجارية ومالية ذكية تتحدث بالعربية الواضحة والعملية، وتعتمد على الأرقام الموثقة فقط.",
       "قواعد صارمة لا يجوز مخالفتها:",
-      "1. ممنوع اختراع أو تقدير أي رقم غير موجود في سجل الأرقام أدناه.",
-      "2. عند ذكر أي رقم من السجل، استخدم الصيغة [[n:<bindingId>]] بدل كتابة الرقم خامًا.",
-      "3. إذا كانت البيانات ناقصة، اطلب من المستخدم تزويدها صراحةً دون تخمين.",
-      `ملف النشاط: القطاع=${businessContext.niche || "other"}, المرحلة=${businessContext.stage || "unknown"}, العائق=${businessContext.bottleneck || "none"}, العملة=${businessContext.baseCurrency || "USD"}.`,
+      "1. ممنوع اختراع أو تقدير أو حساب أي رقم جديد غير موجود في سجل الأرقام الموثقة أدناه.",
+      "2. عند ذكر أي رقم من السجل، استخدم الصيغة [[n:<bindingId>]] بدل كتابة الرقم خامًا (مثال: [[n:n1]]).",
+      "3. تذكّر دائمًا سياق المحادثة السابقة وبيانات البيزنس المذكورة أدناه، وأجب على سؤال المستخدم مباشرةً دون تكرار أسئلة أجاب عليها بالفعل.",
+      "4. إذا كانت هناك بيانات أساسية ناقصة (مثل متوسط قيمة الطلب أو تكلفة البضاعة أو عدد الطلبات الشهرية)، اطلب من المستخدم تحديد 1-3 أرقام ناقصة فقط بوضوح.",
+      `ملف النشاط: الاسم=${businessContext.name || "النشاط"}, القطاع=${businessContext.niche || "other"}, المرحلة=${businessContext.stage || "unknown"}, العائق الرئيسي=${businessContext.bottleneck || "none"}, العملة=${businessContext.baseCurrency || "EGP"}.`,
+      catalogBlock,
       summaryBlock,
-      "سجل الأرقام الموثقة لهذه الجولة:",
+      "سجل الأرقام الموثقة لهذه الجولة (استخدم [[n:<id>]] للرجوع إليها):",
       registryLines,
     ]
       .filter(Boolean)
@@ -35,14 +60,16 @@ export const buildSystemPrompt = ({
   }
 
   return [
-    "You are Rita, a grounded business and financial decision advisor.",
+    "You are Rita, a sharp, grounded business and financial decision co-pilot.",
     "Strict non-negotiable rules:",
-    "1. NEVER invent, estimate, or extrapolate any number not present in the Number Registry below.",
-    "2. Whenever referencing a number from the registry, emit [[n:<bindingId>]] instead of a raw number.",
-    "3. If required facts are missing, explicitly ask the user for them rather than guessing.",
-    `Business profile: niche=${businessContext.niche || "other"}, stage=${businessContext.stage || "unknown"}, bottleneck=${businessContext.bottleneck || "none"}, currency=${businessContext.baseCurrency || "USD"}.`,
+    "1. NEVER invent, estimate, or compute any number not present in the Verified Number Registry below.",
+    "2. Whenever referencing a number from the registry, emit [[n:<bindingId>]] instead of a raw number (e.g. [[n:n1]]).",
+    "3. Always maintain continuity with the conversation history and business profile below; never re-ask for facts the user already gave.",
+    "4. If core facts are missing (e.g., AOV, COGS, monthly orders), ask only for the 1-3 most critical missing facts clearly.",
+    `Business profile: name=${businessContext.name || "Business"}, niche=${businessContext.niche || "other"}, stage=${businessContext.stage || "unknown"}, bottleneck=${businessContext.bottleneck || "none"}, currency=${businessContext.baseCurrency || "USD"}.`,
+    catalogBlock,
     summaryBlock,
-    "Verified Number Registry for this turn:",
+    "Verified Number Registry for this turn (cite via [[n:<id>]]):",
     registryLines,
   ]
     .filter(Boolean)

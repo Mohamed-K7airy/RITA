@@ -1,0 +1,14 @@
+id: ecom_infeasible_target_ar_02
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات الشهرية 30000 جنيه، عدد الطلبات 150، متوسط الطلب 700 جنيه،
+  تكلفة البضاعة 280 جنيه، الشحن 55 جنيه، نسبة المرتجعات 20%، طاقة التجهيز 220 طلب شهريًا،
+  وعايز أحقق هدف الربح 500000 جنيه في الشهر.
+expected:
+  or_status: INFEASIBLE_RELAXED
+  min_uplift: 0.0
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true

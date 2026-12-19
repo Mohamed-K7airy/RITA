@@ -17,8 +17,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { computeApi } from "@/api/services";
-import type { Computation, OrModelId, SupportedLocale } from "@/api/types";
+import { businessApi, computeApi } from "@/api/services";
+import type {
+  Computation,
+  Fact,
+  MarketingChannel,
+  OrModelId,
+  SupportedLocale,
+} from "@/api/types";
 import { CurrencyAmount } from "@/components/common/CurrencyAmount";
 import { EmptyState, ErrorAlert } from "@/components/common/FeedbackStates";
 import { ProvenanceBadge } from "@/components/common/ProvenanceBadge";
@@ -53,39 +59,81 @@ function extractEngineView(
   comp: Computation | null,
   labels: { pessimistic: string; base: string; optimistic: string },
 ): EngineOutputsView | null {
-  if (!comp?.outputs) return null;
-  const o = comp.outputs as Record<string, unknown>;
+  const o = (comp?.output ?? comp?.outputs) as Record<string, unknown> | null | undefined;
+  if (!o) return null;
   const baseObj = (o.base ?? o.summary ?? o) as Record<string, unknown>;
-  const scenariosObj = (o.scenarios ?? {}) as Record<string, unknown>;
 
   const rev = parseDecimal(
-    (baseObj.monthlyRevenue ?? baseObj.monthly_revenue ?? o.monthlyRevenue) as string | number,
-  );
-  const exp = parseDecimal(
-    (baseObj.monthlyExpenses ?? baseObj.monthly_expenses ?? o.monthlyExpenses) as string | number,
+    (baseObj.monthlyEffectiveRevenue ??
+      baseObj.monthlyRevenue ??
+      baseObj.monthly_revenue ??
+      baseObj.monthlyGrossRevenue ??
+      o.monthlyRevenue) as string | number,
   );
   const net = parseDecimal(
     (baseObj.monthlyNetProfit ??
       baseObj.monthly_net_profit ??
-      baseObj.netProfit ??
-      rev - exp) as string | number,
+      baseObj.netProfit) as string | number,
   );
+  const rawExp =
+    baseObj.monthlyExpenses ?? baseObj.monthly_expenses ?? o.monthlyExpenses;
+  const exp =
+    rawExp !== undefined && rawExp !== null
+      ? parseDecimal(rawExp as string | number)
+      : Math.max(0, rev - net);
   const margin = rev > 0 ? net / rev : 0;
 
-  const getScenarioProfit = (key: string, fallback: number) => {
-    const item = scenariosObj[key];
-    if (typeof item === "number" || typeof item === "string") {
-      return parseDecimal(item, fallback);
-    }
-    if (item && typeof item === "object") {
-      const rec = item as Record<string, unknown>;
-      return parseDecimal(
-        (rec.monthlyNetProfit ?? rec.netProfit ?? rec.net_profit) as string | number,
-        fallback,
-      );
-    }
-    return fallback;
-  };
+  let scenarios: Array<{ name: string; netProfit: number }> = [];
+  if (Array.isArray(o.scenarios)) {
+    const scList = o.scenarios as Array<{
+      name?: string;
+      metrics?: Record<string, unknown>;
+      monthlyNetProfit?: string | number;
+    }>;
+    const cons = scList.find(
+      (s) => s.name === "conservative" || s.name === "pessimistic",
+    );
+    const opt = scList.find((s) => s.name === "optimistic");
+    const consNet = parseDecimal(
+      (cons?.metrics?.monthlyNetProfit ?? cons?.monthlyNetProfit ?? net) as
+        | string
+        | number,
+    );
+    const optNet = parseDecimal(
+      (opt?.metrics?.monthlyNetProfit ?? opt?.monthlyNetProfit ?? net) as
+        | string
+        | number,
+    );
+    scenarios = [
+      { name: labels.pessimistic, netProfit: consNet },
+      { name: labels.base, netProfit: net },
+      { name: labels.optimistic, netProfit: optNet },
+    ];
+  } else if (o.scenarios && typeof o.scenarios === "object") {
+    const scObj = o.scenarios as Record<string, unknown>;
+    const pick = (key: string) => {
+      const item = scObj[key];
+      if (typeof item === "number" || typeof item === "string") {
+        return parseDecimal(item, net);
+      }
+      if (item && typeof item === "object") {
+        const rec = item as Record<string, unknown>;
+        return parseDecimal(
+          (rec.monthlyNetProfit ?? rec.netProfit ?? rec.net_profit ?? net) as
+            | string
+            | number,
+        );
+      }
+      return net;
+    };
+    scenarios = [
+      { name: labels.pessimistic, netProfit: pick("pessimistic") },
+      { name: labels.base, netProfit: pick("base") },
+      { name: labels.optimistic, netProfit: pick("optimistic") },
+    ];
+  } else {
+    scenarios = [{ name: labels.base, netProfit: net }];
+  }
 
   return {
     monthlyRevenue: rev,
@@ -93,20 +141,31 @@ function extractEngineView(
     monthlyNetProfit: net,
     profitMargin: margin,
     netMarginPerOrder: parseDecimal(
-      (baseObj.netMarginPerOrder ?? baseObj.net_margin_per_order) as string | number,
+      (baseObj.netMarginPerOrder ??
+        baseObj.contributionMarginPerOrder ??
+        baseObj.net_margin_per_order) as string | number,
     ),
     breakevenCpa: parseDecimal(
-      (baseObj.breakevenCpa ?? baseObj.breakeven_cpa) as string | number,
+      (baseObj.breakevenCpa ??
+        baseObj.breakeven_cpa ??
+        baseObj.contributionMarginPerOrder) as string | number,
     ),
     breakevenRoas: parseDecimal(
       (baseObj.breakevenRoas ?? baseObj.breakeven_roas) as string | number,
     ),
-    scenarios: [
-      { name: labels.pessimistic, netProfit: getScenarioProfit("pessimistic", Math.round(net * 0.7)) },
-      { name: labels.base, netProfit: getScenarioProfit("base", net) },
-      { name: labels.optimistic, netProfit: getScenarioProfit("optimistic", Math.round(net * 1.28)) },
-    ],
+    scenarios,
   };
+}
+
+function factToInput(facts: Fact[], key: string, opts?: { asPercent?: boolean }): string | null {
+  const f = facts.find((item) => item.key === key);
+  if (!f || f.valueNumber === null || f.valueNumber === undefined) return null;
+  const num = Number(f.valueNumber);
+  if (!Number.isFinite(num)) return null;
+  if (opts?.asPercent) {
+    return (f.unit === "ratio" ? num * 100 : num).toFixed(2).replace(/\.00$/, "");
+  }
+  return String(f.valueNumber);
 }
 
 export function SimulatorOrPage() {
@@ -116,19 +175,20 @@ export function SimulatorOrPage() {
   const isDemo = useAuthStore((s) => s.isDemo);
   const currency = business?.baseCurrency ?? "EGP";
 
-  // Engine Inputs
-  const [aov, setAov] = useState("520");
-  const [cogs, setCogs] = useState("195");
-  const [shipping, setShipping] = useState("55");
-  const [returnPct, setReturnPct] = useState("22");
-  const [feePct, setFeePct] = useState("2");
-  const [cac, setCac] = useState("48");
-  const [orders, setOrders] = useState("950");
-  const [fixedCosts, setFixedCosts] = useState("65000");
+  // Engine Inputs (hydrated from real Living Business Profile facts when logged in)
+  const [aov, setAov] = useState(isDemo ? "520" : "");
+  const [cogs, setCogs] = useState(isDemo ? "195" : "");
+  const [shipping, setShipping] = useState(isDemo ? "55" : "0");
+  const [returnPct, setReturnPct] = useState(isDemo ? "22" : "0");
+  const [feePct, setFeePct] = useState(isDemo ? "2" : "0");
+  const [cac, setCac] = useState(isDemo ? "48" : "0");
+  const [orders, setOrders] = useState(isDemo ? "950" : "");
+  const [fixedCosts, setFixedCosts] = useState(isDemo ? "65000" : "0");
 
   // OR State
   const [orModel, setOrModel] = useState<OrModelId>("budget_allocation");
-  const [totalBudget, setTotalBudget] = useState("25000");
+  const [totalBudget, setTotalBudget] = useState(isDemo ? "25000" : "");
+  const [channels, setChannels] = useState<MarketingChannel[]>([]);
 
   const [history, setHistory] = useState<Computation[]>([]);
   const [engineComp, setEngineComp] = useState<Computation | null>(null);
@@ -138,15 +198,55 @@ export function SimulatorOrPage() {
 
   useEffect(() => {
     if (!business || isDemo) return;
-    computeApi
-      .list(business._id)
-      .then((res) => {
-        const list = res.computations ?? [];
+    Promise.all([
+      computeApi.list(business._id),
+      businessApi.listFacts(business._id),
+      businessApi.listChannels(business._id),
+    ])
+      .then(([compRes, factRes, chRes]) => {
+        const list = compRes.computations ?? [];
+        const loadedFacts = factRes.facts ?? [];
+        const loadedChannels = chRes.channels ?? [];
+
         setHistory(list);
+        setChannels(loadedChannels);
+
         const latestEngine = list.find((c) => c.kind === "engine") ?? null;
-        const latestOpt = list.find((c) => c.kind === "optimize") ?? null;
-        if (latestEngine) setEngineComp(latestEngine);
-        if (latestOpt) setOptComp(latestOpt);
+        const latestOpt =
+          list.find((c) => c.kind === "optimization" || c.kind === "optimize") ??
+          null;
+        setEngineComp(latestEngine);
+        setOptComp(latestOpt);
+
+        // Hydrate form inputs strictly from the business's real Living Profile facts
+        const fAov = factToInput(loadedFacts, "avg_order_value");
+        const fCogs = factToInput(loadedFacts, "cogs_per_order");
+        const fShip = factToInput(loadedFacts, "shipping_cost_per_order");
+        const fRet = factToInput(loadedFacts, "return_rate", { asPercent: true });
+        const fFee = factToInput(loadedFacts, "payment_fee_rate", { asPercent: true });
+        const fCac = factToInput(loadedFacts, "cac");
+        const fOrders = factToInput(loadedFacts, "monthly_orders");
+        const fFixed = factToInput(loadedFacts, "monthly_fixed_costs");
+        const fBudget = factToInput(loadedFacts, "monthly_ad_budget");
+
+        if (fAov !== null) setAov(fAov);
+        if (fCogs !== null) setCogs(fCogs);
+        if (fShip !== null) setShipping(fShip);
+        if (fRet !== null) setReturnPct(fRet);
+        if (fFee !== null) setFeePct(fFee);
+        if (fCac !== null) setCac(fCac);
+        if (fOrders !== null) setOrders(fOrders);
+        if (fFixed !== null) setFixedCosts(fFixed);
+
+        if (fBudget !== null) {
+          setTotalBudget(fBudget);
+        } else if (loadedChannels.length > 0) {
+          const sumSpend = loadedChannels.reduce(
+            (acc, ch) => acc + parseDecimal(ch.currentSpend, 0),
+            0,
+          );
+          if (sumSpend > 0) setTotalBudget(sumSpend.toFixed(2));
+        }
       })
       .catch(() => undefined);
   }, [business, isDemo]);
@@ -307,14 +407,38 @@ export function SimulatorOrPage() {
     optimistic: t("simulator.scenarios.optimistic"),
   });
 
-  const optOutputs = (optComp?.outputs ?? {}) as Record<string, unknown>;
-  const optAllocations = Array.isArray(optOutputs.allocations)
-    ? (optOutputs.allocations as Array<Record<string, unknown>>).map((a) => ({
-        channel: String(a.channel ?? a.key ?? "Channel"),
-        current: parseDecimal(a.current as string | number),
-        optimal: parseDecimal(a.optimal as string | number),
-      }))
+  const optOutputs = ((optComp?.output ?? optComp?.outputs) ?? {}) as Record<string, unknown>;
+  const optSolution = (optOutputs.solution ?? optOutputs) as Record<string, unknown>;
+  const channelSpendMap = new Map(
+    channels.map((ch) => [ch.key, parseDecimal(ch.currentSpend, 0)]),
+  );
+  const rawAllocations = Array.isArray(optSolution.allocations)
+    ? (optSolution.allocations as Array<Record<string, unknown>>)
     : [];
+  const optAllocations = rawAllocations.map((a) => {
+    const chKey = String(a.channelKey ?? a.channel ?? a.key ?? "Channel");
+    return {
+      channel: chKey,
+      current:
+        a.current !== undefined
+          ? parseDecimal(a.current as string | number)
+          : (channelSpendMap.get(chKey) ?? 0),
+      optimal: parseDecimal((a.recommendedSpend ?? a.optimal) as string | number),
+    };
+  });
+  const optUpliftPct =
+    optComp?.objective?.upliftPct ??
+    (optOutputs.objectiveUpliftPct as string | undefined) ??
+    (optOutputs.objective_uplift_pct as string | undefined) ??
+    null;
+  const optBindingLabel =
+    optComp?.bindingConstraints && optComp.bindingConstraints.length > 0
+      ? optComp.bindingConstraints
+          .map((bc) => `${bc.name} (${bc.shadowPrice})`)
+          .join(", ")
+      : ((optOutputs.bindingConstraint ?? optOutputs.binding_constraint) as
+          | string
+          | undefined) ?? null;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 text-start sm:p-6">
@@ -565,19 +689,19 @@ export function SimulatorOrPage() {
                 <ProvenanceBadge type="optimized" />
               </CardHeader>
               <CardContent className="space-y-4">
-                {Boolean(optOutputs.objectiveUpliftPct ?? optOutputs.objective_uplift_pct) && (
+                {Boolean(optUpliftPct) && (
                   <div className="flex flex-wrap items-center gap-4 text-xs">
                     <span>
                       {t("simulator.kpis.uplift")}:{" "}
                       <strong className="font-mono text-emerald-500">
-                        +{String(optOutputs.objectiveUpliftPct ?? optOutputs.objective_uplift_pct)}%
+                        +{String(optUpliftPct)}%
                       </strong>
                     </span>
-                    {Boolean(optOutputs.bindingConstraint ?? optOutputs.binding_constraint) && (
+                    {Boolean(optBindingLabel) && (
                       <span className="text-muted-foreground">
                         Constraint:{" "}
                         <strong className="text-foreground">
-                          {String(optOutputs.bindingConstraint ?? optOutputs.binding_constraint)}
+                          {String(optBindingLabel)}
                         </strong>
                       </span>
                     )}
@@ -637,7 +761,13 @@ export function SimulatorOrPage() {
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs"
               >
                 <div className="flex items-center gap-2">
-                  <Badge variant={c.kind === "optimize" ? "success" : "accent"}>
+                  <Badge
+                    variant={
+                      c.kind === "optimization" || c.kind === "optimize"
+                        ? "success"
+                        : "accent"
+                    }
+                  >
                     {c.kind}
                   </Badge>
                   <span className="font-mono font-semibold text-foreground">

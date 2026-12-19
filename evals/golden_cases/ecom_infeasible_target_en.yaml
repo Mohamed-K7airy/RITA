@@ -1,0 +1,14 @@
+id: ecom_infeasible_target_en_02
+locale: en
+currency: USD
+niche: ecommerce
+user_message: >
+  My monthly ad budget is 2000 USD, AOV is 55 USD, COGS is 20 USD, shipping is 5 USD,
+  return rate is 15%, monthly orders are 140, monthly capacity is 200 orders,
+  and my target profit is 9000 USD. Can we reach this target?
+expected:
+  or_status: INFEASIBLE_RELAXED
+  min_uplift: 0.0
+  require_binding_constraint: true
+  require_playbook: false
+  require_trust_pass: true

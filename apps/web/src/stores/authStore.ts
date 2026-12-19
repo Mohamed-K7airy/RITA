@@ -179,17 +179,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   applySession: async (data) => {
     safeRemoveStorage(DEMO_KEY);
+    const org = data.organization ?? data.activeOrganization ?? null;
     set({
       status: "authenticated",
       isDemo: false,
-      user: data.user,
-      organization: data.organization,
+      user: data.user ?? get().user,
+      organization: org,
       role: data.role,
       permissions: data.permissions ?? [],
       organizations: data.organizations ?? get().organizations,
     });
-    if (data.organization?._id) {
-      connectSocket(data.organization._id);
+    if (org?._id) {
+      connectSocket(org._id);
     }
     await get().refreshBusinesses();
   },

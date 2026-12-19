@@ -2,10 +2,20 @@ import env from "../config/env.js";
 import Conversation from "../models/modelConversation.js";
 import Message from "../models/modelMessage.js";
 import Fact from "../models/modelFact.js";
+import Product from "../models/modelProduct.js";
+import MarketingChannel from "../models/modelMarketingChannel.js";
+import CostItem from "../models/modelCostItem.js";
+import ActionPlan from "../models/modelActionPlan.js";
 import Computation from "../models/modelComputation.js";
 import Organization from "../models/modelOrganization.js";
 import { createLlmGateway } from "../core/ai/gateway/index.js";
+import {
+  detectMessageLocale,
+  extractFactsFromMessage,
+} from "../core/ai/diagnostic/factExtractor.js";
 import { runAiTurn } from "../core/ai/orchestrator/pipeline.js";
+import { upsertFacts } from "./factService.js";
+import { runEngineComputation } from "./computeService.js";
 import { emitToConversation } from "../sockets/index.js";
 import { ORG_ROLES } from "../utils/userRoles.js";
 import { toDecimal128 } from "../utils/money.js";
@@ -230,7 +240,35 @@ export const sendMessage = async ({
   });
 
   try {
-    const [facts, recentComputations, previousMessages] = await Promise.all([
+    // 1) Extract & persist any canonical business facts explicitly stated by the user
+    const extractedFactInputs = extractFactsFromMessage(
+      content,
+      business.baseCurrency || "EGP",
+    );
+    let extractedFacts = [];
+    if (extractedFactInputs.length > 0) {
+      try {
+        const upserted = await upsertFacts({
+          organizationId,
+          businessId: business._id,
+          facts: extractedFactInputs,
+          createdBy: user?.id ?? null,
+        });
+        extractedFacts = upserted.facts || [];
+      } catch {
+        // Non-blocking: proceed with existing facts if an individual batch constraint fails
+      }
+    }
+
+    const [
+      initialFacts,
+      initialComputations,
+      previousMessages,
+      products,
+      channels,
+      costItems,
+      activePlan,
+    ] = await Promise.all([
       Fact.forTenant(organizationId).find({
         businessId: business._id,
         isCurrent: true,
@@ -247,29 +285,134 @@ export const sendMessage = async ({
         })
         .sort({ seq: -1 })
         .limit(12),
+      Product.forTenant(organizationId)
+        .find({ businessId: business._id, isDeleted: { $ne: true } })
+        .limit(15),
+      MarketingChannel.forTenant(organizationId)
+        .find({ businessId: business._id, isActive: { $ne: false } })
+        .limit(15),
+      CostItem.forTenant(organizationId)
+        .find({ businessId: business._id })
+        .limit(15),
+      ActionPlan.forTenant(organizationId).findOne({
+        businessId: business._id,
+        status: "active",
+      }),
     ]);
+
+    let factsJson = initialFacts.map((f) => f.toJSON());
+    let computationsJson = initialComputations.map((c) => c.toJSON());
+
+    // 2) Auto-compute deterministic Unit Economics whenever core facts exist (cached by inputHash)
+    const factMap = new Map(factsJson.map((f) => [f.key, f]));
+    const numFact = (key, fallback = null) => {
+      const f = factMap.get(key);
+      if (!f || f.valueNumber === null || f.valueNumber === undefined) {
+        return fallback;
+      }
+      return String(f.valueNumber);
+    };
+    const aovVal = numFact("avg_order_value");
+    const cogsVal = numFact("cogs_per_order");
+    const ordersVal = numFact("monthly_orders");
+    if (
+      aovVal &&
+      Number(aovVal) > 0 &&
+      cogsVal !== null &&
+      Number(cogsVal) >= 0 &&
+      ordersVal &&
+      Number(ordersVal) > 0
+    ) {
+      try {
+        const fixedFromCosts = costItems
+          .filter((c) => c.period === "monthly")
+          .reduce((acc, c) => acc + Number(c.amount?.toString?.() ?? c.amount ?? 0), 0);
+        const engineRes = await runEngineComputation({
+          organizationId,
+          businessId: business._id,
+          model: "unit_economics_scenarios",
+          inputs: {
+            currency: business.baseCurrency || "EGP",
+            avgOrderValue: aovVal,
+            cogsPerOrder: cogsVal,
+            shippingCostPerOrder: numFact("shipping_cost_per_order", "0"),
+            returnRate: numFact("return_rate", "0"),
+            paymentFeeRate: numFact("payment_fee_rate", "0"),
+            cac: numFact("cac", "0"),
+            monthlyOrders: ordersVal,
+            monthlyFixedCosts: numFact(
+              "monthly_fixed_costs",
+              fixedFromCosts > 0 ? fixedFromCosts.toFixed(2) : "0",
+            ),
+          },
+          useCache: true,
+          persistDerivedFacts: true,
+          userId: user?.id ?? null,
+        });
+        if (engineRes?.computation) {
+          const existsInList = computationsJson.some(
+            (c) => String(c._id) === String(engineRes.computation._id),
+          );
+          if (!existsInList) {
+            computationsJson = [engineRes.computation, ...computationsJson].slice(0, 6);
+          }
+          if (!engineRes.cached) {
+            const refreshedFacts = await Fact.forTenant(organizationId).find({
+              businessId: business._id,
+              isCurrent: true,
+            });
+            factsJson = refreshedFacts.map((f) => f.toJSON());
+          }
+        }
+      } catch {
+        // Non-blocking: continue with existing computations if inputs are outside valid domain
+      }
+    }
 
     const history = previousMessages
       .reverse()
       .map((m) => ({ role: m.role, content: m.content }));
+
+    const activeLocale = detectMessageLocale(
+      content,
+      conv.locale || business.locale || "en",
+    );
+
+    // Build concise memory summary of verified state so long conversations keep context
+    const latestFactSummary = factsJson
+      .filter((f) => f.valueNumber !== null && f.valueNumber !== undefined)
+      .slice(0, 12)
+      .map((f) => `${f.key}=${f.valueNumber}${f.currency ? ` ${f.currency}` : ""}`)
+      .join(", ");
+    const runningContextSummary = [
+      conv.contextSummary || "",
+      latestFactSummary ? `Verified business facts: ${latestFactSummary}.` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     const activeGateway = gateway || buildDefaultGateway();
     let streamedAccum = "";
 
     const aiResult = await runAiTurn({
       gateway: activeGateway,
-      locale: conv.locale || business.locale || "en",
+      locale: activeLocale,
       userMessage: content,
       history,
-      contextSummary: conv.contextSummary || "",
+      contextSummary: runningContextSummary,
       businessContext: {
+        name: business.name,
         niche: business.niche,
         stage: business.stage,
         bottleneck: business.bottleneck,
         baseCurrency: business.baseCurrency,
+        products: products.map((p) => p.toJSON()),
+        channels: channels.map((c) => c.toJSON()),
+        costItems: costItems.map((c) => c.toJSON()),
+        activePlanSteps: activePlan ? activePlan.toJSON().steps || [] : [],
       },
-      facts: facts.map((f) => f.toJSON()),
-      computations: recentComputations.map((c) => c.toJSON()),
+      facts: factsJson,
+      computations: computationsJson,
       knownNames: [business.name, user?.fullName].filter(Boolean),
       maxRepairs: env.TRUST_MAX_REPAIRS,
       onStreamChunk: (chunk) => {
@@ -300,6 +443,9 @@ export const sendMessage = async ({
       !conv.title && content
         ? { title: content.trim().slice(0, 100) }
         : {};
+    const nextSummary = latestFactSummary
+      ? `Latest verified metrics (${activeLocale}): ${latestFactSummary}`.slice(0, 1000)
+      : conv.contextSummary || "";
 
     await Conversation.forTenant(organizationId).updateOne(
       { _id: conv._id },
@@ -307,6 +453,8 @@ export const sendMessage = async ({
         $set: {
           processingState: "idle",
           lastMessageAt: now,
+          locale: activeLocale,
+          contextSummary: nextSummary,
           ...titleUpdate,
         },
         $inc: { messageCount: 2 },
@@ -322,6 +470,7 @@ export const sendMessage = async ({
     return {
       userMessage: userMessageDoc.toJSON(),
       assistantMessage: finalAssistant,
+      extractedFacts,
       piiDetected: aiResult.piiDetected,
       missingDataPrompt: aiResult.missingDataPrompt,
       duplicate: false,

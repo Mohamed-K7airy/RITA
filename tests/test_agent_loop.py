@@ -50,6 +50,12 @@ from core.orchestrator import GuardrailConfig, build_production_agent
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
 
+@pytest.fixture(autouse=True)
+def _isolate_database_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep offline unit tests isolated from any live `.env` Postgres DSN."""
+    monkeypatch.delenv("RITA_DATABASE_URL", raising=False)
+
+
 class _ScriptedAgentLLM:
     """Deterministic scripted `AgentLLMProtocol` test double recording every call."""
 

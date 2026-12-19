@@ -1,0 +1,14 @@
+id: ecom_working_capital_en_03
+locale: en
+currency: SAR
+niche: ecommerce
+user_message: >
+  Our monthly ad budget is 15000 SAR, monthly orders are 220, AOV is 280 SAR,
+  COGS is 105 SAR, shipping is 22 SAR, return rate is 21%, and available working capital
+  is 36000 SAR. Optimize our ad channel allocation.
+expected:
+  or_status: OPTIMAL
+  min_uplift: 0.0
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true

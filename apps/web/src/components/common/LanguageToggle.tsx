@@ -1,6 +1,5 @@
-import { Languages } from "lucide-react";
+import { Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function LanguageToggle({
@@ -15,19 +14,21 @@ export function LanguageToggle({
   const nextLocale = isArabic ? "en" : "ar";
 
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      size={compact ? "icon" : "sm"}
       onClick={() => void i18n.changeLanguage(nextLocale)}
       aria-label={t("language.switchTo")}
       title={t("language.switchTo")}
-      className={cn(compact ? "size-8" : "h-8 gap-1.5 text-xs", className)}
-    >
-      <Languages className="size-4 text-accent-blue" />
-      {!compact && (
-        <span className="font-medium">{isArabic ? "EN" : "العربية"}</span>
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-surface/70 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-elevated hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+        compact ? "size-8" : "h-8 gap-1.5 px-3",
+        className,
       )}
-    </Button>
+    >
+      <Globe className="size-3.5 shrink-0" />
+      {!compact && (
+        <span className="leading-none">{isArabic ? "EN" : "العربية"}</span>
+      )}
+    </button>
   );
 }

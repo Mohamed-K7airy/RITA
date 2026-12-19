@@ -59,6 +59,48 @@ function pickText(val: BilingualText | string | undefined, locale: SupportedLoca
   return val[locale] || val.en || val.ar;
 }
 
+function resolvePlaybookTitle(pb: Playbook, locale: SupportedLocale): string {
+  const fromLocales =
+    pb.locales?.[locale]?.title || pb.locales?.en?.title || pb.locales?.ar?.title;
+  if (fromLocales) return fromLocales;
+  return pickText(pb.title, locale) || pb.playbookId;
+}
+
+function resolvePlaybookWhy(pb: Playbook, locale: SupportedLocale): string {
+  return (
+    pb.locales?.[locale]?.why ||
+    pb.locales?.en?.why ||
+    pb.locales?.ar?.why ||
+    pickText(pb.summary, locale)
+  );
+}
+
+function normalizePlaybooksResponse(raw: unknown): Playbook[] {
+  if (Array.isArray(raw)) {
+    return raw.map((item) => {
+      if (item && typeof item === "object" && "playbook" in item) {
+        const rec = item as {
+          playbook: Playbook;
+          score?: number;
+          missingFacts?: string[];
+          matchedCriteria?: string[];
+        };
+        return {
+          ...rec.playbook,
+          score: rec.score,
+          missingFacts: rec.missingFacts,
+          matchedCriteria: rec.matchedCriteria,
+        };
+      }
+      return item as Playbook;
+    });
+  }
+  if (raw && typeof raw === "object" && "playbooks" in raw) {
+    return ((raw as { playbooks?: Playbook[] }).playbooks ?? []) as Playbook[];
+  }
+  return [];
+}
+
 export function ActionPlanPage() {
   const { t, i18n } = useTranslation();
   const locale: SupportedLocale = i18n.language === "ar" ? "ar" : "en";
@@ -139,7 +181,7 @@ export function ActionPlanPage() {
     ])
       .then(([pRes, pbRes]) => {
         setPlans(pRes.plans ?? []);
-        setPlaybooks(pbRes.playbooks ?? []);
+        setPlaybooks(normalizePlaybooksResponse(pbRes));
       })
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Failed to load plans"),
@@ -192,32 +234,65 @@ export function ActionPlanPage() {
     setError(null);
     try {
       const created = await planApi.createPlan(business._id, {
-        title: locale === "ar" ? "خطة النمو ذات الأولوية" : "Priority 3-Step Growth Plan",
         activate: true,
         steps: [
           {
             stepId: "step-1",
             order: 1,
-            title: "Audit top margin SKUs and COD confirmation speed",
-            status: "todo",
+            title: {
+              en: "Audit top margin SKUs and COD confirmation speed",
+              ar: "مراجعة أعلى المنتجات هامشًا وسرعة تأكيد طلبات الدفع عند الاستلام",
+            },
           },
           {
             stepId: "step-2",
             order: 2,
-            title: "Apply OR optimal channel budget split",
-            status: "todo",
+            title: {
+              en: "Apply OR optimal channel budget split",
+              ar: "تطبيق التوزيع الأمثل لميزانية الإعلانات من محرك بحوث العمليات",
+            },
           },
           {
             stepId: "step-3",
             order: 3,
-            title: "Review 7-day actual vs expected metrics in check-in",
-            status: "todo",
+            title: {
+              en: "Review 7-day actual vs expected metrics in check-in",
+              ar: "مراجعة الأداء الفعلي مقابل المتوقع بعد 7 أيام في المتابعة الأسبوعية",
+            },
           },
         ],
       });
-      setPlans((prev) => [created, ...prev]);
+      setPlans((prev) => [created, ...prev.map((p) => (p.status === "active" ? { ...p, status: "superseded" as const } : p))]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create plan");
+    }
+  };
+
+  const handleCreateFromPlaybook = async (pb: Playbook) => {
+    if (!business) return;
+    setError(null);
+    const enSteps = pb.locales?.en?.steps ?? [];
+    const arSteps = pb.locales?.ar?.steps ?? [];
+    const count = Math.min(3, Math.max(enSteps.length, arSteps.length));
+    if (count === 0) return;
+    try {
+      const steps = Array.from({ length: count }, (_, idx) => ({
+        stepId: `${pb.playbookId}-step-${idx + 1}`.slice(0, 64),
+        order: idx + 1,
+        title: {
+          en: enSteps[idx] || arSteps[idx] || `Step ${idx + 1}`,
+          ar: arSteps[idx] || enSteps[idx] || `الخطوة ${idx + 1}`,
+        },
+        playbookId: pb.playbookId,
+        playbookVersion: pb.version ?? 1,
+      }));
+      const created = await planApi.createPlan(business._id, {
+        activate: true,
+        steps,
+      });
+      setPlans((prev) => [created, ...prev.map((p) => (p.status === "active" ? { ...p, status: "superseded" as const } : p))]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create plan from playbook");
     }
   };
 
@@ -360,29 +435,57 @@ export function ActionPlanPage() {
         </TabsContent>
 
         <TabsContent value="playbooks" className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {playbooks.map((pb) => (
-            <Card key={pb.playbookId}>
-              <CardHeader className="flex-row items-center justify-between gap-2">
-                <CardTitle>{pickText(pb.title, locale)}</CardTitle>
-                {pb.evidenceStatus && (
-                  <Badge variant="success">{pb.evidenceStatus}</Badge>
-                )}
-              </CardHeader>
-              <CardContent className="space-y-2 text-xs text-muted-foreground">
-                <p className="font-mono text-[11px]">{pb.playbookId}</p>
-                {typeof pb.score === "number" && (
-                  <Badge variant="accent" className="font-mono">
-                    Match {Math.round(pb.score * 100)}%
-                  </Badge>
-                )}
-                {pb.missingFacts && pb.missingFacts.length > 0 && (
-                  <p className="text-amber-500">
-                    Missing facts: {pb.missingFacts.join(", ")}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          ))}
+          {playbooks.map((pb) => {
+            const matchPct =
+              typeof pb.score === "number"
+                ? pb.score <= 1
+                  ? Math.round(pb.score * 100)
+                  : Math.min(100, Math.round((pb.score / 135) * 100))
+                : null;
+            const why = resolvePlaybookWhy(pb, locale);
+            return (
+              <Card key={pb.playbookId}>
+                <CardHeader className="flex-row items-center justify-between gap-2">
+                  <CardTitle>{resolvePlaybookTitle(pb, locale)}</CardTitle>
+                  {pb.evidenceStatus && (
+                    <Badge variant="success">{pb.evidenceStatus}</Badge>
+                  )}
+                </CardHeader>
+                <CardContent className="space-y-2.5 text-xs text-muted-foreground">
+                  {why && <p className="leading-relaxed text-foreground/90">{why}</p>}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[11px]">{pb.playbookId}</span>
+                    {matchPct !== null && (
+                      <Badge variant="accent" className="font-mono">
+                        {locale === "ar" ? `تطابق ${matchPct}%` : `Match ${matchPct}%`}
+                      </Badge>
+                    )}
+                  </div>
+                  {pb.missingFacts && pb.missingFacts.length > 0 && (
+                    <p className="text-amber-500">
+                      {locale === "ar" ? "بيانات ناقصة: " : "Missing facts: "}
+                      {pb.missingFacts.join(", ")}
+                    </p>
+                  )}
+                  {!isDemo &&
+                    ((pb.locales?.en?.steps?.length ?? 0) > 0 ||
+                      (pb.locales?.ar?.steps?.length ?? 0) > 0) && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void handleCreateFromPlaybook(pb)}
+                      >
+                        <Plus className="size-3.5" />
+                        <span>
+                          {locale === "ar" ? "تفعيل كخطة عمل" : "Activate as Action Plan"}
+                        </span>
+                      </Button>
+                    )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </TabsContent>
 
         <TabsContent value="glossary" className="space-y-4">

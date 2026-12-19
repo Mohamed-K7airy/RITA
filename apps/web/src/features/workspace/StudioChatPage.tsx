@@ -229,6 +229,7 @@ export function StudioChatPage() {
   const activeBusiness = useAuthStore(selectActiveBusiness);
   const businesses = useAuthStore((s) => s.businesses);
   const isDemo = useAuthStore((s) => s.isDemo);
+  const exitSession = useAuthStore((s) => s.exitSession);
 
   const activeConversationId = useStreamStore((s) => s.activeConversationId);
   const messagesMap = useStreamStore((s) => s.messagesByConversation);
@@ -521,7 +522,7 @@ export function StudioChatPage() {
       {/* Center Chat Hub / Live Stream Column */}
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Subtle Top Utility Strip */}
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-border/60 px-4">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
           <div className="flex items-center gap-2">
             <span
               className={cn(
@@ -540,6 +541,18 @@ export function StudioChatPage() {
                   ? t("chat.socketLive")
                   : t("chat.socketOffline")}
             </span>
+            {isDemo && (
+              <button
+                type="button"
+                onClick={() => {
+                  exitSession();
+                  navigate("/login");
+                }}
+                className="ms-1 inline-flex items-center rounded-full border border-border bg-surface-elevated px-2.5 py-0.5 text-[11px] font-medium text-accent-blue transition-colors hover:border-border-strong hover:bg-secondary cursor-pointer"
+              >
+                {locale === "ar" ? "تسجيل الدخول (الوضع الحقيقي)" : "Sign in (Live AI)"}
+              </button>
+            )}
           </div>
 
           <Button
@@ -559,7 +572,7 @@ export function StudioChatPage() {
         {!hasConversation ? (
           <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-4 py-8 sm:px-8">
             <div className="mx-auto my-auto flex w-full max-w-2xl flex-col items-center gap-6 text-center">
-              {/* Announcement Pill with Gray Rita Avatar */}
+              {/* Announcement Pill with Rita Logo */}
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs">
                 <RitaAvatar size="xs" />
                 <span>{t("chat.heroBadge")}</span>
@@ -811,22 +824,21 @@ export function StudioChatPage() {
               </div>
             </div>
 
-            {!isPinned && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-28 z-10 flex justify-center">
-                <Button
-                  type="button"
-                  size="pill"
-                  variant="secondary"
-                  onClick={() => scrollToBottom("smooth")}
-                  className="pointer-events-auto border border-border-strong shadow-lg"
-                >
-                  <ArrowDown className="size-3.5 text-accent-blue" />
-                  <span>{t("chat.jumpToLive")}</span>
-                </Button>
-              </div>
-            )}
-
-            <div className="shrink-0 border-t border-border/60 bg-background/90 px-4 py-3 backdrop-blur-sm sm:px-8">
+            <div className="relative shrink-0 border-t border-border/60 bg-background/90 px-4 py-3 backdrop-blur-sm sm:px-8">
+              {!isPinned && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-full z-10 mb-2 flex justify-center">
+                  <Button
+                    type="button"
+                    size="pill"
+                    variant="secondary"
+                    onClick={() => scrollToBottom("smooth")}
+                    className="pointer-events-auto border border-border-strong shadow-lg"
+                  >
+                    <ArrowDown className="size-3.5 text-accent-blue" />
+                    <span>{t("chat.jumpToLive")}</span>
+                  </Button>
+                </div>
+              )}
               <div className="mx-auto max-w-3xl">{promptBox}</div>
             </div>
           </>

@@ -128,8 +128,9 @@ export interface OrgMembershipSummary {
 }
 
 export interface AuthSessionData {
-  user: User;
-  organization: Organization | null;
+  user?: User;
+  organization?: Organization | null;
+  activeOrganization?: Organization | null;
   role: OrgRole | null;
   permissions: string[];
   organizations?: OrgMembershipSummary[];
@@ -228,13 +229,23 @@ export interface CostItem {
 
 export interface Computation {
   _id: string;
-  kind: "engine" | "optimize";
+  kind: "engine" | "optimization" | "optimize";
   model: string;
   status: "completed" | "failed" | string;
-  solverStatus?: "OPTIMAL" | "RELAXED" | "INFEASIBLE" | string;
+  solverStatus?: "OPTIMAL" | "FEASIBLE" | "RELAXED" | "INFEASIBLE" | string | null;
   inputs?: Record<string, unknown>;
-  outputs?: Record<string, unknown>;
+  inputSnapshot?: Record<string, unknown>;
+  output?: Record<string, unknown> | null;
+  outputs?: Record<string, unknown> | null;
+  objective?: {
+    current?: string | null;
+    optimal?: string | null;
+    upliftPct?: string | null;
+  } | null;
+  bindingConstraints?: Array<{ name: string; shadowPrice: string }>;
+  relaxation?: Record<string, unknown> | null;
   derivedFacts?: Array<Record<string, unknown>>;
+  solveTimeMs?: number | null;
   latencyMs?: number;
   createdAt?: string;
 }
@@ -325,16 +336,34 @@ export interface ActionPlan {
   updatedAt?: string;
 }
 
+export interface PlaybookLocaleContent {
+  title?: string;
+  why?: string;
+  steps?: string[];
+}
+
 export interface Playbook {
   _id?: string;
   playbookId: string;
   version?: number;
-  niche?: string;
+  niche?: string | string[];
   evidenceStatus?: "field_tested" | "expert_reviewed" | "experimental";
-  title: BilingualText | string;
+  title?: BilingualText | string;
   summary?: BilingualText | string;
+  locales?: {
+    en?: PlaybookLocaleContent;
+    ar?: PlaybookLocaleContent;
+  };
   steps?: Array<BilingualText | string>;
   score?: number;
+  missingFacts?: string[];
+  matchedCriteria?: string[];
+}
+
+export interface RecommendedPlaybookItem {
+  playbook: Playbook;
+  score: number;
+  matchedCriteria?: string[];
   missingFacts?: string[];
 }
 

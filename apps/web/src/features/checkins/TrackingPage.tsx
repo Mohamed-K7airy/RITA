@@ -18,8 +18,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { trackingApi } from "@/api/services";
+import { planApi, trackingApi } from "@/api/services";
 import type {
+  ActionPlan,
   CheckIn,
   DecisionLog,
   MarketResearchEntry,
@@ -45,6 +46,7 @@ export function TrackingPage() {
   const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
   const [decisions, setDecisions] = useState<DecisionLog[]>([]);
   const [research, setResearch] = useState<MarketResearchEntry[]>([]);
+  const [activePlan, setActivePlan] = useState<ActionPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Check-in form
@@ -89,11 +91,14 @@ export function TrackingPage() {
       trackingApi.listCheckIns(business._id),
       trackingApi.listDecisions(business._id),
       trackingApi.listResearch(business._id),
+      planApi.listPlans(business._id),
     ])
-      .then(([ci, dec, res]) => {
+      .then(([ci, dec, res, pl]) => {
         setCheckIns(ci.checkIns ?? []);
         setDecisions(dec.decisions ?? []);
-        setResearch(res.research ?? res.entries ?? []);
+        setResearch(res.signals ?? res.research ?? res.entries ?? []);
+        const plans = pl.plans ?? [];
+        setActivePlan(plans.find((p) => p.status === "active") ?? plans[0] ?? null);
       })
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Failed to load tracking"),
@@ -140,8 +145,17 @@ export function TrackingPage() {
       setError(t("profile.invalidNumber"));
       return;
     }
+    if (!isDemo && !activePlan) {
+      setError(
+        locale === "ar"
+          ? "أنشئ خطة عمل أولًا في صفحة «خطة التنفيذ» قبل تسجيل المتابعة الأسبوعية."
+          : "Create an Action Plan first before logging a weekly check-in.",
+      );
+      return;
+    }
     setError(null);
     const body = {
+      ...(activePlan ? { planId: activePlan._id } : {}),
       forDate: new Date().toISOString(),
       reportedMetrics: [
         {

@@ -47,7 +47,11 @@ def build_production_agent(
     gw = LiteLLMGateway(config=cfg, cost_tracker=tracker)
     llm: AgentLLMProtocol = agent_llm or gw
 
-    dsn = database_url or os.getenv("RITA_DATABASE_URL", "").strip() or None
+    dsn = (
+        (os.getenv("RITA_DATABASE_URL", "").strip() or None)
+        if database_url is None
+        else (database_url.strip() or None)
+    )
     profile_repo: ProfileRepositoryProtocol = (
         PostgresProfileRepository(dsn) if dsn else VersionedProfileRepository()
     )

@@ -1,0 +1,14 @@
+id: ecom_working_capital_ar_03
+locale: ar
+currency: EGP
+niche: ecommerce
+user_message: >
+  ميزانية الإعلانات الشهرية 45000 جنيه، عدد الطلبات 210، متوسط الطلب 850 جنيه،
+  تكلفة البضاعة 320 جنيه، الشحن 60 جنيه، نسبة المرتجعات 19%، والسيولة المتاحة 115000 جنيه.
+  وزّع الميزانية مع الحفاظ على السيولة.
+expected:
+  or_status: OPTIMAL
+  min_uplift: 0.0
+  require_binding_constraint: true
+  require_playbook: true
+  require_trust_pass: true

@@ -82,6 +82,14 @@ export function ReportsPage() {
         setReports((prev) => [rec, ...prev]);
       } else {
         const ids = computations.slice(0, 3).map((c) => c._id);
+        if (ids.length === 0) {
+          setError(
+            uiLocale === "ar"
+              ? "شغّل حساب المحرك المالي أو محرك بحوث العمليات أولًا في صفحة المحاكي قبل تصدير التقرير."
+              : "Run at least one Financial Engine or OR computation in Simulator before exporting a report.",
+          );
+          return;
+        }
         const created = await reportsApi.create(business._id, {
           format,
           locale: reportLocale,

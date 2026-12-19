@@ -730,7 +730,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Footer CTA with Gray Rita Mascot */}
+        {/* Footer CTA with Rita Logo Mark */}
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
           <div className="studio-halo flex flex-col items-center justify-between gap-6 rounded-3xl border border-border bg-surface p-8 text-center sm:flex-row sm:text-start">
             <div className="flex flex-col items-center gap-4 sm:flex-row">

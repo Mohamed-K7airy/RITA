@@ -100,10 +100,16 @@ export function StudioShell() {
   const sidebarBody = (
     <div className="flex h-full flex-col bg-surface text-start">
       {/* Brand Row */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-3.5">
+      <div
+        className={cn(
+          "flex h-14 shrink-0 items-center border-b border-border",
+          collapsed ? "justify-center px-2" : "justify-between px-3.5",
+        )}
+      >
         <button
           type="button"
           onClick={handleNewChat}
+          title={collapsed ? t("app.name") : undefined}
           className="flex min-w-0 items-center gap-2.5 cursor-pointer"
         >
           <RitaAvatar size="sm" />
@@ -114,20 +120,19 @@ export function StudioShell() {
           )}
         </button>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={() => setCollapsed((c) => !c)}
-          aria-label="Toggle sidebar"
-          className="hidden size-7 lg:inline-flex"
-        >
-          {collapsed ? (
-            <PanelLeftOpen className="size-4" />
-          ) : (
-            <PanelLeftClose className="size-4" />
-          )}
-        </Button>
+        {!collapsed && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setCollapsed(true)}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+            className="hidden size-7 lg:inline-flex"
+          >
+            <PanelLeftClose className="size-4 rtl:rotate-180" />
+          </Button>
+        )}
 
         <Button
           type="button"
@@ -209,6 +214,22 @@ export function StudioShell() {
 
       {/* Scrollable Nav + Recent History */}
       <div className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3">
+        {collapsed && (
+          <div className="hidden justify-center lg:flex">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setCollapsed(false)}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+              className="size-9 rounded-xl text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+            >
+              <PanelLeftOpen className="size-4 rtl:rotate-180" />
+            </Button>
+          </div>
+        )}
+
         {/* EXPLORE Section */}
         <div className="space-y-1">
           {!collapsed && (

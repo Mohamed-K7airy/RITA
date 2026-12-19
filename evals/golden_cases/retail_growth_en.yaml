@@ -1,0 +1,14 @@
+id: retail_growth_en_04
+locale: en
+currency: AED
+niche: retail
+user_message: >
+  We run a retail brand with monthly ad budget 12000 AED, monthly orders 240,
+  AOV 220 AED, COGS 80 AED, shipping 15 AED, return rate 12%, and weekly capacity 70 orders/week.
+  How should we split our marketing budget?
+expected:
+  or_status: OPTIMAL
+  min_uplift: 0.0
+  require_binding_constraint: true
+  require_playbook: false
+  require_trust_pass: true
