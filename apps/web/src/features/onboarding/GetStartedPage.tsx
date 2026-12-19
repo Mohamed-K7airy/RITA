@@ -47,7 +47,6 @@ export function GetStartedPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setGetStartedDraft = useAuthStore((s) => s.setGetStartedDraft);
-  const enterDemoMode = useAuthStore((s) => s.enterDemoMode);
 
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [selectedGoal, setSelectedGoal] = useState<GoalKey>("optimize_budget");
@@ -60,14 +59,9 @@ export function GetStartedPage() {
   const ActiveGoalIcon =
     GOALS.find((g) => g.id === activePreviewGoal)?.icon ?? Cpu;
 
-  const persistDraftAndGo = (path: "/register" | "/login" | "demo") => {
+  const persistDraftAndGo = (path: "/register" | "/login") => {
     const draft = { goal: selectedGoal, niche, stage, currency };
     setGetStartedDraft(draft);
-    if (path === "demo") {
-      enterDemoMode(draft);
-      navigate("/app/chat");
-      return;
-    }
     navigate(path);
   };
 
@@ -292,13 +286,6 @@ export function GetStartedPage() {
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => persistDraftAndGo("demo")}
-                className="text-accent-blue transition-opacity hover:opacity-80 cursor-pointer"
-              >
-                {t("getStarted.orTryDemo")}
-              </button>
             </div>
 
             <Button

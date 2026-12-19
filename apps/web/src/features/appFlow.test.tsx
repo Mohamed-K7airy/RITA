@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@/i18n";
 import i18n from "@/i18n";
+import { chatApi } from "@/api/services";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LandingPage } from "@/features/landing/LandingPage";
 import { GetStartedPage } from "@/features/onboarding/GetStartedPage";
@@ -69,18 +70,95 @@ describe("Rita Studio UI & Streaming Integration", () => {
     expect(screen.getByText("Register Target")).toBeInTheDocument();
   });
 
-  it("streams a verified response in Demo Mode and never duplicates user messages on retry", async () => {
-    useAuthStore.getState().enterDemoMode();
+  it("streams a verified response via live API and never duplicates user messages on retry", async () => {
+    useAuthStore.setState({
+      status: "authenticated",
+      user: {
+        _id: "usr_live_1",
+        email: "founder@example.com",
+        fullName: "Test Founder",
+        preferredLocale: "en",
+      },
+      organization: {
+        _id: "org_live_1",
+        name: "Test Co",
+        countryCode: "EG",
+        defaultCurrency: "EGP",
+        defaultLocale: "en",
+        timezone: "Africa/Cairo",
+        weekStartsOn: 6,
+        planCode: "founding_package",
+        planLimits: {
+          maxBusinesses: 2,
+          maxMembers: 10,
+          reportsPerMonth: 60,
+          aiMessagesPerMonth: 1500,
+        },
+      },
+      role: "owner",
+      permissions: ["*"],
+      organizations: [],
+      businesses: [
+        {
+          _id: "biz_live_1",
+          organizationId: "org_live_1",
+          name: "Test Store",
+          niche: "ecommerce",
+          country: "EG",
+          baseCurrency: "EGP",
+          locale: "en",
+          stage: "growth",
+          bottleneck: "high_return_rate",
+          channelsUsed: ["acquisition"],
+          profileVersion: 1,
+        },
+      ],
+      activeBusinessId: "biz_live_1",
+    });
+
+    vi.spyOn(chatApi, "createConversation").mockResolvedValue({
+      _id: "conv_live_1",
+      businessId: "biz_live_1",
+      title: "Optimize ad budget",
+      locale: "en",
+      status: "active",
+      lastMessageAt: new Date().toISOString(),
+    });
+    vi.spyOn(chatApi, "sendMessage").mockResolvedValue({
+      userMessage: {
+        _id: "msg_u1",
+        conversationId: "conv_live_1",
+        role: "user",
+        content: "Optimize ad budget",
+        status: "completed",
+        createdAt: new Date().toISOString(),
+      },
+      assistantMessage: {
+        _id: "msg_a1",
+        conversationId: "conv_live_1",
+        role: "assistant",
+        content: "Optimal allocation verified.",
+        status: "completed",
+        trust: {
+          state: "verified",
+          verifiedNumbers: 3,
+          unverifiedNumbers: 0,
+          passed: true,
+        },
+        usage: { model: "openai/gpt-oss-120b", latencyMs: 420 },
+        createdAt: new Date().toISOString(),
+      },
+    });
+
     wrap(<StudioChatPage />);
 
     expect(screen.getByText(/Decide & grow with Rita/i)).toBeInTheDocument();
 
-    // Trigger live demo streaming via Quick Chip
     fireEvent.click(screen.getByRole("button", { name: /Optimize ad budget/i }));
 
     await waitFor(
       () => {
-        expect(screen.getByText(/9 verified/i)).toBeInTheDocument();
+        expect(screen.getByText(/3 verified/i)).toBeInTheDocument();
       },
       { timeout: 8000 },
     );
@@ -101,7 +179,7 @@ describe("Rita Studio UI & Streaming Integration", () => {
           ],
         },
       }));
-      await useStreamStore.getState().retryLastFailed("biz_demo_01", "en");
+      await useStreamStore.getState().retryLastFailed("biz_live_1", "en");
     });
     const msgsAfter = useStreamStore.getState().messagesByConversation[activeId] ?? [];
     expect(msgsAfter.filter((m) => m.role === "user")).toHaveLength(1);

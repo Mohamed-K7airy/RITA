@@ -299,6 +299,46 @@ export const chatApi = {
       body,
       signal,
     }),
+  editMessage: (
+    businessId: string,
+    conversationId: string,
+    messageId: string,
+    body: { content: string },
+    signal?: AbortSignal,
+  ) =>
+    apiFetch<{
+      userMessage: ChatMessage;
+      assistantMessage: ChatMessage;
+      piiDetected?: boolean;
+      missingDataPrompt?: string | null;
+      truncatedFromSeq?: number;
+    }>(
+      `/businesses/${businessId}/conversations/${conversationId}/messages/${messageId}`,
+      {
+        method: "PATCH",
+        body,
+        signal,
+      },
+    ),
+  regenerateMessage: (
+    businessId: string,
+    conversationId: string,
+    messageId: string,
+    signal?: AbortSignal,
+  ) =>
+    apiFetch<{
+      userMessage: ChatMessage;
+      assistantMessage: ChatMessage;
+      piiDetected?: boolean;
+      missingDataPrompt?: string | null;
+      truncatedFromSeq?: number;
+    }>(
+      `/businesses/${businessId}/conversations/${conversationId}/messages/${messageId}/regenerate`,
+      {
+        method: "POST",
+        signal,
+      },
+    ),
   deleteConversation: (businessId: string, conversationId: string) =>
     apiFetch<{ deletedConversationId: string }>(
       `/businesses/${businessId}/conversations/${conversationId}`,
@@ -424,16 +464,23 @@ export const reportsApi = {
       includedPlanId?: string;
     },
   ) =>
-    apiFetch<ReportRecord>(`/businesses/${businessId}/reports`, {
-      method: "POST",
-      body,
-    }),
-  getDownloadUrl: (businessId: string, id: string) =>
-    apiFetch<{ url: string; fileName?: string }>(
-      `/businesses/${businessId}/reports/${id}/download`,
+    apiFetch<{ report: ReportRecord; file?: unknown }>(
+      `/businesses/${businessId}/reports`,
+      {
+        method: "POST",
+        body,
+      },
     ),
+  getDownloadUrl: (businessId: string, id: string) =>
+    apiFetch<{
+      reportId?: string;
+      signedUrl?: string;
+      url?: string;
+      originalName?: string;
+      fileName?: string;
+    }>(`/businesses/${businessId}/reports/${id}/download`),
   share: (businessId: string, id: string, expiresInDays = 7) =>
-    apiFetch<{ shareToken: string; shareUrl: string }>(
+    apiFetch<{ shareToken: string; shareUrl: string; expiresAt?: string }>(
       `/businesses/${businessId}/reports/${id}/share`,
       { method: "POST", body: { expiresInDays } },
     ),
@@ -442,10 +489,14 @@ export const reportsApi = {
       method: "DELETE",
     }),
   accessShared: (token: string) =>
-    apiFetch<{ report: ReportRecord; downloadUrl: string }>(
-      `/shared/reports/${encodeURIComponent(token)}`,
-      { skipRefresh: true },
-    ),
+    apiFetch<{
+      format?: string;
+      locale?: string;
+      signedUrl?: string;
+      downloadUrl?: string;
+      report?: ReportRecord;
+      expiresInSeconds?: number;
+    }>(`/shared/reports/${encodeURIComponent(token)}`, { skipRefresh: true }),
 };
 
 export const trackingApi = {

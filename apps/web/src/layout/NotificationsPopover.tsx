@@ -16,13 +16,12 @@ import { useAuthStore } from "@/stores/authStore";
 export function NotificationsPopover() {
   const { t, i18n } = useTranslation();
   const locale: SupportedLocale = i18n.language === "ar" ? "ar" : "en";
-  const isDemo = useAuthStore((s) => s.isDemo);
   const status = useAuthStore((s) => s.status);
 
   const [items, setItems] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
-    if (status !== "authenticated" || isDemo) return;
+    if (status !== "authenticated") return;
     let cancelled = false;
     (async () => {
       try {
@@ -51,7 +50,7 @@ export function NotificationsPopover() {
       cancelled = true;
       sock.off("notification:new", onNew);
     };
-  }, [status, isDemo]);
+  }, [status]);
 
   const unreadCount = items.filter((n) => !n.readAt).length;
 
@@ -61,12 +60,10 @@ export function NotificationsPopover() {
         n._id === id ? { ...n, readAt: new Date().toISOString() } : n,
       ),
     );
-    if (!isDemo) {
-      try {
-        await governanceApi.markNotificationRead(id);
-      } catch {
-        // Ignore
-      }
+    try {
+      await governanceApi.markNotificationRead(id);
+    } catch {
+      // Ignore
     }
   };
 

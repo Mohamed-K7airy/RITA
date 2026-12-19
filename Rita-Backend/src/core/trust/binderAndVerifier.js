@@ -83,6 +83,32 @@ const isExemptNumberContext = (text, startIndex, rawMatch) => {
  * Binds [[n:<bindingId>]] placeholders and scans any remaining raw numbers
  * against the per-turn NumberRegistry (Architecture §4 #2-#3).
  */
+const DUPLICATE_UNIT_AFTER_SENTINEL_REGEX =
+  /(@@BOUND_(\d+)@@)[\s\u200E\u200F\u202F\u00A0]*(?:ج\.م\.?|جنيه(?:\s+مصري)?|EGP|USD|SAR|AED|EUR|GBP|ر\.س\.?|د\.إ\.?|\$|€|£|%)+/gi;
+
+const stripDuplicateUnitSuffix = (text, boundSegments) =>
+  String(text || "").replace(
+    DUPLICATE_UNIT_AFTER_SENTINEL_REGEX,
+    (full, sentinel, idxStr) => {
+      const boundVal = String(boundSegments[Number(idxStr)] || "");
+      const tail = full.slice(sentinel.length).trim();
+      if (!tail) return full;
+      const tailLower = tail.toLowerCase();
+      const valLower = boundVal.toLowerCase();
+      const hasCurrency =
+        /(?:ج\.م|egp|usd|sar|aed|eur|gbp|ر\.س|د\.إ|\$|€|£)/i.test(valLower);
+      const hasPercent = valLower.includes("%");
+      if (hasPercent && tailLower.startsWith("%")) return sentinel;
+      if (
+        hasCurrency &&
+        /(?:ج\.م|جنيه|egp|usd|sar|aed|eur|gbp|ر\.س|د\.إ|\$|€|£)/i.test(tailLower)
+      ) {
+        return sentinel;
+      }
+      return full;
+    },
+  );
+
 export const bindAndVerifyText = ({ text, registry, locale = "en" }) => {
   const usedBindings = [];
   const unknownPlaceholders = [];
@@ -150,15 +176,16 @@ export const bindAndVerifyText = ({ text, registry, locale = "en" }) => {
     }
   }
 
-  // Restore bound segments
-  const boundText = withSentinels.replace(
+  // Restore bound segments (stripping any immediately duplicated currency/% unit emitted by the LLM)
+  const dedupedWithSentinels = stripDuplicateUnitSuffix(withSentinels, boundSegments);
+  const boundText = dedupedWithSentinels.replace(
     /@@BOUND_(\d+)@@/g,
     (_m, idx) => boundSegments[Number(idx)],
   );
 
   return {
     boundText,
-    withSentinels,
+    withSentinels: dedupedWithSentinels,
     boundSegments,
     usedBindings,
     unknownPlaceholders,

@@ -87,10 +87,61 @@ const deleteConversation = asyncWrapper(async (req, res) => {
   send(res, result);
 });
 
+const editMessage = asyncWrapper(async (req, res) => {
+  const result = await conversationService.editMessage({
+    organizationId: req.tenant.organizationId,
+    business: req.business,
+    conversationId: req.params.id,
+    messageId: req.params.messageId,
+    user: req.currentUser,
+    content: req.body.content,
+  });
+
+  await logActivity({
+    req,
+    action: ACTIONS.CONVERSATION_MESSAGE_SEND,
+    resource: { kind: "Conversation", id: req.params.id },
+    changes: {
+      after: {
+        edited: true,
+        trustState: result.assistantMessage?.trust?.state || null,
+      },
+    },
+  });
+
+  send(res, result, 200);
+});
+
+const regenerateMessage = asyncWrapper(async (req, res) => {
+  const result = await conversationService.regenerateMessage({
+    organizationId: req.tenant.organizationId,
+    business: req.business,
+    conversationId: req.params.id,
+    messageId: req.params.messageId,
+    user: req.currentUser,
+  });
+
+  await logActivity({
+    req,
+    action: ACTIONS.CONVERSATION_MESSAGE_SEND,
+    resource: { kind: "Conversation", id: req.params.id },
+    changes: {
+      after: {
+        regenerated: true,
+        trustState: result.assistantMessage?.trust?.state || null,
+      },
+    },
+  });
+
+  send(res, result, 200);
+});
+
 export default {
   listConversations,
   createConversation,
   getConversation,
   sendMessage,
+  editMessage,
+  regenerateMessage,
   deleteConversation,
 };

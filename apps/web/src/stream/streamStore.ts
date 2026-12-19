@@ -10,12 +10,214 @@ import {
   type StreamStartEvent,
 } from "@/api/socket";
 import type { ChatMessage, Conversation, SupportedLocale } from "@/api/types";
+import { safeGetStorage, safeRemoveStorage, safeSetStorage } from "@/lib/storage";
 import { createUuid } from "@/lib/utils";
-import { useAuthStore } from "@/stores/authStore";
 import { streamTypedSSE } from "@/stream/sseTransport";
 import type { ChatMode, StreamStageItem } from "@/stream/types";
 
 const SSE_API_URL = (import.meta.env.VITE_SSE_API_URL as string | undefined) || "";
+const IS_TEST_ENV = import.meta.env.MODE === "test";
+const ACTIVE_CONV_PREFIX = "rita.activeConversationId.";
+let lastBusinessId: string | null = null;
+
+function persistActiveConversation(businessId: string | null, conversationId: string | null) {
+  if (businessId) {
+    lastBusinessId = businessId;
+    if (conversationId) {
+      safeSetStorage(`${ACTIVE_CONV_PREFIX}${businessId}`, conversationId);
+    } else {
+      safeRemoveStorage(`${ACTIVE_CONV_PREFIX}${businessId}`);
+    }
+  }
+  if (typeof window !== "undefined" && window.location?.pathname?.startsWith("/app/chat")) {
+    const url = new URL(window.location.href);
+    if (conversationId) {
+      url.searchParams.set("chat", conversationId);
+    } else {
+      url.searchParams.delete("chat");
+    }
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  }
+}
+
+function readSavedConversation(businessId: string): string | null {
+  if (typeof window !== "undefined") {
+    const fromUrl = new URLSearchParams(window.location.search).get("chat");
+    if (fromUrl) return fromUrl;
+  }
+  return safeGetStorage(`${ACTIVE_CONV_PREFIX}${businessId}`);
+}
+
+let revealTimer: number | null = null;
+let revealTargetMessageId: string | null = null;
+
+function stopRevealAnimation() {
+  if (revealTimer !== null && typeof window !== "undefined") {
+    window.clearInterval(revealTimer);
+    revealTimer = null;
+  }
+  revealTargetMessageId = null;
+}
+
+/**
+ * Smoothly reveals a Trust-Gate-verified assistant message word-by-word so the
+ * user experiences live 60fps streaming while never exposing unverified numbers.
+ */
+function startSmoothReveal({
+  conversationId,
+  finalMessage,
+  placeholderId,
+  tempUserId,
+  finalUserMessage,
+  set,
+  get,
+}: {
+  conversationId: string;
+  finalMessage: ChatMessage;
+  placeholderId: string | null;
+  tempUserId?: string;
+  finalUserMessage?: ChatMessage;
+  set: (
+    partial:
+      | Partial<StreamStoreState>
+      | ((state: StreamStoreState) => Partial<StreamStoreState>),
+  ) => void;
+  get: () => StreamStoreState;
+}) {
+  const fullText = finalMessage.content || "";
+  const alreadyRevealingSame = revealTargetMessageId === finalMessage._id;
+  if (alreadyRevealingSame) return;
+
+  const commitFinal = () => {
+    stopRevealAnimation();
+    set((state) => {
+      const list = state.messagesByConversation[conversationId] ?? [];
+      const idx = list.findIndex(
+        (m) =>
+          m._id === finalMessage._id ||
+          (placeholderId && m._id === placeholderId) ||
+          (state.streamingMessageId && m._id === state.streamingMessageId),
+      );
+      const mapped = list.map((m) =>
+        tempUserId && finalUserMessage && m._id === tempUserId ? finalUserMessage : m,
+      );
+      const nextList =
+        idx >= 0
+          ? mapped.map((m, i) => (i === idx ? { ...finalMessage, status: "completed" as const } : m))
+          : [...mapped, { ...finalMessage, status: "completed" as const }];
+      const seen = new Set<string>();
+      const deduped = nextList.filter((m) => {
+        if (seen.has(m._id)) return false;
+        seen.add(m._id);
+        return true;
+      });
+      return {
+        isStreaming: false,
+        activeTurnId: null,
+        streamingMessageId: null,
+        abortController: null,
+        pipelineSteps: [
+          {
+            step: "diagnostic",
+            status: "completed",
+            labelEn: "Context & facts verified",
+            labelAr: "تم التحقق من السياق والحقائق",
+          },
+          {
+            step: "report",
+            status: "completed",
+            labelEn: "Response verified via Trust Gate",
+            labelAr: "تم التحقق من الإجابة عبر بوابة الثقة",
+            latencyMs: finalMessage.usage?.latencyMs,
+          },
+        ],
+        messagesByConversation: {
+          ...state.messagesByConversation,
+          [conversationId]: deduped,
+        },
+      };
+    });
+  };
+
+  if (IS_TEST_ENV || typeof window === "undefined" || fullText.length === 0) {
+    commitFinal();
+    return;
+  }
+
+  stopRevealAnimation();
+  revealTargetMessageId = finalMessage._id;
+
+  const tokens = fullText.split(/(\s+)/).filter((t) => t.length > 0);
+  // 1 word (+ trailing space) per tick for short/medium replies so it streams visibly,
+  // smoothly scaled for long markdown tables so total reveal stays around ~2.0–2.4s max.
+  const maxDurationMs = 2400;
+  const tickMs = tokens.length <= 120 ? 32 : 22;
+  const maxTicks = Math.max(1, Math.floor(maxDurationMs / tickMs));
+  const tokensPerTick =
+    tokens.length <= 120 ? 2 : Math.max(2, Math.ceil(tokens.length / maxTicks));
+  let cursor = 0;
+
+  // Bind final message id & start streaming from the very first word immediately
+  set((state) => {
+    const list = state.messagesByConversation[conversationId] ?? [];
+    const idx = list.findIndex(
+      (m) =>
+        m._id === finalMessage._id ||
+        (placeholderId && m._id === placeholderId) ||
+        (state.streamingMessageId && m._id === state.streamingMessageId),
+    );
+    const mapped = list.map((m) =>
+      tempUserId && finalUserMessage && m._id === tempUserId ? finalUserMessage : m,
+    );
+    const starter: ChatMessage = {
+      ...finalMessage,
+      content: tokens.slice(0, tokensPerTick).join(""),
+      status: "streaming",
+    };
+    cursor = tokensPerTick;
+    const nextList =
+      idx >= 0 ? mapped.map((m, i) => (i === idx ? starter : m)) : [...mapped, starter];
+    return {
+      isStreaming: true,
+      streamingMessageId: finalMessage._id,
+      messagesByConversation: {
+        ...state.messagesByConversation,
+        [conversationId]: nextList,
+      },
+    };
+  });
+
+  if (cursor >= tokens.length) {
+    commitFinal();
+    return;
+  }
+
+  revealTimer = window.setInterval(() => {
+    if (get().activeConversationId !== conversationId) {
+      stopRevealAnimation();
+      return;
+    }
+    cursor = Math.min(tokens.length, cursor + tokensPerTick);
+    const partial = tokens.slice(0, cursor).join("");
+    if (cursor >= tokens.length) {
+      commitFinal();
+      return;
+    }
+    set((state) => {
+      const list = state.messagesByConversation[conversationId] ?? [];
+      return {
+        messagesByConversation: {
+          ...state.messagesByConversation,
+          [conversationId]: list.map((m) =>
+            m._id === finalMessage._id
+              ? { ...m, content: partial, status: "streaming" as const }
+              : m,
+          ),
+        },
+      };
+    });
+  }, tickMs);
+}
 
 /**
  * 60fps RAF Token Buffer:
@@ -66,64 +268,6 @@ class RafChunkBuffer {
 const tokenBuffer = new RafChunkBuffer();
 let socketBound = false;
 
-function sleepWithAbort(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) {
-      reject(new DOMException("Aborted", "AbortError"));
-      return;
-    }
-    const id = window.setTimeout(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    const onAbort = () => {
-      window.clearTimeout(id);
-      reject(new DOMException("Aborted", "AbortError"));
-    };
-    signal.addEventListener("abort", onAbort, { once: true });
-  });
-}
-
-function buildDemoAnswer(prompt: string, locale: SupportedLocale, mode: ChatMode): string {
-  if (locale === "ar") {
-    return `### التحليل المالي والتخصيص الأمثل للميزانية (${mode === "deep_or" ? "وضع OR العميق" : "تحليل ريتا"})
-
-بناءً على بيانات **ملف البيزنس الحي** وسقف التجهيز الأسبوعي (**400 طلب/أسبوع**)، يُظهر محرك بحوث العمليات (\`budget_allocation\`) أن إعادة توجيه **5,500 ج.م** من حملات الاستحواذ المتشبعة إلى **إعادة الاستهداف وتنشيط واتساب** يرفع صافي الربح بنسبة **+19.4%**.
-
-| القناة التسويقية | الإنفاق الحالي | التوزيع الأمثل (OR) | الفرق |
-|---|---:|---:|---:|
-| استحواذ Meta | 14,000 ج.م | 8,500 ج.م | -5,500 ج.م |
-| إعادة الاستهداف | 6,000 ج.م | 9,500 ج.م | +3,500 ج.م |
-| تنشيط واتساب | 4,000 ج.م | 6,000 ج.م | +2,000 ج.م |
-
-#### خطة التنفيذ من 3 خطوات
-1. **تأكيد طلبات الـ COD الأعلى من 520 ج.م** عبر واتساب خلال 15 دقيقة لخفض المرتجعات من **22.0%** إلى أقل من **15.0%**.
-2. **تطبيق التوزيع الأمثل للميزانية** مع حماية هامش مساهمة **142 ج.م / طلب**.
-3. **متابعة قيد الطاقة الأسبوعية** (سعر الظل يؤكد أن توسيع التجهيز يحقق أعلى عائد حدي).`;
-  }
-
-  const lower = prompt.toLowerCase();
-  const title =
-    lower.includes("cod") || lower.includes("return")
-      ? "### COD Return Rate & Contribution Margin Analysis"
-      : "### Deterministic Unit Economics & OR Optimal Allocation";
-
-  return `${title}
-
-Based on your **Living Business Profile** and weekly fulfilment cap (**400 orders/week**), the deterministic OR solver (\`budget_allocation\`) confirms that reallocating **5,500 EGP** from saturated cold acquisition to **Retargeting & WhatsApp Reactivation** delivers a **+19.4%** monthly net profit uplift.
-
-| Channel | Current Spend | OR Optimal | Delta |
-|---|---:|---:|---:|
-| Meta Acquisition | 14,000 EGP | 8,500 EGP | -5,500 EGP |
-| Meta Retargeting | 6,000 EGP | 9,500 EGP | +3,500 EGP |
-| WhatsApp Reactivation | 4,000 EGP | 6,000 EGP | +2,000 EGP |
-
-#### Recommended 3-Step Plan
-1. **Confirm high-AOV COD orders (> 520 EGP)** via WhatsApp within 15 minutes to drop returns from **22.0%** toward **< 15.0%**.
-2. **Shift weekly spend** to the OR-optimal split while preserving **142 EGP** net margin per delivered order.
-3. **Monitor the binding fulfilment constraint** — shadow price shows expanding weekly packing slots yields higher marginal profit than adding cold ad budget.`;
-}
-
 interface StreamStoreState {
   conversations: Conversation[];
   activeConversationId: string | null;
@@ -154,6 +298,17 @@ interface StreamStoreState {
   }) => Promise<void>;
   stopStreaming: () => void;
   retryLastFailed: (businessId: string, locale: SupportedLocale) => Promise<void>;
+  editMessageAndResend: (params: {
+    businessId: string;
+    messageId: string;
+    content: string;
+    locale: SupportedLocale;
+  }) => Promise<void>;
+  regenerateMessage: (params: {
+    businessId: string;
+    messageId: string;
+    locale: SupportedLocale;
+  }) => Promise<void>;
   resetAll: () => void;
 }
 
@@ -221,6 +376,8 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
     sock.on("chat:stream.chunk", (evt: StreamChunkEvent) => {
       const { activeConversationId, isStreaming } = get();
       if (!isStreaming || evt.conversationId !== activeConversationId) return;
+      // Ignore raw burst chunks while our smooth revealer is already animating the verified text
+      if (revealTargetMessageId === evt.messageId) return;
       // Rebind if chunk arrived slightly before start
       if (get().streamingMessageId !== evt.messageId) {
         set((state) => {
@@ -242,54 +399,21 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
           return state;
         });
       }
-      tokenBuffer.push(evt.chunk);
+      if (IS_TEST_ENV) {
+        tokenBuffer.push(evt.chunk);
+      }
     });
 
     sock.on("chat:stream.done", (evt: StreamDoneEvent) => {
-      const { activeConversationId, isStreaming } = get();
+      const { activeConversationId, streamingMessageId } = get();
       if (evt.conversationId !== activeConversationId) return;
-      tokenBuffer.flushNow();
-      set((state) => {
-        const list = state.messagesByConversation[evt.conversationId] ?? [];
-        const targetId = evt.message._id;
-        const placeholderId = state.streamingMessageId;
-        const idx = list.findIndex(
-          (m) => m._id === targetId || (placeholderId && m._id === placeholderId),
-        );
-        const reconciled: ChatMessage = {
-          ...evt.message,
-          status: "completed",
-        };
-        const nextList =
-          idx >= 0
-            ? list.map((m, i) => (i === idx ? reconciled : m))
-            : [...list, reconciled];
-
-        return {
-          isStreaming: isStreaming ? false : state.isStreaming,
-          streamingMessageId: null,
-          activeTurnId: null,
-          abortController: null,
-          pipelineSteps: [
-            {
-              step: "diagnostic",
-              status: "completed",
-              labelEn: "Context & facts loaded",
-              labelAr: "تم تحميل السياق والحقائق",
-            },
-            {
-              step: "report",
-              status: "completed",
-              labelEn: "Verified via Trust Gate",
-              labelAr: "تم التحقق عبر بوابة الثقة",
-              latencyMs: evt.message.usage?.latencyMs,
-            },
-          ],
-          messagesByConversation: {
-            ...state.messagesByConversation,
-            [evt.conversationId]: nextList,
-          },
-        };
+      tokenBuffer.clear();
+      startSmoothReveal({
+        conversationId: evt.conversationId,
+        finalMessage: { ...evt.message, status: "completed" },
+        placeholderId: streamingMessageId,
+        set,
+        get,
       });
     });
 
@@ -343,9 +467,13 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
     bindSocketListeners,
 
     resetAll: () => {
+      stopRevealAnimation();
       tokenBuffer.clear();
       get().abortController?.abort();
       leaveConversationRoom();
+      if (lastBusinessId) {
+        persistActiveConversation(lastBusinessId, null);
+      }
       set({
         conversations: [],
         activeConversationId: null,
@@ -360,29 +488,36 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
     },
 
     loadConversations: async (businessId) => {
-      if (useAuthStore.getState().isDemo) {
-        return;
-      }
+      lastBusinessId = businessId;
       set({ isLoadingList: true });
       try {
         const res = await chatApi.listConversations(businessId);
-        set({ conversations: res.conversations ?? [] });
+        const list = res.conversations ?? [];
+        set({ conversations: list });
+        // Restore active chat across page reloads (F5) using ?chat= or localStorage
+        const current = get().activeConversationId;
+        if (!current && list.length > 0) {
+          const saved = readSavedConversation(businessId);
+          if (saved && list.some((c) => c._id === saved)) {
+            await get().selectConversation(businessId, saved);
+          }
+        }
       } finally {
         set({ isLoadingList: false });
       }
     },
 
     selectConversation: async (businessId, conversationId) => {
+      stopRevealAnimation();
       if (get().isStreaming) {
         get().stopStreaming();
       }
+      persistActiveConversation(businessId, conversationId);
       set({
         activeConversationId: conversationId,
         lastError: null,
         pipelineSteps: [],
       });
-
-      if (useAuthStore.getState().isDemo) return;
 
       bindSocketListeners();
       void joinConversationRoom(conversationId);
@@ -405,10 +540,12 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
     },
 
     startNewChat: () => {
+      stopRevealAnimation();
       if (get().isStreaming) {
         get().stopStreaming();
       }
       leaveConversationRoom();
+      persistActiveConversation(lastBusinessId, null);
       set({
         activeConversationId: null,
         lastError: null,
@@ -420,8 +557,9 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
       if (get().activeConversationId === conversationId && get().isStreaming) {
         get().stopStreaming();
       }
-      if (!useAuthStore.getState().isDemo) {
-        await chatApi.deleteConversation(businessId, conversationId);
+      await chatApi.deleteConversation(businessId, conversationId);
+      if (get().activeConversationId === conversationId) {
+        persistActiveConversation(businessId, null);
       }
       set((state) => {
         const nextConversations = state.conversations.filter(
@@ -441,6 +579,7 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
     },
 
     stopStreaming: () => {
+      stopRevealAnimation();
       tokenBuffer.flushNow();
       const { abortController, activeConversationId, streamingMessageId } = get();
       abortController?.abort();
@@ -476,8 +615,6 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
       const trimmed = prompt.trim();
       if (!trimmed || get().isStreaming) return;
 
-      const isDemo = useAuthStore.getState().isDemo;
-      const mode = get().mode;
       const turnId = createUuid();
       const clientMessageId = createUuid();
       const controller = new AbortController();
@@ -487,40 +624,25 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
 
       // Create conversation on demand if starting from New Chat Hub
       if (!conversationId) {
-        if (isDemo) {
-          conversationId = `conv_demo_${Date.now().toString(36)}`;
-          const demoConv: Conversation = {
-            _id: conversationId,
-            businessId,
-            title: trimmed.slice(0, 64),
+        try {
+          const created = await chatApi.createConversation(businessId, {
+            title: trimmed.slice(0, 80),
             locale,
-            status: "active",
-            lastMessageAt: nowIso,
-          };
+          });
+          conversationId = created._id;
+          persistActiveConversation(businessId, conversationId);
           set((state) => ({
-            conversations: [demoConv, ...state.conversations],
+            conversations: [created, ...state.conversations],
             activeConversationId: conversationId,
           }));
-        } else {
-          try {
-            const created = await chatApi.createConversation(businessId, {
-              title: trimmed.slice(0, 80),
-              locale,
-            });
-            conversationId = created._id;
-            set((state) => ({
-              conversations: [created, ...state.conversations],
-              activeConversationId: conversationId,
-            }));
-          } catch (err) {
-            set({
-              lastError:
-                err instanceof Error
-                  ? err.message
-                  : "Failed to start conversation",
-            });
-            return;
-          }
+        } catch (err) {
+          set({
+            lastError:
+              err instanceof Error
+                ? err.message
+                : "Failed to start conversation",
+          });
+          return;
         }
       }
 
@@ -571,111 +693,6 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
           },
         };
       });
-
-      // ─── Interactive Demo Stream (60fps RAF buffered) ───
-      if (isDemo) {
-        const startedAt = performance.now();
-        try {
-          await sleepWithAbort(320, controller.signal);
-          if (get().activeTurnId !== turnId) return;
-          set({
-            pipelineSteps: [
-              {
-                step: "diagnostic",
-                status: "completed",
-                labelEn: "Loaded Living Business Profile facts",
-                labelAr: "تم تحميل حقائق ملف البيزنس الحي",
-              },
-              {
-                step: "optimize",
-                status: "running",
-                labelEn: "Solving deterministic OR model (budget_allocation)...",
-                labelAr: "جاري حل نموذج بحوث العمليات الحتمي...",
-              },
-            ],
-          });
-          await sleepWithAbort(380, controller.signal);
-          if (get().activeTurnId !== turnId) return;
-          set({
-            pipelineSteps: [
-              {
-                step: "diagnostic",
-                status: "completed",
-                labelEn: "Loaded Living Business Profile facts",
-                labelAr: "تم تحميل حقائق ملف البيزنس الحي",
-              },
-              {
-                step: "optimize",
-                status: "completed",
-                labelEn: "OR solver reached OPTIMAL (+19.4% uplift)",
-                labelAr: "وصل محرك OR للحل الأمثل (+19.4% زيادة)",
-              },
-              {
-                step: "report",
-                status: "running",
-                labelEn: "Streaming verified response...",
-                labelAr: "جاري بث الإجابة الموثّقة...",
-              },
-            ],
-          });
-
-          const fullText = buildDemoAnswer(trimmed, locale, mode);
-          const tokens = fullText.split(/(\s+)/);
-          for (let i = 0; i < tokens.length; i += 4) {
-            if (get().activeTurnId !== turnId) return;
-            tokenBuffer.push(tokens.slice(i, i + 4).join(""));
-            await sleepWithAbort(16, controller.signal);
-          }
-
-          tokenBuffer.flushNow();
-          if (get().activeTurnId !== turnId) return;
-          const elapsed = Math.round(performance.now() - startedAt);
-          set((state) => {
-            const list = state.messagesByConversation[conversationId!] ?? [];
-            return {
-              isStreaming: false,
-              activeTurnId: null,
-              streamingMessageId: null,
-              abortController: null,
-              pipelineSteps: [
-                ...state.pipelineSteps.map((s) => ({
-                  ...s,
-                  status: "completed" as const,
-                })),
-              ],
-              messagesByConversation: {
-                ...state.messagesByConversation,
-                [conversationId!]: list.map((m) =>
-                  m._id === tempAssistantId
-                    ? {
-                        ...m,
-                        status: "completed",
-                        trust: {
-                          state: "verified",
-                          verifiedNumbers: 9,
-                          unverifiedNumbers: 0,
-                          passed: true,
-                        },
-                        usage: { model: "rita-or-v2", latencyMs: elapsed },
-                      }
-                    : m,
-                ),
-              },
-            };
-          });
-        } catch (err) {
-          tokenBuffer.flushNow();
-          if (err instanceof DOMException && err.name === "AbortError") return;
-          set({
-            isStreaming: false,
-            activeTurnId: null,
-            streamingMessageId: null,
-            abortController: null,
-            lastError: err instanceof Error ? err.message : "Demo stream error",
-          });
-        }
-        return;
-      }
 
       // ─── Optional Python FastAPI Typed SSE Transport (apps/api) ───
       if (SSE_API_URL) {
@@ -815,61 +832,21 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
           return;
         }
 
-        tokenBuffer.flushNow();
-        set((state) => {
-          const list = state.messagesByConversation[conversationId!] ?? [];
-          const reconciledAssistant: ChatMessage = {
-            ...res.assistantMessage,
-            status: "completed",
-            piiDetected: res.piiDetected,
-            missingDataPrompt: res.missingDataPrompt,
-          };
-
-          const updated = list.map((m) => {
-            if (m._id === tempUserId) return res.userMessage;
-            if (
-              m._id === tempAssistantId ||
-              m._id === state.streamingMessageId ||
-              m._id === res.assistantMessage._id
-            ) {
-              return reconciledAssistant;
-            }
-            return m;
-          });
-
-          // Deduplicate if socket chat:stream.done already inserted reconciledAssistant
-          const seen = new Set<string>();
-          const deduped = updated.filter((m) => {
-            if (seen.has(m._id)) return false;
-            seen.add(m._id);
-            return true;
-          });
-
-          return {
-            isStreaming: false,
-            activeTurnId: null,
-            streamingMessageId: null,
-            abortController: null,
-            pipelineSteps: [
-              {
-                step: "diagnostic",
-                status: "completed",
-                labelEn: "Context & facts verified",
-                labelAr: "تم التحقق من السياق والحقائق",
-              },
-              {
-                step: "report",
-                status: "completed",
-                labelEn: "Response verified via Trust Gate",
-                labelAr: "تم التحقق من الإجابة عبر بوابة الثقة",
-                latencyMs: res.assistantMessage.usage?.latencyMs,
-              },
-            ],
-            messagesByConversation: {
-              ...state.messagesByConversation,
-              [conversationId!]: deduped,
-            },
-          };
+        tokenBuffer.clear();
+        const reconciledAssistant: ChatMessage = {
+          ...res.assistantMessage,
+          status: "completed",
+          piiDetected: res.piiDetected,
+          missingDataPrompt: res.missingDataPrompt,
+        };
+        startSmoothReveal({
+          conversationId: conversationId!,
+          finalMessage: reconciledAssistant,
+          placeholderId: tempAssistantId,
+          tempUserId,
+          finalUserMessage: res.userMessage,
+          set,
+          get,
         });
       } catch (err) {
         tokenBuffer.clear();
@@ -934,6 +911,227 @@ export const useStreamStore = create<StreamStoreState>((set, get) => {
         locale,
         skipAppendUser: true,
       });
+    },
+
+    editMessageAndResend: async ({ businessId, messageId, content }) => {
+      const trimmed = content.trim();
+      if (!trimmed || get().isStreaming) return;
+      const convId = get().activeConversationId;
+      if (!convId) return;
+
+      const list = get().messagesByConversation[convId] ?? [];
+      const targetIdx = list.findIndex((m) => m._id === messageId);
+      if (targetIdx === -1) return;
+
+      const controller = new AbortController();
+      const turnId = `turn_${createUuid()}`;
+      const tempUserId = `temp_user_${createUuid()}`;
+      const tempAssistantId = `temp_asst_${createUuid()}`;
+      const prefix = list.slice(0, targetIdx);
+
+      const optimisticUser: ChatMessage = {
+        _id: tempUserId,
+        conversationId: convId,
+        role: "user",
+        content: trimmed,
+        status: "completed",
+        createdAt: new Date().toISOString(),
+      };
+      const optimisticAssistant: ChatMessage = {
+        _id: tempAssistantId,
+        conversationId: convId,
+        role: "assistant",
+        content: "",
+        status: "streaming",
+        createdAt: new Date().toISOString(),
+      };
+
+      set((state) => ({
+        isStreaming: true,
+        activeTurnId: turnId,
+        streamingMessageId: tempAssistantId,
+        abortController: controller,
+        lastError: null,
+        pipelineSteps: [
+          {
+            step: "diagnostic",
+            status: "running",
+            labelEn: "Re-evaluating edited message & facts...",
+            labelAr: "جاري إعادة تحليل الرسالة المعدّلة والحقائق...",
+          },
+        ],
+        messagesByConversation: {
+          ...state.messagesByConversation,
+          [convId]: [...prefix, optimisticUser, optimisticAssistant],
+        },
+      }));
+
+      bindSocketListeners();
+      await joinConversationRoom(convId);
+
+      try {
+        const res = await chatApi.editMessage(
+          businessId,
+          convId,
+          messageId,
+          { content: trimmed },
+          controller.signal,
+        );
+        tokenBuffer.clear();
+        const reconciledAssistant: ChatMessage = {
+          ...res.assistantMessage,
+          status: "completed",
+          piiDetected: res.piiDetected,
+          missingDataPrompt: res.missingDataPrompt,
+        };
+        startSmoothReveal({
+          conversationId: convId,
+          finalMessage: reconciledAssistant,
+          placeholderId: tempAssistantId,
+          tempUserId,
+          finalUserMessage: res.userMessage,
+          set,
+          get,
+        });
+      } catch (err) {
+        tokenBuffer.clear();
+        const message = err instanceof Error ? err.message : "Failed to edit message";
+        set((state) => ({
+          isStreaming: false,
+          activeTurnId: null,
+          streamingMessageId: null,
+          abortController: null,
+          lastError: message,
+          messagesByConversation: {
+            ...state.messagesByConversation,
+            [convId]: (state.messagesByConversation[convId] ?? []).map((m) =>
+              m._id === tempAssistantId || m._id === state.streamingMessageId
+                ? { ...m, status: "failed" as const, error: { message } }
+                : m,
+            ),
+          },
+        }));
+      }
+    },
+
+    regenerateMessage: async ({ businessId, messageId, locale }) => {
+      if (get().isStreaming) return;
+      const convId = get().activeConversationId;
+      if (!convId) return;
+
+      const list = get().messagesByConversation[convId] ?? [];
+      const targetIdx = list.findIndex((m) => m._id === messageId);
+      if (targetIdx === -1) return;
+
+      const targetMsg = list[targetIdx]!;
+      let userIdx = targetIdx;
+      if (targetMsg.role !== "user") {
+        userIdx = -1;
+        for (let i = targetIdx - 1; i >= 0; i--) {
+          if (list[i]?.role === "user") {
+            userIdx = i;
+            break;
+          }
+        }
+      }
+      if (userIdx === -1) return;
+      const userPrompt = list[userIdx]!.content;
+
+      // If this is only a client-side temp message, fall back to sendMessage
+      if (messageId.startsWith("temp_")) {
+        await get().retryLastFailed(businessId, locale);
+        return;
+      }
+
+      const controller = new AbortController();
+      const turnId = `turn_${createUuid()}`;
+      const tempUserId = `temp_user_${createUuid()}`;
+      const tempAssistantId = `temp_asst_${createUuid()}`;
+      const prefix = list.slice(0, userIdx);
+
+      const optimisticUser: ChatMessage = {
+        _id: tempUserId,
+        conversationId: convId,
+        role: "user",
+        content: userPrompt,
+        status: "completed",
+        createdAt: new Date().toISOString(),
+      };
+      const optimisticAssistant: ChatMessage = {
+        _id: tempAssistantId,
+        conversationId: convId,
+        role: "assistant",
+        content: "",
+        status: "streaming",
+        createdAt: new Date().toISOString(),
+      };
+
+      set((state) => ({
+        isStreaming: true,
+        activeTurnId: turnId,
+        streamingMessageId: tempAssistantId,
+        abortController: controller,
+        lastError: null,
+        pipelineSteps: [
+          {
+            step: "diagnostic",
+            status: "running",
+            labelEn: "Regenerating verified response...",
+            labelAr: "جاري إعادة توليد الإجابة الموثّقة...",
+          },
+        ],
+        messagesByConversation: {
+          ...state.messagesByConversation,
+          [convId]: [...prefix, optimisticUser, optimisticAssistant],
+        },
+      }));
+
+      bindSocketListeners();
+      await joinConversationRoom(convId);
+
+      try {
+        const res = await chatApi.regenerateMessage(
+          businessId,
+          convId,
+          messageId,
+          controller.signal,
+        );
+        tokenBuffer.clear();
+        const reconciledAssistant: ChatMessage = {
+          ...res.assistantMessage,
+          status: "completed",
+          piiDetected: res.piiDetected,
+          missingDataPrompt: res.missingDataPrompt,
+        };
+        startSmoothReveal({
+          conversationId: convId,
+          finalMessage: reconciledAssistant,
+          placeholderId: tempAssistantId,
+          tempUserId,
+          finalUserMessage: res.userMessage,
+          set,
+          get,
+        });
+      } catch (err) {
+        tokenBuffer.clear();
+        const message =
+          err instanceof Error ? err.message : "Failed to regenerate response";
+        set((state) => ({
+          isStreaming: false,
+          activeTurnId: null,
+          streamingMessageId: null,
+          abortController: null,
+          lastError: message,
+          messagesByConversation: {
+            ...state.messagesByConversation,
+            [convId]: (state.messagesByConversation[convId] ?? []).map((m) =>
+              m._id === tempAssistantId || m._id === state.streamingMessageId
+                ? { ...m, status: "failed" as const, error: { message } }
+                : m,
+            ),
+          },
+        }));
+      }
     },
   };
 });

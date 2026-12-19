@@ -1,8 +1,13 @@
+import env from "../src/config/env.js";
 import { connectDB, disconnectDB } from "../src/config/db.js";
 import { seedDemoData } from "../src/seed/seedDemoData.js";
 import logger from "../src/utils/logger.js";
 
 const run = async () => {
+  if (env.NODE_ENV === "production") {
+    console.error("Refusing to run demo seed script in NODE_ENV=production.");
+    process.exit(1);
+  }
   try {
     await connectDB();
     const summary = await seedDemoData();

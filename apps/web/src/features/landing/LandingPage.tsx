@@ -138,7 +138,6 @@ export function LandingPage() {
   const navigate = useNavigate();
   const isAr = i18n.language === "ar";
   const authStatus = useAuthStore((s) => s.status);
-  const enterDemoMode = useAuthStore((s) => s.enterDemoMode);
 
   const [activeTab, setActiveTab] = useState<AudienceTab>("founders");
   const [activeCap, setActiveCap] = useState<CapabilityKey>("or");
@@ -146,9 +145,8 @@ export function LandingPage() {
 
   const preview = STUDIO_PREVIEW_DATA[activeTab];
 
-  const handleTryDemo = () => {
-    enterDemoMode();
-    navigate("/app/chat");
+  const handleStartNow = () => {
+    navigate(authStatus === "authenticated" ? "/app/chat" : "/login");
   };
 
   return (
@@ -237,10 +235,10 @@ export function LandingPage() {
               <Button
                 variant="secondary"
                 size="lg"
-                onClick={handleTryDemo}
+                onClick={handleStartNow}
                 className="border border-border-strong"
               >
-                <span>{t("landing.hero.secondaryCta")}</span>
+                <span>{t("landing.nav.signIn")}</span>
                 <ArrowRight className="size-4 rtl:rotate-180" />
               </Button>
             </div>
@@ -461,7 +459,7 @@ export function LandingPage() {
                     </span>
                     <button
                       type="button"
-                      onClick={handleTryDemo}
+                      onClick={handleStartNow}
                       aria-label={t("landing.hero.primaryCta")}
                       className="flex size-8 items-center justify-center rounded-full bg-accent-blue text-white transition-transform hover:scale-105 cursor-pointer"
                     >
@@ -474,7 +472,7 @@ export function LandingPage() {
               {/* Active Capability Footer Strip */}
               <button
                 type="button"
-                onClick={handleTryDemo}
+                onClick={handleStartNow}
                 className="relative z-10 flex w-full items-center justify-between rounded-2xl border border-white/10 bg-[#13151b]/90 px-4 py-3 text-start transition-colors hover:border-white/25 cursor-pointer"
               >
                 <div className="flex items-center gap-3">
@@ -749,8 +747,8 @@ export function LandingPage() {
               <Button size="lg" onClick={() => navigate("/get-started")}>
                 {t("landing.nav.getStarted")}
               </Button>
-              <Button variant="outline" size="lg" onClick={handleTryDemo}>
-                {t("landing.hero.secondaryCta")}
+              <Button variant="outline" size="lg" onClick={handleStartNow}>
+                {t("landing.nav.signIn")}
               </Button>
             </div>
           </div>

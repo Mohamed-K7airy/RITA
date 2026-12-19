@@ -15,6 +15,7 @@ import {
   ListChecks,
   Loader2,
   PanelRight,
+  Pencil,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -38,6 +39,7 @@ import { ErrorAlert } from "@/components/common/FeedbackStates";
 import { RitaAvatar } from "@/components/common/RitaAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ChatMessagesSkeleton } from "@/components/ui/skeleton";
 import { NativeSelect } from "@/components/ui/input";
 import { CreateBusinessDialog } from "@/layout/CreateBusinessDialog";
 import { OR_MODELS } from "@/lib/taxonomy";
@@ -60,15 +62,21 @@ type ShelfTab = "businesses" | "scenarios" | "playbooks";
 
 function MessageItem({
   msg,
-  isLast,
+  disabled,
   onRetry,
+  onEdit,
+  onRegenerate,
 }: {
   msg: ChatMessage;
-  isLast: boolean;
+  disabled: boolean;
   onRetry: () => void;
+  onEdit: (newContent: string) => void;
+  onRegenerate: () => void;
 }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(msg.content);
   const [rating, setRating] = useState<"up" | "down" | null>(null);
   const isUser = msg.role === "user";
 
@@ -90,14 +98,26 @@ function MessageItem({
     }
   };
 
+  const handleStartEdit = () => {
+    setDraft(msg.content);
+    setEditing(true);
+  };
+
+  const handleSubmitEdit = () => {
+    const trimmed = draft.trim();
+    if (!trimmed) return;
+    setEditing(false);
+    onEdit(trimmed);
+  };
+
   return (
     <div className={cn("flex gap-3", isUser ? "justify-end" : "justify-start")}>
       {!isUser && <RitaAvatar size="sm" className="mt-0.5" />}
 
       <div
         className={cn(
-          "min-w-0 max-w-[85%] space-y-2 text-start",
-          isUser && "max-w-[78%]",
+          "min-w-0 max-w-[85%] space-y-1.5 text-start",
+          isUser && (editing ? "w-full max-w-[82%]" : "max-w-[78%]"),
         )}
       >
         <div
@@ -109,26 +129,111 @@ function MessageItem({
           )}
         >
           {isUser ? (
-            <p dir="auto" className="whitespace-pre-wrap text-sm leading-relaxed">
-              {msg.content}
-            </p>
+            editing ? (
+              <div className="space-y-2">
+                <textarea
+                  dir="auto"
+                  rows={Math.min(8, Math.max(2, draft.split("\n").length + 1))}
+                  value={draft}
+                  autoFocus
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setEditing(false);
+                      setDraft(msg.content);
+                    } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                      e.preventDefault();
+                      handleSubmitEdit();
+                    }
+                  }}
+                  className="w-full resize-none rounded-lg border border-border-strong bg-background px-3 py-2 text-sm leading-relaxed text-foreground focus:border-accent-blue focus:outline-none"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(false);
+                      setDraft(msg.content);
+                    }}
+                  >
+                    {t("common.cancel")}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={disabled || !draft.trim()}
+                    onClick={handleSubmitEdit}
+                  >
+                    {t("chat.saveAndSend")}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <p dir="auto" className="whitespace-pre-wrap text-sm leading-relaxed">
+                {msg.content}
+              </p>
+            )
           ) : msg.status === "failed" ? (
             <ErrorAlert
               message={msg.error?.message || "Failed to stream response"}
-              onRetry={isLast ? onRetry : undefined}
+              onRetry={onRegenerate}
             />
           ) : msg.content ? (
             <MarkdownBlockRenderer
               content={msg.content}
               isStreaming={msg.status === "streaming"}
             />
-          ) : (
-            <div className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin text-accent-blue" />
-              <span>{t("common.loading")}</span>
+          ) : msg.status === "streaming" ? (
+            <div className="flex items-center gap-1.5 py-2" aria-label="Rita is typing">
+              <span className="size-2 animate-bounce rounded-full bg-accent-blue/70 [animation-delay:-0.2s]" />
+              <span className="size-2 animate-bounce rounded-full bg-accent-blue/70 [animation-delay:-0.1s]" />
+              <span className="size-2 animate-bounce rounded-full bg-accent-blue/70" />
             </div>
+          ) : (
+            <ErrorAlert
+              message={t("chat.emptyResponseError")}
+              onRetry={onRegenerate}
+            />
           )}
         </div>
+
+        {/* User Message Action Bar (Copy · Edit · Regenerate) */}
+        {isUser && !editing && (
+          <div className="flex flex-wrap items-center justify-end gap-1 px-1 text-[11px] text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-secondary hover:text-foreground cursor-pointer"
+            >
+              {copied ? (
+                <Check className="size-3 text-emerald-500" />
+              ) : (
+                <Copy className="size-3" />
+              )}
+              <span>{copied ? t("common.copied") : t("common.copy")}</span>
+            </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={handleStartEdit}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-secondary hover:text-foreground disabled:opacity-40 cursor-pointer"
+            >
+              <Pencil className="size-3" />
+              <span>{t("chat.editMessage")}</span>
+            </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={onRegenerate}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-secondary hover:text-accent-blue disabled:opacity-40 cursor-pointer"
+            >
+              <RefreshCw className="size-3" />
+              <span>{t("chat.regenerate")}</span>
+            </button>
+          </div>
+        )}
 
         {/* Assistant Verification & Action Bar */}
         {!isUser && msg.status !== "streaming" && msg.content && (
@@ -179,16 +284,19 @@ function MessageItem({
               <span>{copied ? t("common.copied") : t("common.copy")}</span>
             </button>
 
-            {isLast && (msg.status === "aborted" || msg.status === "failed") && (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-accent-blue hover:bg-secondary cursor-pointer"
-              >
-                <RefreshCw className="size-3" />
-                <span>{t("common.retry")}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={msg.status === "failed" || msg.status === "aborted" ? onRetry : onRegenerate}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-secondary hover:text-accent-blue disabled:opacity-40 cursor-pointer"
+            >
+              <RefreshCw className="size-3" />
+              <span>
+                {msg.status === "failed" || msg.status === "aborted"
+                  ? t("common.retry")
+                  : t("chat.regenerate")}
+              </span>
+            </button>
 
             <div className="ms-auto flex items-center gap-1">
               <button
@@ -228,8 +336,6 @@ export function StudioChatPage() {
 
   const activeBusiness = useAuthStore(selectActiveBusiness);
   const businesses = useAuthStore((s) => s.businesses);
-  const isDemo = useAuthStore((s) => s.isDemo);
-  const exitSession = useAuthStore((s) => s.exitSession);
 
   const activeConversationId = useStreamStore((s) => s.activeConversationId);
   const messagesMap = useStreamStore((s) => s.messagesByConversation);
@@ -243,6 +349,8 @@ export function StudioChatPage() {
   const sendMessage = useStreamStore((s) => s.sendMessage);
   const stopStreaming = useStreamStore((s) => s.stopStreaming);
   const retryLastFailed = useStreamStore((s) => s.retryLastFailed);
+  const editMessageAndResend = useStreamStore((s) => s.editMessageAndResend);
+  const regenerateMessage = useStreamStore((s) => s.regenerateMessage);
 
   const [input, setInput] = useState("");
   const [inspectorOpen, setInspectorOpen] = useState(false);
@@ -298,7 +406,7 @@ export function StudioChatPage() {
 
   // Load uploads & async jobs when Inspector is open + listen to Socket.IO job events
   useEffect(() => {
-    if (!activeBusiness?._id || isDemo || !inspectorOpen) return;
+    if (!activeBusiness?._id || !inspectorOpen) return;
     let cancelled = false;
     const fetchJobsAndUploads = async () => {
       try {
@@ -325,7 +433,7 @@ export function StudioChatPage() {
       sock.off("job:completed", onJobUpdate);
       sock.off("job:failed", onJobUpdate);
     };
-  }, [activeBusiness?._id, isDemo, inspectorOpen]);
+  }, [activeBusiness?._id, inspectorOpen]);
 
   const handleSend = async (overridePrompt?: string) => {
     if (!activeBusiness) {
@@ -369,24 +477,9 @@ export function StudioChatPage() {
     setUploadNotice(null);
     setUploading(true);
     try {
-      if (isDemo) {
-        await new Promise((r) => window.setTimeout(r, 450));
-        setUploads((prev) => [
-          {
-            _id: `upl_${Date.now()}`,
-            originalName: file.name,
-            mimeType: file.type || "text/csv",
-            sizeBytes: file.size,
-            status: "analyzed",
-            createdAt: new Date().toISOString(),
-          },
-          ...prev,
-        ]);
-      } else {
-        const res = await chatApi.uploadSalesFile(activeBusiness._id, file);
-        setUploads((prev) => [res.upload, ...prev]);
-        if (res.job) setJobs((prev) => [res.job!, ...prev]);
-      }
+      const res = await chatApi.uploadSalesFile(activeBusiness._id, file);
+      setUploads((prev) => [res.upload, ...prev]);
+      if (res.job) setJobs((prev) => [res.job!, ...prev]);
       setUploadNotice(t("chat.uploadedOk"));
       setInspectorOpen(true);
     } catch (err) {
@@ -527,32 +620,12 @@ export function StudioChatPage() {
             <span
               className={cn(
                 "size-2 rounded-full",
-                isDemo
-                  ? "bg-accent-blue"
-                  : socketConnected
-                    ? "bg-emerald-500"
-                    : "bg-amber-500",
+                socketConnected ? "bg-emerald-500" : "bg-amber-500",
               )}
             />
             <span className="text-[11px] font-medium text-muted-foreground">
-              {isDemo
-                ? t("common.demoBadge")
-                : socketConnected
-                  ? t("chat.socketLive")
-                  : t("chat.socketOffline")}
+              {socketConnected ? t("chat.socketLive") : t("chat.socketOffline")}
             </span>
-            {isDemo && (
-              <button
-                type="button"
-                onClick={() => {
-                  exitSession();
-                  navigate("/login");
-                }}
-                className="ms-1 inline-flex items-center rounded-full border border-border bg-surface-elevated px-2.5 py-0.5 text-[11px] font-medium text-accent-blue transition-colors hover:border-border-strong hover:bg-secondary cursor-pointer"
-              >
-                {locale === "ar" ? "تسجيل الدخول (الوضع الحقيقي)" : "Sign in (Live AI)"}
-              </button>
-            )}
           </div>
 
           <Button
@@ -750,10 +823,7 @@ export function StudioChatPage() {
             >
               <div className="mx-auto max-w-3xl space-y-6">
                 {isLoadingMessages ? (
-                  <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
-                    <Loader2 className="size-4 animate-spin text-accent-blue" />
-                    <span>{t("common.loading")}</span>
-                  </div>
+                  <ChatMessagesSkeleton />
                 ) : (
                   <>
                     {/* Live Pipeline / Reasoning Pill (AI Studio "Thought" Collapsible) */}
@@ -808,14 +878,31 @@ export function StudioChatPage() {
                       </div>
                     )}
 
-                    {messages.map((msg, idx) => (
+                    {messages.map((msg) => (
                       <MessageItem
                         key={msg._id}
                         msg={msg}
-                        isLast={idx === messages.length - 1}
+                        disabled={isStreaming}
                         onRetry={() =>
                           activeBusiness &&
                           void retryLastFailed(activeBusiness._id, locale)
+                        }
+                        onEdit={(newContent) =>
+                          activeBusiness &&
+                          void editMessageAndResend({
+                            businessId: activeBusiness._id,
+                            messageId: msg._id,
+                            content: newContent,
+                            locale,
+                          })
+                        }
+                        onRegenerate={() =>
+                          activeBusiness &&
+                          void regenerateMessage({
+                            businessId: activeBusiness._id,
+                            messageId: msg._id,
+                            locale,
+                          })
                         }
                       />
                     ))}

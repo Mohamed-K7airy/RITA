@@ -105,7 +105,6 @@ export function ActionPlanPage() {
   const { t, i18n } = useTranslation();
   const locale: SupportedLocale = i18n.language === "ar" ? "ar" : "en";
   const business = useAuthStore(selectActiveBusiness);
-  const isDemo = useAuthStore((s) => s.isDemo);
 
   const [plans, setPlans] = useState<ActionPlan[]>([]);
   const [playbooks, setPlaybooks] = useState<Playbook[]>([]);
@@ -115,65 +114,6 @@ export function ActionPlanPage() {
 
   useEffect(() => {
     if (!business) return;
-    if (isDemo) {
-      setPlans([
-        {
-          _id: "pln_demo_1",
-          title: "Q4 Profit & COD Stabilization",
-          status: "active",
-          steps: [
-            {
-              stepId: "step-cod-wa",
-              order: 1,
-              title: {
-                en: "Confirm high-AOV COD orders via WhatsApp within 15 min",
-                ar: "تأكيد طلبات COD عالية القيمة عبر واتساب خلال 15 دقيقة",
-              },
-              status: "in_progress",
-            },
-            {
-              stepId: "step-or-split",
-              order: 2,
-              title: {
-                en: "Shift 5,500 EGP to Retargeting & WhatsApp Reactivation",
-                ar: "نقل 5,500 ج.م إلى إعادة الاستهداف وتنشيط واتساب",
-              },
-              status: "todo",
-            },
-            {
-              stepId: "step-fulfilment",
-              order: 3,
-              title: {
-                en: "Pre-pack top-3 bundle SKUs to unlock weekly fulfilment cap",
-                ar: "تجهيز باقات أكثر 3 أصناف مبيعًا لتوسيع الطاقة الأسبوعية",
-              },
-              status: "todo",
-            },
-          ],
-        },
-      ]);
-      setPlaybooks([
-        {
-          playbookId: "cod-whatsapp-confirmation",
-          evidenceStatus: "field_tested",
-          title: {
-            en: "Tiered WhatsApp COD Confirmation",
-            ar: "تأكيد طلبات COD بنظام الشرائح عبر واتساب",
-          },
-          score: 0.94,
-        },
-        {
-          playbookId: "meta-retargeting-budget-shift",
-          evidenceStatus: "field_tested",
-          title: {
-            en: "Meta Retargeting Budget Shift",
-            ar: "إعادة توزيع ميزانية إعادة الاستهداف في Meta",
-          },
-          score: 0.89,
-        },
-      ]);
-      return;
-    }
 
     Promise.all([
       planApi.listPlans(business._id),
@@ -186,7 +126,7 @@ export function ActionPlanPage() {
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Failed to load plans"),
       );
-  }, [business, isDemo]);
+  }, [business]);
 
   const activePlan =
     plans.find((p) => p.status === "active") ?? plans[0] ?? null;
@@ -200,28 +140,13 @@ export function ActionPlanPage() {
     setSavingId(stepId);
     setError(null);
     try {
-      if (isDemo) {
-        setPlans((prev) =>
-          prev.map((p) =>
-            p._id !== planId
-              ? p
-              : {
-                  ...p,
-                  steps: p.steps.map((s) =>
-                    s.stepId === stepId ? { ...s, status } : s,
-                  ),
-                },
-          ),
-        );
-      } else {
-        const updated = await planApi.updateStepStatus(
-          business._id,
-          planId,
-          stepId,
-          status,
-        );
-        setPlans((prev) => prev.map((p) => (p._id === planId ? updated : p)));
-      }
+      const updated = await planApi.updateStepStatus(
+        business._id,
+        planId,
+        stepId,
+        status,
+      );
+      setPlans((prev) => prev.map((p) => (p._id === planId ? updated : p)));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update step");
     } finally {
@@ -326,12 +251,10 @@ export function ActionPlanPage() {
           <h1 className="text-xl font-bold tracking-tight">{t("plan.title")}</h1>
           <p className="text-xs text-muted-foreground">{t("plan.subtitle")}</p>
         </div>
-        {!isDemo && (
-          <Button size="pill" onClick={() => void handleCreateStarterPlan()}>
-            <Plus className="size-3.5" />
-            <span>{t("plan.createPlan")}</span>
-          </Button>
-        )}
+        <Button size="pill" onClick={() => void handleCreateStarterPlan()}>
+          <Plus className="size-3.5" />
+          <span>{t("plan.createPlan")}</span>
+        </Button>
       </div>
 
       {error && <ErrorAlert message={error} />}
@@ -361,11 +284,9 @@ export function ActionPlanPage() {
               title={t("plan.tabs.active")}
               description={t("plan.noPlan")}
               action={
-                !isDemo ? (
-                  <Button size="pill" onClick={() => void handleCreateStarterPlan()}>
-                    {t("plan.createPlan")}
-                  </Button>
-                ) : undefined
+                <Button size="pill" onClick={() => void handleCreateStarterPlan()}>
+                  {t("plan.createPlan")}
+                </Button>
               }
             />
           ) : (
@@ -467,9 +388,8 @@ export function ActionPlanPage() {
                       {pb.missingFacts.join(", ")}
                     </p>
                   )}
-                  {!isDemo &&
-                    ((pb.locales?.en?.steps?.length ?? 0) > 0 ||
-                      (pb.locales?.ar?.steps?.length ?? 0) > 0) && (
+                  {((pb.locales?.en?.steps?.length ?? 0) > 0 ||
+                    (pb.locales?.ar?.steps?.length ?? 0) > 0) && (
                       <Button
                         type="button"
                         size="sm"

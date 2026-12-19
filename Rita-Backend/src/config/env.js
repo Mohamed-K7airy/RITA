@@ -105,6 +105,11 @@ export const parseEnv = (source = process.env) => {
       .join("; ");
     throw new Error(`Invalid environment configuration: ${formatted}`);
   }
+  if (result.data.NODE_ENV === "production" && result.data.LLM_PROVIDER === "mock") {
+    throw new Error(
+      "Invalid environment configuration: LLM_PROVIDER=mock is forbidden in production",
+    );
+  }
   return Object.freeze(result.data);
 };
 

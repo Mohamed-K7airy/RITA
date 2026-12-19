@@ -18,3 +18,4 @@ dist/
 # Generated Artifacts
 *.pdf
 !docs/Rita_Tech_Document.pdf
+keys.txt

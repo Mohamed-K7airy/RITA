@@ -172,22 +172,21 @@ export function SimulatorOrPage() {
   const { t, i18n } = useTranslation();
   const locale: SupportedLocale = i18n.language === "ar" ? "ar" : "en";
   const business = useAuthStore(selectActiveBusiness);
-  const isDemo = useAuthStore((s) => s.isDemo);
   const currency = business?.baseCurrency ?? "EGP";
 
-  // Engine Inputs (hydrated from real Living Business Profile facts when logged in)
-  const [aov, setAov] = useState(isDemo ? "520" : "");
-  const [cogs, setCogs] = useState(isDemo ? "195" : "");
-  const [shipping, setShipping] = useState(isDemo ? "55" : "0");
-  const [returnPct, setReturnPct] = useState(isDemo ? "22" : "0");
-  const [feePct, setFeePct] = useState(isDemo ? "2" : "0");
-  const [cac, setCac] = useState(isDemo ? "48" : "0");
-  const [orders, setOrders] = useState(isDemo ? "950" : "");
-  const [fixedCosts, setFixedCosts] = useState(isDemo ? "65000" : "0");
+  // Engine Inputs (hydrated from real Living Business Profile facts)
+  const [aov, setAov] = useState("");
+  const [cogs, setCogs] = useState("");
+  const [shipping, setShipping] = useState("0");
+  const [returnPct, setReturnPct] = useState("0");
+  const [feePct, setFeePct] = useState("0");
+  const [cac, setCac] = useState("0");
+  const [orders, setOrders] = useState("");
+  const [fixedCosts, setFixedCosts] = useState("0");
 
   // OR State
   const [orModel, setOrModel] = useState<OrModelId>("budget_allocation");
-  const [totalBudget, setTotalBudget] = useState(isDemo ? "25000" : "");
+  const [totalBudget, setTotalBudget] = useState("");
   const [channels, setChannels] = useState<MarketingChannel[]>([]);
 
   const [history, setHistory] = useState<Computation[]>([]);
@@ -197,7 +196,7 @@ export function SimulatorOrPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!business || isDemo) return;
+    if (!business) return;
     Promise.all([
       computeApi.list(business._id),
       businessApi.listFacts(business._id),
@@ -249,7 +248,7 @@ export function SimulatorOrPage() {
         }
       })
       .catch(() => undefined);
-  }, [business, isDemo]);
+  }, [business]);
 
   if (!business) {
     return (
@@ -291,59 +290,21 @@ export function SimulatorOrPage() {
     setError(null);
     setRunning(true);
     try {
-      if (isDemo) {
-        const deliveredRate = 1 - nRet / 100;
-        const deliveredOrders = nOrders * deliveredRate;
-        const monthlyRevenue = deliveredOrders * nAov;
-        const variableCosts =
-          deliveredOrders * (nCogs + nAov * (nFee / 100)) +
-          nOrders * (nShip + nCac);
-        const monthlyExpenses = variableCosts + nFixed;
-        const monthlyNetProfit = monthlyRevenue - monthlyExpenses;
-        const netMarginPerOrder =
-          deliveredOrders > 0 ? (monthlyRevenue - variableCosts) / deliveredOrders : 0;
-        const breakevenCpa = Math.max(0, nAov * (1 - nFee / 100) - nCogs - nShip);
-        const breakevenRoas = breakevenCpa > 0 ? nAov / breakevenCpa : 0;
-
-        const demoComp: Computation = {
-          _id: `cmp_${Date.now()}`,
-          kind: "engine",
-          model: "unit_economics_scenarios",
-          status: "completed",
-          createdAt: new Date().toISOString(),
-          outputs: {
-            monthlyRevenue: toDecimalString(monthlyRevenue),
-            monthlyExpenses: toDecimalString(monthlyExpenses),
-            monthlyNetProfit: toDecimalString(monthlyNetProfit),
-            netMarginPerOrder: toDecimalString(netMarginPerOrder),
-            breakevenCpa: toDecimalString(breakevenCpa),
-            breakevenRoas: toDecimalString(breakevenRoas),
-            scenarios: {
-              pessimistic: toDecimalString(monthlyNetProfit * 0.72),
-              base: toDecimalString(monthlyNetProfit),
-              optimistic: toDecimalString(monthlyNetProfit * 1.26),
-            },
-          },
-        };
-        setEngineComp(demoComp);
-        setHistory((prev) => [demoComp, ...prev]);
-      } else {
-        const res = await computeApi.runEngine(business._id, {
-          model: "unit_economics_scenarios",
-          inputs: {
-            avgOrderValue: toDecimalString(nAov),
-            cogsPerOrder: toDecimalString(nCogs),
-            shippingCostPerOrder: toDecimalString(nShip),
-            returnRate: (nRet / 100).toFixed(4),
-            paymentFeeRate: (nFee / 100).toFixed(4),
-            cac: toDecimalString(nCac),
-            monthlyOrders: String(Math.round(nOrders)),
-            monthlyFixedCosts: toDecimalString(nFixed),
-          },
-        });
-        setEngineComp(res.computation);
-        setHistory((prev) => [res.computation, ...prev]);
-      }
+      const res = await computeApi.runEngine(business._id, {
+        model: "unit_economics_scenarios",
+        inputs: {
+          avgOrderValue: toDecimalString(nAov),
+          cogsPerOrder: toDecimalString(nCogs),
+          shippingCostPerOrder: toDecimalString(nShip),
+          returnRate: (nRet / 100).toFixed(4),
+          paymentFeeRate: (nFee / 100).toFixed(4),
+          cac: toDecimalString(nCac),
+          monthlyOrders: String(Math.round(nOrders)),
+          monthlyFixedCosts: toDecimalString(nFixed),
+        },
+      });
+      setEngineComp(res.computation);
+      setHistory((prev) => [res.computation, ...prev]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Engine computation failed");
     } finally {
@@ -360,40 +321,17 @@ export function SimulatorOrPage() {
     setError(null);
     setRunning(true);
     try {
-      if (isDemo) {
-        const demoOpt: Computation = {
-          _id: `opt_${Date.now()}`,
-          kind: "optimize",
-          model: orModel,
-          status: "completed",
-          solverStatus: "OPTIMAL",
-          latencyMs: 28,
-          createdAt: new Date().toISOString(),
-          outputs: {
-            objectiveUpliftPct: "19.4",
-            bindingConstraint: "weekly_fulfilment_cap (400 orders/wk)",
-            allocations: [
-              { channel: "Meta Acquisition", current: Math.round(budget * 0.56), optimal: Math.round(budget * 0.34) },
-              { channel: "Meta Retargeting", current: Math.round(budget * 0.24), optimal: Math.round(budget * 0.40) },
-              { channel: "WhatsApp Reactivation", current: Math.round(budget * 0.20), optimal: Math.round(budget * 0.26) },
-            ],
-          },
-        };
-        setOptComp(demoOpt);
-        setHistory((prev) => [demoOpt, ...prev]);
-      } else {
-        const res = await computeApi.runOptimize(business._id, {
-          model: orModel,
-          overrides: { totalBudget: toDecimalString(budget) },
-          options: {
-            timeLimitMs: 5000,
-            returnShadowPrices: true,
-            relaxIfInfeasible: true,
-          },
-        });
-        setOptComp(res.computation);
-        setHistory((prev) => [res.computation, ...prev]);
-      }
+      const res = await computeApi.runOptimize(business._id, {
+        model: orModel,
+        overrides: { totalBudget: toDecimalString(budget) },
+        options: {
+          timeLimitMs: 5000,
+          returnShadowPrices: true,
+          relaxIfInfeasible: true,
+        },
+      });
+      setOptComp(res.computation);
+      setHistory((prev) => [res.computation, ...prev]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Optimization failed");
     } finally {
@@ -538,7 +476,7 @@ export function SimulatorOrPage() {
                 </Card>
 
                 <Card>
-                  <CardContent className="space-y-1.5 p-4">
+                  <CardContent className="flex flex-col gap-1.5 p-4">
                     <span className="text-xs text-muted-foreground">
                       {t("simulator.kpis.expenses")}
                     </span>
@@ -551,7 +489,7 @@ export function SimulatorOrPage() {
                 </Card>
 
                 <Card>
-                  <CardContent className="space-y-1.5 p-4">
+                  <CardContent className="flex flex-col gap-1.5 p-4">
                     <span className="text-xs text-muted-foreground">
                       {t("simulator.kpis.netProfit")}
                     </span>
@@ -565,7 +503,7 @@ export function SimulatorOrPage() {
                 </Card>
 
                 <Card>
-                  <CardContent className="space-y-1.5 p-4">
+                  <CardContent className="flex flex-col gap-1.5 p-4">
                     <span className="text-xs text-muted-foreground">
                       {t("simulator.kpis.breakevenCpa")}
                     </span>
@@ -586,10 +524,14 @@ export function SimulatorOrPage() {
                 <CardContent>
                   <div className="h-56 w-full" dir="ltr">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={engineView.scenarios}>
+                      <BarChart
+                        data={engineView.scenarios}
+                        margin={{ top: 8, right: 12, left: 8, bottom: 4 }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
                         <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                         <YAxis
+                          width={96}
                           tick={{ fontSize: 11 }}
                           tickFormatter={(v: number) =>
                             formatCurrency(v, currency, locale)

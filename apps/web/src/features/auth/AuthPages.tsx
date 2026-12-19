@@ -60,7 +60,6 @@ export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const applySession = useAuthStore((s) => s.applySession);
-  const enterDemoMode = useAuthStore((s) => s.enterDemoMode);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -141,18 +140,6 @@ export function LoginPage() {
           )}
         </Button>
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            enterDemoMode();
-            navigate("/app/chat");
-          }}
-          className="h-9 w-full rounded-full text-xs"
-        >
-          {t("auth.tryDemo")}
-        </Button>
-
         <p className="pt-2 text-center text-xs text-muted-foreground">
           {t("auth.noAccount")}{" "}
           <Link
@@ -173,7 +160,6 @@ export function RegisterPage() {
   const draft = useAuthStore((s) => s.getStartedDraft);
   const applySession = useAuthStore((s) => s.applySession);
   const refreshBusinesses = useAuthStore((s) => s.refreshBusinesses);
-  const enterDemoMode = useAuthStore((s) => s.enterDemoMode);
 
   const locale: SupportedLocale = i18n.language === "ar" ? "ar" : "en";
   const [fullName, setFullName] = useState("");
@@ -267,7 +253,7 @@ export function RegisterPage() {
             dir="auto"
             value={organizationName}
             onChange={(e) => setOrganizationName(e.target.value)}
-            placeholder="Nile Apparel Co."
+            placeholder={t("auth.organizationName")}
             required
           />
         </label>
@@ -328,18 +314,6 @@ export function RegisterPage() {
               <span>{t("auth.registerButton")}</span>
             </>
           )}
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            enterDemoMode(draft ?? undefined);
-            navigate("/app/chat");
-          }}
-          className="h-9 w-full rounded-full text-xs"
-        >
-          {t("auth.tryDemo")}
         </Button>
 
         <p className="pt-1 text-center text-xs text-muted-foreground">

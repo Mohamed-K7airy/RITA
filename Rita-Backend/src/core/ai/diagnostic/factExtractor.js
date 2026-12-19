@@ -62,6 +62,14 @@ const FACT_PATTERNS = [
     ),
   },
   {
+    key: "variable_cost_per_order",
+    unit: "currency",
+    regex: new RegExp(
+      `(?:packaging(?:\\s*(?:and|&)\\s*handling)?(?:\\s*cost)?|handling(?:\\s*cost)?|fulfillment(?:\\s*cost)?|(?:extra|additional)?\\s*variable\\s*(?:operating\\s*)?cost(?:\\s*per\\s*order)?|(?:ال)?مصاريف\\s*(?:ال)?تشغيلي[ةه]\\s*(?:ال)?متغير[ةه](?:\\s*(?:ال)?(?:إ|ا)ضافي[ةه])?(?:\\s*لكل\\s*(?:طلب|أوردر|اوردر))?(?:\\s*\\([^)]{0,30}\\))?|تغليف\\s*ومناول[ةه]|تكلف[ةه]\\s*(?:ال)?تغليف|تغليف|مناول[ةه])${GAP}${NUM}`,
+      "i",
+    ),
+  },
+  {
     key: "return_rate",
     unit: "ratio",
     regex: new RegExp(

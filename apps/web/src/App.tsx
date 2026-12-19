@@ -6,8 +6,8 @@ import {
   Routes,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
+import { AppShellSkeleton, PageSkeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   AcceptInvitePage,
@@ -69,21 +69,13 @@ const queryClient = new QueryClient({
 });
 
 function PageLoader() {
-  return (
-    <div className="flex h-full min-h-[240px] items-center justify-center">
-      <Loader2 className="size-5 animate-spin text-accent-blue" />
-    </div>
-  );
+  return <PageSkeleton />;
 }
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const status = useAuthStore((s) => s.status);
   if (status === "idle" || status === "loading") {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-background">
-        <Loader2 className="size-6 animate-spin text-accent-blue" />
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
   if (status !== "authenticated") {
     return <Navigate to="/login" replace />;

@@ -42,7 +42,6 @@ export function SettingsPage() {
   const activeTab = searchParams.get("tab") || "org";
 
   const org = useAuthStore((s) => s.organization);
-  const isDemo = useAuthStore((s) => s.isDemo);
   const hasPermission = useAuthStore((s) => s.hasPermission);
   const hydrate = useAuthStore((s) => s.hydrate);
 
@@ -71,44 +70,6 @@ export function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isDemo) {
-      setBilling({
-        defaultProvider: "paymob",
-        providers: ["paymob", "manual"],
-        plans: [
-          {
-            planCode: "founding_package",
-            amount: "299.00",
-            currency: "EGP",
-            interval: "one_time",
-            durationDays: 90,
-            entitlements: {
-              maxBusinesses: 1,
-              maxMembers: 5,
-              reportsPerMonth: 30,
-              aiMessagesPerMonth: 500,
-            },
-          },
-          {
-            planCode: "weekly_followup",
-            amount: "79.00",
-            currency: "EGP",
-            interval: "monthly",
-            durationDays: 30,
-            entitlements: {
-              maxBusinesses: 2,
-              maxMembers: 10,
-              reportsPerMonth: 60,
-              aiMessagesPerMonth: 1500,
-            },
-          },
-        ],
-        subscriptions: [],
-        payments: [],
-      });
-      return;
-    }
-
     if (activeTab === "team") {
       Promise.all([teamApi.listMembers(), teamApi.listInvitations()])
         .then(([m, inv]) => {
@@ -132,7 +93,7 @@ export function SettingsPage() {
         .then((r) => setLogs(r.logs ?? []))
         .catch(() => undefined);
     }
-  }, [activeTab, isDemo, hasPermission]);
+  }, [activeTab, hasPermission]);
 
   const handleSaveOrg = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,15 +101,13 @@ export function SettingsPage() {
     setNotice(null);
     setBusy(true);
     try {
-      if (!isDemo) {
-        await orgApi.updateCurrent({
-          name: orgName.trim(),
-          countryCode: countryCode.trim().toUpperCase(),
-          defaultCurrency,
-          timezone: timezone.trim(),
-        });
-        await hydrate();
-      }
+      await orgApi.updateCurrent({
+        name: orgName.trim(),
+        countryCode: countryCode.trim().toUpperCase(),
+        defaultCurrency,
+        timezone: timezone.trim(),
+      });
+      await hydrate();
       setNotice(t("account.saved"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update organization");
@@ -163,13 +122,11 @@ export function SettingsPage() {
     setError(null);
     setBusy(true);
     try {
-      if (!isDemo) {
-        const created = await teamApi.createInvitation({
-          email: inviteEmail.trim(),
-          role: inviteRole,
-        });
-        setInvitations((prev) => [created, ...prev]);
-      }
+      const created = await teamApi.createInvitation({
+        email: inviteEmail.trim(),
+        role: inviteRole,
+      });
+      setInvitations((prev) => [created, ...prev]);
       setInviteEmail("");
       setNotice(t("account.saved"));
     } catch (err) {
@@ -183,10 +140,6 @@ export function SettingsPage() {
     setError(null);
     setBusy(true);
     try {
-      if (isDemo) {
-        setNotice(`Demo checkout initiated for ${planCode}.`);
-        return;
-      }
       const res = await billingApi.checkout({
         planCode,
         provider: billing?.defaultProvider || "paymob",
@@ -209,13 +162,11 @@ export function SettingsPage() {
     setError(null);
     setBusy(true);
     try {
-      if (!isDemo) {
-        const created = await governanceApi.createDataRequest({
-          type,
-          scope: "organization",
-        });
-        setDataRequests((prev) => [created, ...prev]);
-      }
+      const created = await governanceApi.createDataRequest({
+        type,
+        scope: "organization",
+      });
+      setDataRequests((prev) => [created, ...prev]);
       setNotice(t("account.saved"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Data request failed");
@@ -441,7 +392,7 @@ export function SettingsPage() {
                     variant="ghost"
                     size="icon"
                     onClick={async () => {
-                      if (!isDemo) await teamApi.revokeInvitation(inv._id);
+                      await teamApi.revokeInvitation(inv._id);
                       setInvitations((prev) => prev.filter((x) => x._id !== inv._id));
                     }}
                   >

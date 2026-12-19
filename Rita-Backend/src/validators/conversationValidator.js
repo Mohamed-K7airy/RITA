@@ -21,3 +21,15 @@ export const sendMessageSchema = z
     clientMessageId: z.string().trim().min(1).max(128).optional(),
   })
   .strict();
+
+export const messageIdParamsSchema = z.object({
+  businessId: z.string().regex(OBJECT_ID_REGEX, "Invalid businessId"),
+  id: z.string().regex(OBJECT_ID_REGEX, "Invalid conversation id"),
+  messageId: z.string().regex(OBJECT_ID_REGEX, "Invalid message id"),
+});
+
+export const editMessageSchema = z
+  .object({
+    content: z.string().trim().min(1, "Message content is required").max(20000),
+  })
+  .strict();

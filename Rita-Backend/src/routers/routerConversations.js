@@ -5,6 +5,8 @@ import { PERMISSIONS as P } from "../utils/userRoles.js";
 import {
   conversationIdParamsSchema,
   createConversationSchema,
+  editMessageSchema,
+  messageIdParamsSchema,
   sendMessageSchema,
 } from "../validators/conversationValidator.js";
 import controller from "../controllers/controllerConversations.js";
@@ -38,6 +40,20 @@ router.post(
   requirePermission(P.CONVERSATION_SEND),
   validate({ params: conversationIdParamsSchema, body: sendMessageSchema }),
   controller.sendMessage,
+);
+
+router.patch(
+  "/:id/messages/:messageId",
+  requirePermission(P.CONVERSATION_SEND),
+  validate({ params: messageIdParamsSchema, body: editMessageSchema }),
+  controller.editMessage,
+);
+
+router.post(
+  "/:id/messages/:messageId/regenerate",
+  requirePermission(P.CONVERSATION_SEND),
+  validate({ params: messageIdParamsSchema }),
+  controller.regenerateMessage,
 );
 
 export default router;

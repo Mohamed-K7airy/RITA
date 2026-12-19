@@ -229,7 +229,10 @@ export const downloadReport = async (organizationId, businessId, reportId) => {
     reportId: String(report._id),
     originalName: file.originalName,
     mimeType: file.mimeType,
-    signedUrl: storageService.getSignedUrl(file.storage, 300),
+    signedUrl: storageService.getSignedUrl(file.storage, 300, {
+      originalName: file.originalName,
+      format: report.format,
+    }),
     expiresInSeconds: 300,
   };
 };
@@ -302,7 +305,10 @@ export const accessSharedReport = async (rawToken) => {
   return {
     format: report.format,
     locale: report.locale,
-    signedUrl: storageService.getSignedUrl(file.storage, 180),
+    signedUrl: storageService.getSignedUrl(file.storage, 180, {
+      originalName: file.originalName,
+      format: report.format,
+    }),
     expiresInSeconds: 180,
   };
 };

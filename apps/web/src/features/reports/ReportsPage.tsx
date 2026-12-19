@@ -26,7 +26,6 @@ export function ReportsPage() {
   const { t, i18n } = useTranslation();
   const uiLocale: SupportedLocale = i18n.language === "ar" ? "ar" : "en";
   const business = useAuthStore(selectActiveBusiness);
-  const isDemo = useAuthStore((s) => s.isDemo);
   const hasPermission = useAuthStore((s) => s.hasPermission);
 
   const [reports, setReports] = useState<ReportRecord[]>([]);
@@ -40,7 +39,7 @@ export function ReportsPage() {
   const tr = i18n.getFixedT(reportLocale);
 
   useEffect(() => {
-    if (!business || isDemo) return;
+    if (!business) return;
     Promise.all([
       reportsApi.list(business._id),
       computeApi.list(business._id),
@@ -52,7 +51,7 @@ export function ReportsPage() {
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Failed to load reports"),
       );
-  }, [business, isDemo]);
+  }, [business]);
 
   if (!business) {
     return (
@@ -70,33 +69,22 @@ export function ReportsPage() {
     setError(null);
     setCreating(true);
     try {
-      if (isDemo) {
-        const rec: ReportRecord = {
-          _id: `rep_${Date.now()}`,
-          format,
-          locale: reportLocale,
-          status: "completed",
-          fileName: `rita-executive-${reportLocale}.${format}`,
-          createdAt: new Date().toISOString(),
-        };
-        setReports((prev) => [rec, ...prev]);
-      } else {
-        const ids = computations.slice(0, 3).map((c) => c._id);
-        if (ids.length === 0) {
-          setError(
-            uiLocale === "ar"
-              ? "شغّل حساب المحرك المالي أو محرك بحوث العمليات أولًا في صفحة المحاكي قبل تصدير التقرير."
-              : "Run at least one Financial Engine or OR computation in Simulator before exporting a report.",
-          );
-          return;
-        }
-        const created = await reportsApi.create(business._id, {
-          format,
-          locale: reportLocale,
-          includedComputationIds: ids,
-        });
-        setReports((prev) => [created, ...prev]);
+      const ids = computations.slice(0, 3).map((c) => c._id);
+      if (ids.length === 0) {
+        setError(
+          uiLocale === "ar"
+            ? "شغّل حساب المحرك المالي أو محرك بحوث العمليات أولًا في صفحة المحاكي قبل تصدير التقرير."
+            : "Run at least one Financial Engine or OR computation in Simulator before exporting a report.",
+        );
+        return;
       }
+      const res = await reportsApi.create(business._id, {
+        format,
+        locale: reportLocale,
+        includedComputationIds: ids,
+      });
+      const createdReport = res.report ?? (res as unknown as ReportRecord);
+      setReports((prev) => [createdReport, ...prev]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Report generation failed");
     } finally {
@@ -105,14 +93,11 @@ export function ReportsPage() {
   };
 
   const handleDownload = async (id: string) => {
-    if (isDemo) {
-      window.print();
-      return;
-    }
     try {
       const res = await reportsApi.getDownloadUrl(business._id, id);
-      if (res.url) {
-        window.open(res.url, "_blank", "noopener,noreferrer");
+      const targetUrl = res.signedUrl || res.url;
+      if (targetUrl) {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch download link");
@@ -120,7 +105,6 @@ export function ReportsPage() {
   };
 
   const handleShare = async (id: string) => {
-    if (isDemo) return;
     try {
       const res = await reportsApi.share(business._id, id, 7);
       const url = `${window.location.origin}/shared/reports/${res.shareToken}`;
@@ -287,7 +271,7 @@ export function ReportsPage() {
                     <Download className="size-3.5" />
                     <span>{t("common.download")}</span>
                   </Button>
-                  {hasPermission("report.share") && !isDemo && (
+                  {hasPermission("report.share") && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -306,19 +290,17 @@ export function ReportsPage() {
                       </span>
                     </Button>
                   )}
-                  {!isDemo && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={async () => {
-                        await reportsApi.remove(business._id, rep._id);
-                        setReports((prev) => prev.filter((r) => r._id !== rep._id));
-                      }}
-                    >
-                      <Trash2 className="size-3.5 text-muted-foreground hover:text-rose-500" />
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={async () => {
+                      await reportsApi.remove(business._id, rep._id);
+                      setReports((prev) => prev.filter((r) => r._id !== rep._id));
+                    }}
+                  >
+                    <Trash2 className="size-3.5 text-muted-foreground hover:text-rose-500" />
+                  </Button>
                 </div>
               </CardHeader>
             </Card>

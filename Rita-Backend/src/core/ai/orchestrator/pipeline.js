@@ -7,7 +7,8 @@ import {
   buildSystemPrompt,
 } from "../prompts/systemPrompts.js";
 
-const MAX_HISTORY_MESSAGES = 12;
+const MAX_HISTORY_MESSAGES = 6;
+const MAX_ASSISTANT_HISTORY_CHARS = 900;
 
 /**
  * Deterministic step-by-step AI Turn Pipeline (Architecture §2 & §4).
@@ -29,10 +30,14 @@ export const runAiTurn = async ({
 }) => {
   // 1) PII filter before any text leaves Node for an external LLM (A-15)
   const piiResult = filterPii(userMessage, { knownNames });
-  const sanitizedHistory = history.slice(-MAX_HISTORY_MESSAGES).map((m) => ({
-    role: m.role,
-    content: filterPii(m.content, { knownNames }).sanitizedText,
-  }));
+  const sanitizedHistory = history.slice(-MAX_HISTORY_MESSAGES).map((m) => {
+    const clean = filterPii(m.content, { knownNames }).sanitizedText;
+    const trimmed =
+      m.role === "assistant" && clean.length > MAX_ASSISTANT_HISTORY_CHARS
+        ? `${clean.slice(0, MAX_ASSISTANT_HISTORY_CHARS)}...`
+        : clean;
+    return { role: m.role, content: trimmed };
+  });
 
   // 2) Build per-turn Number Registry (facts + computations + current message + recent history)
   const registry = buildNumberRegistry({

@@ -1,8 +1,26 @@
-import { memo, useMemo } from "react";
+import { Fragment, memo, useMemo, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
-import { splitMarkdownBlocks } from "@/stream/markdownBlocks";
+import { BR_SENTINEL, splitMarkdownBlocks } from "@/stream/markdownBlocks";
+
+function renderWithBreaks(node: ReactNode): ReactNode {
+  if (typeof node === "string" && node.includes(BR_SENTINEL)) {
+    const parts = node.split(BR_SENTINEL);
+    return parts.map((part, i) => (
+      <Fragment key={i}>
+        {part.trim()}
+        {i < parts.length - 1 && <br />}
+      </Fragment>
+    ));
+  }
+  if (Array.isArray(node)) {
+    return node.map((child, i) => (
+      <Fragment key={i}>{renderWithBreaks(child)}</Fragment>
+    ));
+  }
+  return node;
+}
 
 const MemoizedMarkdownBlock = memo(function MemoizedMarkdownBlock({
   content,
@@ -36,7 +54,7 @@ const MemoizedMarkdownBlock = memo(function MemoizedMarkdownBlock({
           ),
           p: ({ children }) => (
             <p className="text-sm leading-relaxed text-foreground/95">
-              {children}
+              {renderWithBreaks(children)}
             </p>
           ),
           a: ({ href, children }) => (
@@ -106,7 +124,7 @@ const MemoizedMarkdownBlock = memo(function MemoizedMarkdownBlock({
           ),
           td: ({ children }) => (
             <td className="border-b border-border px-3 py-2 text-foreground tabular-nums">
-              {children}
+              {renderWithBreaks(children)}
             </td>
           ),
           strong: ({ children }) => (

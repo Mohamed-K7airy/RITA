@@ -40,7 +40,6 @@ export function CreateBusinessDialog({
     useAuthStore((s) => s.organization?.defaultCurrency) ?? "EGP";
   const refreshBusinesses = useAuthStore((s) => s.refreshBusinesses);
   const setActiveBusinessId = useAuthStore((s) => s.setActiveBusinessId);
-  const isDemo = useAuthStore((s) => s.isDemo);
 
   const [name, setName] = useState("");
   const [niche, setNiche] = useState<BusinessNiche>("ecommerce");
@@ -57,10 +56,6 @@ export function CreateBusinessDialog({
     setSaving(true);
     setError(null);
     try {
-      if (isDemo) {
-        onOpenChange(false);
-        return;
-      }
       const created = await businessApi.create({
         name: name.trim(),
         niche,

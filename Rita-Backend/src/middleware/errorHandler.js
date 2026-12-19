@@ -59,6 +59,14 @@ const normalizeError = (err) => {
     return AppError.create("Malformed JSON request body", 400, httpStatusText.ERROR);
   }
 
+  if (err?.isOperational && Number.isInteger(err?.statusCode) && err.statusCode >= 400 && err.statusCode < 600) {
+    return AppError.create(
+      err.message || "Upstream service error",
+      err.statusCode,
+      httpStatusText.ERROR,
+    );
+  }
+
   return null;
 };
 

@@ -30,6 +30,7 @@ import { ProvenanceBadge } from "@/components/common/ProvenanceBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardsGridSkeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -47,61 +48,10 @@ import {
 import { isNonNegativeNumber, parseStrictNumber } from "@/lib/validation";
 import { selectActiveBusiness, useAuthStore } from "@/stores/authStore";
 
-const DEMO_FACTS: Fact[] = [
-  {
-    _id: "f1",
-    key: "avg_order_value",
-    valueNumber: "520.00",
-    unit: "currency",
-    currency: "EGP",
-    provenanceType: "user_data",
-    sourceRef: "Shopify last 30 days",
-    confidence: 1,
-    version: 2,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: "f2",
-    key: "return_rate",
-    valueNumber: "0.22",
-    unit: "ratio",
-    provenanceType: "user_data",
-    sourceRef: "Courier settlement report",
-    confidence: 0.95,
-    version: 2,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: "f3",
-    key: "cac",
-    valueNumber: "48.00",
-    unit: "currency",
-    currency: "EGP",
-    provenanceType: "sourced",
-    sourceRef: "Meta Ads Manager export",
-    confidence: 0.94,
-    version: 1,
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    _id: "f4",
-    key: "monthly_fixed_costs",
-    valueNumber: "65000.00",
-    unit: "currency",
-    currency: "EGP",
-    provenanceType: "estimated",
-    sourceRef: "Warehouse, staff & tools",
-    confidence: 0.7,
-    version: 1,
-    updatedAt: new Date().toISOString(),
-  },
-];
-
 export function BusinessProfilePage() {
   const { t, i18n } = useTranslation();
   const locale: SupportedLocale = i18n.language === "ar" ? "ar" : "en";
   const business = useAuthStore(selectActiveBusiness);
-  const isDemo = useAuthStore((s) => s.isDemo);
 
   const [facts, setFacts] = useState<Fact[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -147,10 +97,6 @@ export function BusinessProfilePage() {
 
   useEffect(() => {
     if (!business) return;
-    if (isDemo) {
-      setFacts(DEMO_FACTS.map((f) => ({ ...f, currency: f.unit === "currency" ? currency : null })));
-      return;
-    }
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -178,7 +124,7 @@ export function BusinessProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [business, isDemo, currency]);
+  }, [business, currency]);
 
   if (!business) {
     return (
@@ -222,31 +168,9 @@ export function BusinessProfilePage() {
         sourceRef: factSource.trim() || "Living Profile update",
         confidence: conf,
       };
-      if (isDemo) {
-        setFacts((prev) => {
-          const existing = prev.find((f) => f.key === payload.key);
-          const nextItem: Fact = {
-            _id: existing?._id ?? `f_${Date.now()}`,
-            key: payload.key,
-            valueNumber: payload.valueNumber,
-            valueText: payload.valueText,
-            unit: payload.unit,
-            currency: payload.currency,
-            provenanceType: payload.provenanceType,
-            sourceRef: payload.sourceRef,
-            confidence: conf,
-            version: (existing?.version ?? 0) + 1,
-            updatedAt: new Date().toISOString(),
-          };
-          return existing
-            ? prev.map((f) => (f.key === payload.key ? nextItem : f))
-            : [nextItem, ...prev];
-        });
-      } else {
-        await businessApi.upsertFacts(business._id, [payload]);
-        const refreshed = await businessApi.listFacts(business._id);
-        setFacts(refreshed.facts ?? []);
-      }
+      await businessApi.upsertFacts(business._id, [payload]);
+      const refreshed = await businessApi.listFacts(business._id);
+      setFacts(refreshed.facts ?? []);
       setFactVal("");
       setFactSource("");
     } catch (err) {
@@ -258,10 +182,6 @@ export function BusinessProfilePage() {
 
   const openHistory = async (key: string) => {
     setHistoryKey(key);
-    if (isDemo) {
-      setHistoryItems(facts.filter((f) => f.key === key));
-      return;
-    }
     try {
       const res = await businessApi.getFactHistory(business._id, key);
       setHistoryItems(res.versions ?? res.history ?? []);
@@ -287,12 +207,8 @@ export function BusinessProfilePage() {
       currency,
     };
     try {
-      if (isDemo) {
-        setProducts((prev) => [{ _id: `p_${Date.now()}`, ...body }, ...prev]);
-      } else {
-        const created = await businessApi.createProduct(business._id, body);
-        setProducts((prev) => [created, ...prev]);
-      }
+      const created = await businessApi.createProduct(business._id, body);
+      setProducts((prev) => [created, ...prev]);
       setSku("");
       setProdName("");
       setProdPrice("");
@@ -321,12 +237,8 @@ export function BusinessProfilePage() {
       maxSpend: toDecimalString(max),
     };
     try {
-      if (isDemo) {
-        setChannels((prev) => [{ _id: `ch_${Date.now()}`, ...body }, ...prev]);
-      } else {
-        const created = await businessApi.createChannel(business._id, body);
-        setChannels((prev) => [created, ...prev]);
-      }
+      const created = await businessApi.createChannel(business._id, body);
+      setChannels((prev) => [created, ...prev]);
       setChKey("");
       setChLabel("");
       setChSpend("");
@@ -353,12 +265,8 @@ export function BusinessProfilePage() {
       provenanceType: "user_data",
     };
     try {
-      if (isDemo) {
-        setCosts((prev) => [{ _id: `c_${Date.now()}`, ...body }, ...prev]);
-      } else {
-        const created = await businessApi.createCostItem(business._id, body);
-        setCosts((prev) => [created, ...prev]);
-      }
+      const created = await businessApi.createCostItem(business._id, body);
+      setCosts((prev) => [created, ...prev]);
       setCostName("");
       setCostAmount("");
     } catch (err) {
@@ -390,9 +298,8 @@ export function BusinessProfilePage() {
       {error && <ErrorAlert message={error} />}
 
       {loading ? (
-        <div className="flex items-center gap-2 py-12 text-xs text-muted-foreground">
-          <Loader2 className="size-4 animate-spin text-accent-blue" />
-          <span>{t("common.loading")}</span>
+        <div className="py-2">
+          <CardsGridSkeleton count={6} />
         </div>
       ) : (
         <Tabs defaultValue="overview" dir={locale === "ar" ? "rtl" : "ltr"}>
@@ -626,7 +533,7 @@ export function BusinessProfilePage() {
                     <button
                       type="button"
                       onClick={async () => {
-                        if (!isDemo) await businessApi.deleteProduct(business._id, p._id);
+                        await businessApi.deleteProduct(business._id, p._id);
                         setProducts((prev) => prev.filter((x) => x._id !== p._id));
                       }}
                       className="rounded p-1 text-muted-foreground hover:text-rose-500 cursor-pointer"
@@ -725,7 +632,7 @@ export function BusinessProfilePage() {
                     <button
                       type="button"
                       onClick={async () => {
-                        if (!isDemo) await businessApi.deleteChannel(business._id, ch._id);
+                        await businessApi.deleteChannel(business._id, ch._id);
                         setChannels((prev) => prev.filter((x) => x._id !== ch._id));
                       }}
                       className="rounded p-1 text-muted-foreground hover:text-rose-500 cursor-pointer"
@@ -809,7 +716,7 @@ export function BusinessProfilePage() {
                     <button
                       type="button"
                       onClick={async () => {
-                        if (!isDemo) await businessApi.deleteCostItem(business._id, item._id);
+                        await businessApi.deleteCostItem(business._id, item._id);
                         setCosts((prev) => prev.filter((x) => x._id !== item._id));
                       }}
                       className="rounded p-1 text-muted-foreground hover:text-rose-500 cursor-pointer"

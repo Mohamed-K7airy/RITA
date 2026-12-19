@@ -4,6 +4,7 @@ import { toDecimal128 } from "../utils/money.js";
 import { getPagination, pageMeta } from "../utils/queryHelpers.js";
 import { runInTransaction } from "../utils/withTransaction.js";
 import { fail } from "../utils/fail.js";
+import { syncFactsToSupabase } from "./integrations/profileSyncClient.js";
 
 const buildFactDoc = ({ organizationId, businessId, item, version, createdBy }) => {
   const doc = {
@@ -98,10 +99,14 @@ const executeUpsertFacts = async (
 };
 
 export const upsertFacts = async (params, externalSession = null) => {
-  if (externalSession) {
-    return executeUpsertFacts(params, externalSession);
+  const result = externalSession
+    ? await executeUpsertFacts(params, externalSession)
+    : await runInTransaction((session) => executeUpsertFacts(params, session));
+  // Fire-and-forget sync to Supabase/Postgres (Khairy's Living Business Profile)
+  if (!externalSession && result?.facts?.length) {
+    syncFactsToSupabase(params.businessId, result.facts);
   }
-  return runInTransaction((session) => executeUpsertFacts(params, session));
+  return result;
 };
 
 export const listCurrentFacts = async (

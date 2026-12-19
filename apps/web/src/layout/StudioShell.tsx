@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CreateBusinessDialog } from "@/layout/CreateBusinessDialog";
 import { NotificationsPopover } from "@/layout/NotificationsPopover";
+import { ListRowsSkeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { selectActiveBusiness, useAuthStore } from "@/stores/authStore";
 import { useStreamStore } from "@/stream/streamStore";
@@ -60,11 +61,11 @@ export function StudioShell() {
   const organizations = useAuthStore((s) => s.organizations);
   const businesses = useAuthStore((s) => s.businesses);
   const activeBusiness = useAuthStore(selectActiveBusiness);
-  const isDemo = useAuthStore((s) => s.isDemo);
   const setActiveBusinessId = useAuthStore((s) => s.setActiveBusinessId);
   const switchOrganization = useAuthStore((s) => s.switchOrganization);
 
   const conversations = useStreamStore((s) => s.conversations);
+  const isLoadingList = useStreamStore((s) => s.isLoadingList);
   const activeConversationId = useStreamStore((s) => s.activeConversationId);
   const loadConversations = useStreamStore((s) => s.loadConversations);
   const selectConversation = useStreamStore((s) => s.selectConversation);
@@ -279,6 +280,16 @@ export function StudioShell() {
             {!collapsed && <span>{t("nav.newChat")}</span>}
           </button>
 
+          {!collapsed && isLoadingList && conversations.length === 0 && (
+            <div className="pt-1">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
+                <History className="size-3" />
+                <span>{t("nav.history")}</span>
+              </div>
+              <ListRowsSkeleton count={4} />
+            </div>
+          )}
+
           {!collapsed && conversations.length > 0 && (
             <div className="space-y-0.5 pt-1">
               <div className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
@@ -338,11 +349,6 @@ export function StudioShell() {
                 <Gift className="size-3.5 text-accent-blue" />
                 <span>{t("nav.planQuota")}</span>
               </span>
-              {isDemo && (
-                <Badge variant="accent" className="text-[9px]">
-                  Demo
-                </Badge>
-              )}
             </div>
             <p className="mt-1 font-mono text-[11px] text-muted-foreground">
               {organization?.planLimits?.aiMessagesPerMonth ?? 500} msg / mo ·{" "}

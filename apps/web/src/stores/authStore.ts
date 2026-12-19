@@ -15,7 +15,7 @@ import type {
 import { safeGetStorage, safeRemoveStorage, safeSetStorage } from "@/lib/storage";
 
 const ACTIVE_BIZ_KEY = "rita.activeBusinessId";
-const DEMO_KEY = "rita.demoMode";
+const LEGACY_DEMO_KEY = "rita.demoMode";
 
 export interface GetStartedDraft {
   goal: string;
@@ -24,48 +24,8 @@ export interface GetStartedDraft {
   currency: SupportedCurrency;
 }
 
-const DEMO_USER: User = {
-  _id: "usr_demo_01",
-  email: "founder@nilecommerce.eg",
-  fullName: "Karim Mansour",
-  phone: "+201012345678",
-  preferredLocale: "en",
-};
-
-const DEMO_ORG: Organization = {
-  _id: "org_demo_01",
-  name: "Nile Commerce Co.",
-  countryCode: "EG",
-  defaultCurrency: "EGP",
-  defaultLocale: "en",
-  timezone: "Africa/Cairo",
-  weekStartsOn: 6,
-  planCode: "founding_package",
-  planLimits: {
-    maxBusinesses: 2,
-    maxMembers: 10,
-    reportsPerMonth: 60,
-    aiMessagesPerMonth: 1500,
-  },
-};
-
-const DEMO_BUSINESS: Business = {
-  _id: "biz_demo_01",
-  organizationId: "org_demo_01",
-  name: "Nile Apparel Storefront",
-  niche: "ecommerce",
-  country: "EG",
-  baseCurrency: "EGP",
-  locale: "en",
-  stage: "growth",
-  bottleneck: "high_return_rate",
-  channelsUsed: ["acquisition", "retargeting", "whatsapp_reactivation"],
-  profileVersion: 4,
-};
-
 interface AuthState {
   status: "idle" | "loading" | "authenticated" | "unauthenticated";
-  isDemo: boolean;
   user: User | null;
   organization: Organization | null;
   role: OrgRole | null;
@@ -77,7 +37,6 @@ interface AuthState {
 
   hydrate: () => Promise<void>;
   applySession: (data: AuthSessionData) => Promise<void>;
-  enterDemoMode: (draft?: Partial<GetStartedDraft>) => void;
   exitSession: () => void;
   logout: (allSessions?: boolean) => Promise<void>;
   switchOrganization: (organizationId: string) => Promise<void>;
@@ -89,7 +48,6 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   status: "idle",
-  isDemo: false,
   user: null,
   organization: null,
   role: null,
@@ -107,17 +65,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   hasPermission: (perm) => {
-    const { isDemo, role, permissions } = get();
-    if (isDemo || role === "owner") return true;
+    const { role, permissions } = get();
+    if (role === "owner") return true;
     return permissions.includes(perm);
   },
 
   exitSession: () => {
     disconnectSocket();
-    safeRemoveStorage(DEMO_KEY);
+    safeRemoveStorage(LEGACY_DEMO_KEY);
     set({
       status: "unauthenticated",
-      isDemo: false,
       user: null,
       organization: null,
       role: null,
@@ -128,41 +85,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
   },
 
-  enterDemoMode: (draft) => {
-    safeSetStorage(DEMO_KEY, "true");
-    const biz: Business = {
-      ...DEMO_BUSINESS,
-      niche: draft?.niche ?? DEMO_BUSINESS.niche,
-      stage: draft?.stage ?? DEMO_BUSINESS.stage,
-      baseCurrency: draft?.currency ?? DEMO_BUSINESS.baseCurrency,
-    };
-    const org: Organization = {
-      ...DEMO_ORG,
-      defaultCurrency: biz.baseCurrency,
-    };
-    set({
-      status: "authenticated",
-      isDemo: true,
-      user: DEMO_USER,
-      organization: org,
-      role: "owner",
-      permissions: ["*"],
-      organizations: [
-        {
-          organizationId: org._id,
-          organization: org,
-          name: org.name,
-          role: "owner",
-          status: "active",
-        },
-      ],
-      businesses: [biz],
-      activeBusinessId: biz._id,
-    });
-  },
-
   refreshBusinesses: async () => {
-    if (get().isDemo) return;
     try {
       const res = await businessApi.list();
       const list = res.businesses ?? [];
@@ -178,11 +101,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   applySession: async (data) => {
-    safeRemoveStorage(DEMO_KEY);
+    safeRemoveStorage(LEGACY_DEMO_KEY);
     const org = data.organization ?? data.activeOrganization ?? null;
     set({
       status: "authenticated",
-      isDemo: false,
       user: data.user ?? get().user,
       organization: org,
       role: data.role,
@@ -198,33 +120,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   hydrate: async () => {
     if (get().status === "loading") return;
     set({ status: "loading" });
-
-    if (safeGetStorage(DEMO_KEY) === "true") {
-      get().enterDemoMode(get().getStartedDraft ?? undefined);
-      return;
-    }
+    safeRemoveStorage(LEGACY_DEMO_KEY);
 
     try {
       const data = await authApi.me();
       await get().applySession(data);
     } catch {
-      set({ status: "unauthenticated", isDemo: false, user: null });
+      set({ status: "unauthenticated", user: null });
     }
   },
 
   switchOrganization: async (organizationId) => {
-    if (get().isDemo) return;
     const data = await authApi.switchOrganization(organizationId);
     await get().applySession(data);
   },
 
   logout: async (allSessions = false) => {
-    if (!get().isDemo) {
-      try {
-        await authApi.logout(allSessions);
-      } catch {
-        // Proceed with local cleanup even if session already expired
-      }
+    try {
+      await authApi.logout(allSessions);
+    } catch {
+      // Proceed with local cleanup even if session already expired
     }
     get().exitSession();
   },
@@ -233,7 +148,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 // Register global 401 handler cleanly
 setUnauthorizedHandler(() => {
   const st = useAuthStore.getState();
-  if (!st.isDemo && st.status === "authenticated") {
+  if (st.status === "authenticated") {
     st.exitSession();
   }
 });

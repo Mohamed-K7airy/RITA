@@ -13,9 +13,11 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -27,12 +29,19 @@ from apps.api.or_bridge import (
     solve_or_bridge_v1,
     verify_or_signature,
 )
+from apps.api.profile_sync import (
+    build_business_snapshot_from_payload,
+    build_facts_from_payload,
+)
 from core.contracts.common import Currency, Locale
 from core.contracts.facts import BusinessProfileSnapshot
 from core.optimization.registry import OptimizationRegistry
 from core.orchestrator.factory import build_offline_orchestrator, build_production_agent
 from core.orchestrator.graph import RitaOrchestrator
+from core.profile import PostgresProfileRepository
 from core.reports.pdf import is_available as is_pdf_available
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
 
 
 class SessionStreamRequest(BaseModel):
@@ -66,6 +75,7 @@ def create_app(
     *,
     orchestrator: RitaOrchestrator | None = None,
     or_registry: OptimizationRegistry | None = None,
+    profile_repo: Any | None = None,
     service_token: str | None = None,
     hmac_secret: str | None = None,
 ) -> FastAPI:
@@ -86,6 +96,16 @@ def create_app(
 
     registry = or_registry or OptimizationRegistry()
     orch = orchestrator or _build_default_orchestrator()
+    repo_holder: dict[str, Any] = {"repo": profile_repo}
+
+    def _get_profile_repo() -> Any | None:
+        if repo_holder["repo"] is not None:
+            return repo_holder["repo"]
+        dsn = os.getenv("RITA_DATABASE_URL", "").strip()
+        if not dsn:
+            return None
+        repo_holder["repo"] = PostgresProfileRepository(dsn)
+        return repo_holder["repo"]
 
     def _expected_token() -> str:
         if service_token is not None:
@@ -105,6 +125,19 @@ def create_app(
         if auth != f"Bearer {expected}":
             raise HTTPException(status_code=401, detail="Unauthorized service token")
 
+    def _check_hmac(request: Request, raw_body: bytes) -> None:
+        secret = _expected_hmac()
+        if not secret:
+            return
+        valid = verify_or_signature(
+            timestamp=request.headers.get("x-timestamp"),
+            signature=request.headers.get("x-signature"),
+            raw_body=raw_body,
+            secret=secret,
+        )
+        if not valid:
+            raise HTTPException(status_code=401, detail="Invalid HMAC signature")
+
     @app.get("/health")
     async def health() -> dict[str, Any]:
         return {
@@ -112,6 +145,9 @@ def create_app(
             "contractVersion": OR_CONTRACT_VERSION,
             "models": [m.value for m in registry.list_models()],
             "pdfAvailable": is_pdf_available(),
+            "profileDbConfigured": bool(
+                repo_holder["repo"] is not None or os.getenv("RITA_DATABASE_URL", "").strip()
+            ),
         }
 
     @app.get("/v1/capabilities")
@@ -129,17 +165,7 @@ def create_app(
     async def post_optimize(request: Request) -> dict[str, Any]:
         _check_bearer(request)
         raw_body = await request.body()
-
-        secret = _expected_hmac()
-        if secret:
-            valid = verify_or_signature(
-                timestamp=request.headers.get("x-timestamp"),
-                signature=request.headers.get("x-signature"),
-                raw_body=raw_body,
-                secret=secret,
-            )
-            if not valid:
-                raise HTTPException(status_code=401, detail="Invalid HMAC signature")
+        _check_hmac(request, raw_body)
 
         try:
             payload = json.loads(raw_body.decode("utf-8"))
@@ -170,16 +196,103 @@ def create_app(
         except Exception as exc:
             raise HTTPException(status_code=500, detail=f"OR solver error: {exc}") from exc
 
+    @app.post("/v1/profile/business")
+    async def sync_profile_business(request: Request) -> dict[str, Any]:
+        _check_bearer(request)
+        raw_body = await request.body()
+        _check_hmac(request, raw_body)
+
+        repo = _get_profile_repo()
+        if repo is None:
+            raise HTTPException(status_code=503, detail="RITA_DATABASE_URL is not configured")
+
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+            snapshot = build_business_snapshot_from_payload(payload)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid business payload: {exc}") from exc
+
+        try:
+            await repo.save_business_metadata(snapshot)
+            return {"status": "ok", "businessId": snapshot.business_id}
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500, detail=f"Supabase business sync error: {exc}"
+            ) from exc
+
+    @app.post("/v1/profile/facts")
+    async def sync_profile_facts(request: Request) -> dict[str, Any]:
+        _check_bearer(request)
+        raw_body = await request.body()
+        _check_hmac(request, raw_body)
+
+        repo = _get_profile_repo()
+        if repo is None:
+            raise HTTPException(status_code=503, detail="RITA_DATABASE_URL is not configured")
+
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+            business_id = str(payload.get("businessId") or "").strip()
+            raw_facts = payload.get("facts") or []
+            if not business_id or not isinstance(raw_facts, list):
+                raise ValueError("businessId and facts[] are required")
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid facts payload: {exc}") from exc
+
+        valid_facts, skipped = build_facts_from_payload(business_id, raw_facts)
+        if not valid_facts:
+            return {"status": "ok", "businessId": business_id, "syncedCount": 0, "skipped": skipped}
+
+        try:
+            updated = await repo.upsert_facts(business_id, valid_facts)
+            return {
+                "status": "ok",
+                "businessId": business_id,
+                "syncedCount": len(valid_facts),
+                "totalFacts": len(updated.facts),
+                "skipped": skipped,
+            }
+        except Exception as exc:
+            raise HTTPException(
+                status_code=500, detail=f"Supabase facts sync error: {exc}"
+            ) from exc
+
+    @app.get("/v1/profile/{business_id}")
+    async def get_profile_snapshot(business_id: str, request: Request) -> dict[str, Any]:
+        _check_bearer(request)
+        repo = _get_profile_repo()
+        if repo is None:
+            raise HTTPException(status_code=503, detail="RITA_DATABASE_URL is not configured")
+
+        snapshot = await repo.get_snapshot(business_id)
+        if snapshot is None:
+            raise HTTPException(status_code=404, detail="Business profile not found in Supabase")
+
+        return {
+            "status": "ok",
+            "businessId": snapshot.business_id,
+            "factCount": len(snapshot.facts),
+            "profile": snapshot.model_dump(mode="json"),
+        }
+
     @app.post("/sessions/{session_id}/stream")
     @app.post("/api/v1/sessions/{session_id}/stream")
     async def stream_session(session_id: str, body: SessionStreamRequest) -> StreamingResponse:
         business_id = body.business_id or f"biz_{session_id}"
-        profile = BusinessProfileSnapshot(
-            business_id=business_id,
-            niche=body.niche,
-            locale=body.locale,
-            currency=body.currency,
-        )
+        repo = _get_profile_repo()
+        profile = None
+        if repo is not None:
+            try:
+                profile = await repo.get_snapshot(business_id)
+            except Exception:
+                profile = None
+        if profile is None:
+            profile = BusinessProfileSnapshot(
+                business_id=business_id,
+                niche=body.niche,
+                locale=body.locale,
+                currency=body.currency,
+            )
 
         async def _event_generator() -> AsyncIterator[str]:
             seq = 0

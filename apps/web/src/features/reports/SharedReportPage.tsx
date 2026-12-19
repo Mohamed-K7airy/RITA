@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Download, FileText, Loader2 } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { reportsApi } from "@/api/services";
-import type { ReportRecord, SupportedLocale } from "@/api/types";
+import type { SupportedLocale } from "@/api/types";
 import { ErrorAlert } from "@/components/common/FeedbackStates";
 import { LanguageToggle } from "@/components/common/LanguageToggle";
 import { RitaAvatar } from "@/components/common/RitaAvatar";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatSafeDate } from "@/lib/formatters";
 
 export function SharedReportPage() {
@@ -20,7 +21,9 @@ export function SharedReportPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<{
-    report: ReportRecord;
+    format: string;
+    locale: string;
+    createdAt?: string;
     downloadUrl: string;
   } | null>(null);
 
@@ -30,7 +33,14 @@ export function SharedReportPage() {
     (async () => {
       try {
         const res = await reportsApi.accessShared(token);
-        if (!cancelled) setData(res);
+        if (!cancelled) {
+          setData({
+            format: res.report?.format || res.format || "pdf",
+            locale: res.report?.locale || res.locale || "en",
+            createdAt: res.report?.createdAt,
+            downloadUrl: res.signedUrl || res.downloadUrl || "",
+          });
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Invalid or expired share link");
@@ -70,9 +80,13 @@ export function SharedReportPage() {
           </div>
 
           {loading ? (
-            <div className="flex items-center gap-2 py-8 text-xs text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
-              <span>{t("common.loading")}</span>
+            <div className="space-y-3 py-4">
+              <div className="flex gap-2">
+                <Skeleton className="h-5 w-14 rounded-full" />
+                <Skeleton className="h-5 w-12 rounded-full" />
+                <Skeleton className="h-5 w-28" />
+              </div>
+              <Skeleton className="h-10 w-full rounded-full" />
             </div>
           ) : error ? (
             <ErrorAlert message={error} />
@@ -80,14 +94,16 @@ export function SharedReportPage() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="accent" className="uppercase">
-                  {data.report.format}
+                  {data.format}
                 </Badge>
                 <Badge variant="secondary" className="uppercase">
-                  {data.report.locale}
+                  {data.locale}
                 </Badge>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {formatSafeDate(data.report.createdAt, locale)}
-                </span>
+                {data.createdAt && (
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {formatSafeDate(data.createdAt, locale)}
+                  </span>
+                )}
               </div>
 
               <a

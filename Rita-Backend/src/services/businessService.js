@@ -2,6 +2,7 @@ import Organization from "../models/modelOrganization.js";
 import Business from "../models/modelBusiness.js";
 import { getPagination, pageMeta } from "../utils/queryHelpers.js";
 import { fail } from "../utils/fail.js";
+import { syncBusinessToSupabase } from "./integrations/profileSyncClient.js";
 
 export const createBusiness = async (organizationId, payload) => {
   const [organization, activeCount] = await Promise.all([
@@ -32,7 +33,9 @@ export const createBusiness = async (organizationId, payload) => {
     channelsUsed: payload.channelsUsed ?? [],
   });
 
-  return business.toJSON();
+  const createdJson = business.toJSON();
+  syncBusinessToSupabase(createdJson);
+  return createdJson;
 };
 
 export const listBusinesses = async (organizationId, query = {}) => {
@@ -88,8 +91,11 @@ export const updateBusiness = async (organizationId, businessId, updates) => {
   Object.assign(business, updates);
   await business.save();
 
+  const updatedJson = business.toJSON();
+  syncBusinessToSupabase(updatedJson);
+
   return {
-    business: business.toJSON(),
+    business: updatedJson,
     before,
     after: {
       name: business.name,

@@ -21,7 +21,6 @@ export function AccountPage() {
 
   const user = useAuthStore((s) => s.user);
   const role = useAuthStore((s) => s.role);
-  const isDemo = useAuthStore((s) => s.isDemo);
   const hydrate = useAuthStore((s) => s.hydrate);
   const logout = useAuthStore((s) => s.logout);
   const resetStream = useStreamStore((s) => s.resetAll);
@@ -46,14 +45,12 @@ export function AccountPage() {
     setNotice(null);
     setSavingProfile(true);
     try {
-      if (!isDemo) {
-        await userApi.updateMe({
-          fullName: fullName.trim(),
-          phone: phone.trim() || undefined,
-          preferredLocale,
-        });
-        await hydrate();
-      }
+      await userApi.updateMe({
+        fullName: fullName.trim(),
+        phone: phone.trim() || undefined,
+        preferredLocale,
+      });
+      await hydrate();
       void i18n.changeLanguage(preferredLocale);
       setNotice(t("account.saved"));
     } catch (err) {
@@ -73,9 +70,7 @@ export function AccountPage() {
     setNotice(null);
     setSavingPassword(true);
     try {
-      if (!isDemo) {
-        await authApi.changePassword({ currentPassword, newPassword });
-      }
+      await authApi.changePassword({ currentPassword, newPassword });
       setCurrentPassword("");
       setNewPassword("");
       setNotice(t("account.saved"));

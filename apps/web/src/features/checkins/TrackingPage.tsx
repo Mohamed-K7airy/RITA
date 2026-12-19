@@ -41,7 +41,6 @@ export function TrackingPage() {
   const { t, i18n } = useTranslation();
   const locale: SupportedLocale = i18n.language === "ar" ? "ar" : "en";
   const business = useAuthStore(selectActiveBusiness);
-  const isDemo = useAuthStore((s) => s.isDemo);
 
   const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
   const [decisions, setDecisions] = useState<DecisionLog[]>([]);
@@ -65,27 +64,6 @@ export function TrackingPage() {
 
   useEffect(() => {
     if (!business) return;
-    if (isDemo) {
-      setCheckIns([
-        {
-          _id: "chk_1",
-          forDate: "2026-12-01T12:00:00Z",
-          reportedMetrics: [
-            { factKey: "return_rate", actual: "0.22", expected: "0.20", unit: "ratio" },
-          ],
-          notes: "Baseline week before WhatsApp confirmation.",
-        },
-        {
-          _id: "chk_2",
-          forDate: "2026-12-08T12:00:00Z",
-          reportedMetrics: [
-            { factKey: "return_rate", actual: "0.18", expected: "0.18", unit: "ratio" },
-          ],
-          notes: "WhatsApp 15-min high-AOV COD check rolled out.",
-        },
-      ]);
-      return;
-    }
 
     Promise.all([
       trackingApi.listCheckIns(business._id),
@@ -103,7 +81,7 @@ export function TrackingPage() {
       .catch((err) =>
         setError(err instanceof Error ? err.message : "Failed to load tracking"),
       );
-  }, [business, isDemo]);
+  }, [business]);
 
   if (!business) {
     return (
@@ -145,7 +123,7 @@ export function TrackingPage() {
       setError(t("profile.invalidNumber"));
       return;
     }
-    if (!isDemo && !activePlan) {
+    if (!activePlan) {
       setError(
         locale === "ar"
           ? "أنشئ خطة عمل أولًا في صفحة «خطة التنفيذ» قبل تسجيل المتابعة الأسبوعية."
@@ -168,12 +146,8 @@ export function TrackingPage() {
       notes: notes.trim(),
     };
     try {
-      if (isDemo) {
-        setCheckIns((prev) => [...prev, { _id: `chk_${Date.now()}`, ...body }]);
-      } else {
-        const created = await trackingApi.createCheckIn(business._id, body);
-        setCheckIns((prev) => [...prev, created]);
-      }
+      const created = await trackingApi.createCheckIn(business._id, body);
+      setCheckIns((prev) => [...prev, created]);
       setNotes("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save check-in");
@@ -185,23 +159,11 @@ export function TrackingPage() {
     if (!decTitle.trim() || !decBody.trim()) return;
     setError(null);
     try {
-      if (isDemo) {
-        setDecisions((prev) => [
-          {
-            _id: `dec_${Date.now()}`,
-            title: decTitle.trim(),
-            decision: decBody.trim(),
-            createdAt: new Date().toISOString(),
-          },
-          ...prev,
-        ]);
-      } else {
-        const created = await trackingApi.createDecision(business._id, {
-          title: decTitle.trim(),
-          decision: decBody.trim(),
-        });
-        setDecisions((prev) => [created, ...prev]);
-      }
+      const created = await trackingApi.createDecision(business._id, {
+        title: decTitle.trim(),
+        decision: decBody.trim(),
+      });
+      setDecisions((prev) => [created, ...prev]);
       setDecTitle("");
       setDecBody("");
     } catch (err) {
@@ -221,15 +183,8 @@ export function TrackingPage() {
           ? [{ name: compName.trim(), rating: 4.2 }]
           : undefined,
       };
-      if (isDemo) {
-        setResearch((prev) => [
-          { _id: `res_${Date.now()}`, ...body, createdAt: new Date().toISOString() },
-          ...prev,
-        ]);
-      } else {
-        const created = await trackingApi.createResearch(business._id, body);
-        setResearch((prev) => [created, ...prev]);
-      }
+      const created = await trackingApi.createResearch(business._id, body);
+      setResearch((prev) => [created, ...prev]);
       setResQuery("");
       setCompName("");
     } catch (err) {
@@ -395,7 +350,7 @@ export function TrackingPage() {
                 <button
                   type="button"
                   onClick={async () => {
-                    if (!isDemo) await trackingApi.deleteDecision(business._id, d._id);
+                    await trackingApi.deleteDecision(business._id, d._id);
                     setDecisions((prev) => prev.filter((x) => x._id !== d._id));
                   }}
                   className="rounded p-1 text-muted-foreground hover:text-rose-500 cursor-pointer"

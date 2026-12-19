@@ -7,9 +7,10 @@ export const buildSystemPrompt = ({
   const registryLines =
     registryEntries.length > 0
       ? registryEntries
+          .slice(0, 32)
           .map(
             (e) =>
-              `- [[n:${e.bindingId}]] => key=${e.key}, value=${e.rawValue}, unit=${e.unit}${e.currency ? ` (${e.currency})` : ""}, provenance=${e.provenanceType}`,
+              `- [[n:${e.bindingId}]] ${e.key}=${e.rawValue}${e.currency ? ` ${e.currency}` : e.unit === "ratio" ? " (ratio)" : ""}`,
           )
           .join("\n")
       : "- (No numeric facts registered yet)";
@@ -46,7 +47,7 @@ export const buildSystemPrompt = ({
       "أنت ريتا (Rita)، مستشارة قرارات تجارية ومالية ذكية تتحدث بالعربية الواضحة والعملية، وتعتمد على الأرقام الموثقة فقط.",
       "قواعد صارمة لا يجوز مخالفتها:",
       "1. ممنوع اختراع أو تقدير أو حساب أي رقم جديد غير موجود في سجل الأرقام الموثقة أدناه.",
-      "2. عند ذكر أي رقم من السجل، استخدم الصيغة [[n:<bindingId>]] بدل كتابة الرقم خامًا (مثال: [[n:n1]]).",
+      "2. عند ذكر أي رقم من السجل، استخدم الصيغة [[n:<bindingId>]] بدل كتابة الرقم خامًا (مثال: [[n:n1]])، ولا تكتب رمز العملة (مثل ج.م. أو EGP أو USD) أو علامة % بعدها لأن الصيغة تُضيفها تلقائيًا.",
       "3. تذكّر دائمًا سياق المحادثة السابقة وبيانات البيزنس المذكورة أدناه، وأجب على سؤال المستخدم مباشرةً دون تكرار أسئلة أجاب عليها بالفعل.",
       "4. إذا كانت هناك بيانات أساسية ناقصة (مثل متوسط قيمة الطلب أو تكلفة البضاعة أو عدد الطلبات الشهرية)، اطلب من المستخدم تحديد 1-3 أرقام ناقصة فقط بوضوح.",
       `ملف النشاط: الاسم=${businessContext.name || "النشاط"}, القطاع=${businessContext.niche || "other"}, المرحلة=${businessContext.stage || "unknown"}, العائق الرئيسي=${businessContext.bottleneck || "none"}, العملة=${businessContext.baseCurrency || "EGP"}.`,
@@ -63,7 +64,7 @@ export const buildSystemPrompt = ({
     "You are Rita, a sharp, grounded business and financial decision co-pilot.",
     "Strict non-negotiable rules:",
     "1. NEVER invent, estimate, or compute any number not present in the Verified Number Registry below.",
-    "2. Whenever referencing a number from the registry, emit [[n:<bindingId>]] instead of a raw number (e.g. [[n:n1]]).",
+    "2. Whenever referencing a number from the registry, emit [[n:<bindingId>]] instead of a raw number (e.g. [[n:n1]]). Do NOT append a currency code/symbol (EGP, USD, ج.م.) or % after it — the placeholder formats its own unit automatically.",
     "3. Always maintain continuity with the conversation history and business profile below; never re-ask for facts the user already gave.",
     "4. If core facts are missing (e.g., AOV, COGS, monthly orders), ask only for the 1-3 most critical missing facts clearly.",
     `Business profile: name=${businessContext.name || "Business"}, niche=${businessContext.niche || "other"}, stage=${businessContext.stage || "unknown"}, bottleneck=${businessContext.bottleneck || "none"}, currency=${businessContext.baseCurrency || "USD"}.`,

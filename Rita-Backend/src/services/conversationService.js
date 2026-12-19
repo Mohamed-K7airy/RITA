@@ -276,7 +276,7 @@ export const sendMessage = async ({
       Computation.forTenant(organizationId)
         .find({ businessId: business._id, status: "completed" })
         .sort({ createdAt: -1 })
-        .limit(5),
+        .limit(2),
       Message.forTenant(organizationId)
         .find({
           conversationId: conv._id,
@@ -284,7 +284,7 @@ export const sendMessage = async ({
           status: "completed",
         })
         .sort({ seq: -1 })
-        .limit(12),
+        .limit(6),
       Product.forTenant(organizationId)
         .find({ businessId: business._id, isDeleted: { $ne: true } })
         .limit(15),
@@ -303,8 +303,11 @@ export const sendMessage = async ({
     let factsJson = initialFacts.map((f) => f.toJSON());
     let computationsJson = initialComputations.map((c) => c.toJSON());
 
-    // 2) Auto-compute deterministic Unit Economics whenever core facts exist (cached by inputHash)
+    // 2) Auto-compute deterministic Unit Economics whenever core facts exist (falling back to last completed inputs)
     const factMap = new Map(factsJson.map((f) => [f.key, f]));
+    const lastUnitEconInputs =
+      computationsJson.find((c) => c.model === "unit_economics_scenarios")
+        ?.inputs || {};
     const numFact = (key, fallback = null) => {
       const f = factMap.get(key);
       if (!f || f.valueNumber === null || f.valueNumber === undefined) {
@@ -312,9 +315,15 @@ export const sendMessage = async ({
       }
       return String(f.valueNumber);
     };
-    const aovVal = numFact("avg_order_value");
-    const cogsVal = numFact("cogs_per_order");
-    const ordersVal = numFact("monthly_orders");
+    const inputFallback = (camelKey, defVal) =>
+      lastUnitEconInputs[camelKey] !== undefined &&
+      lastUnitEconInputs[camelKey] !== null
+        ? String(lastUnitEconInputs[camelKey])
+        : defVal;
+
+    const aovVal = numFact("avg_order_value", inputFallback("avgOrderValue", null));
+    const cogsVal = numFact("cogs_per_order", inputFallback("cogsPerOrder", null));
+    const ordersVal = numFact("monthly_orders", inputFallback("monthlyOrders", null));
     if (
       aovVal &&
       Number(aovVal) > 0 &&
@@ -327,6 +336,15 @@ export const sendMessage = async ({
         const fixedFromCosts = costItems
           .filter((c) => c.period === "monthly")
           .reduce((acc, c) => acc + Number(c.amount?.toString?.() ?? c.amount ?? 0), 0);
+        const baseShip = Number(
+          numFact("shipping_cost_per_order", inputFallback("shippingCostPerOrder", "0")),
+        );
+        const extraVar = Number(numFact("variable_cost_per_order", "0"));
+        const combinedShip = (baseShip + (Number.isFinite(extraVar) && extraVar > 0 ? extraVar : 0)).toFixed(2);
+        const returnShip = inputFallback(
+          "returnShippingCostPerOrder",
+          baseShip.toFixed(2),
+        );
         const engineRes = await runEngineComputation({
           organizationId,
           businessId: business._id,
@@ -335,14 +353,18 @@ export const sendMessage = async ({
             currency: business.baseCurrency || "EGP",
             avgOrderValue: aovVal,
             cogsPerOrder: cogsVal,
-            shippingCostPerOrder: numFact("shipping_cost_per_order", "0"),
-            returnRate: numFact("return_rate", "0"),
-            paymentFeeRate: numFact("payment_fee_rate", "0"),
-            cac: numFact("cac", "0"),
+            shippingCostPerOrder: combinedShip,
+            returnShippingCostPerOrder: returnShip,
+            returnRate: numFact("return_rate", inputFallback("returnRate", "0")),
+            paymentFeeRate: numFact("payment_fee_rate", inputFallback("paymentFeeRate", "0")),
+            cac: numFact("cac", inputFallback("cac", "0")),
             monthlyOrders: ordersVal,
             monthlyFixedCosts: numFact(
               "monthly_fixed_costs",
-              fixedFromCosts > 0 ? fixedFromCosts.toFixed(2) : "0",
+              inputFallback(
+                "monthlyFixedCosts",
+                fixedFromCosts > 0 ? fixedFromCosts.toFixed(2) : "0",
+              ),
             ),
           },
           useCache: true,
@@ -425,7 +447,15 @@ export const sendMessage = async ({
       },
     });
 
-    assistantMessageDoc.content = aiResult.content || streamedAccum;
+    const finalContent = String(aiResult.content || streamedAccum || "").trim();
+    if (!finalContent) {
+      const emptyErr = new Error("Assistant returned an empty response");
+      emptyErr.statusCode = 502;
+      emptyErr.isOperational = true;
+      throw emptyErr;
+    }
+
+    assistantMessageDoc.content = finalContent;
     assistantMessageDoc.status = "completed";
     assistantMessageDoc.trust = aiResult.trust;
     assistantMessageDoc.bindings = aiResult.bindings;
@@ -496,4 +526,134 @@ export const sendMessage = async ({
 
     throw err;
   }
+};
+
+// ─── Edit User Message & Re-run AI Turn ───
+
+export const editMessage = async ({
+  organizationId,
+  business,
+  conversationId,
+  messageId,
+  user,
+  content,
+  gateway = null,
+}) => {
+  const conv = await Conversation.forTenant(organizationId).findOne({
+    _id: conversationId,
+    businessId: business._id,
+  });
+  if (!conv) {
+    throw fail("Conversation not found", 404);
+  }
+
+  const target = await Message.forTenant(organizationId).findOne({
+    _id: messageId,
+    conversationId: conv._id,
+  });
+  if (!target) {
+    throw fail("Message not found", 404);
+  }
+  if (target.role !== "user") {
+    throw fail("Only user messages can be edited", 400);
+  }
+
+  // Delete target user message and every message after it, then re-send cleanly
+  await Message.forTenant(organizationId).deleteMany({
+    conversationId: conv._id,
+    seq: { $gte: target.seq },
+  });
+
+  const remainingCount = await Message.forTenant(organizationId).countDocuments({
+    conversationId: conv._id,
+  });
+  await Conversation.forTenant(organizationId).updateOne(
+    { _id: conv._id },
+    { $set: { messageCount: remainingCount, processingState: "idle" } },
+  );
+
+  const result = await sendMessage({
+    organizationId,
+    business,
+    conversationId,
+    user,
+    content,
+    gateway,
+  });
+
+  return {
+    ...result,
+    truncatedFromSeq: target.seq,
+  };
+};
+
+// ─── Regenerate Assistant Response ───
+
+export const regenerateMessage = async ({
+  organizationId,
+  business,
+  conversationId,
+  messageId,
+  user,
+  gateway = null,
+}) => {
+  const conv = await Conversation.forTenant(organizationId).findOne({
+    _id: conversationId,
+    businessId: business._id,
+  });
+  if (!conv) {
+    throw fail("Conversation not found", 404);
+  }
+
+  const target = await Message.forTenant(organizationId).findOne({
+    _id: messageId,
+    conversationId: conv._id,
+  });
+  if (!target) {
+    throw fail("Message not found", 404);
+  }
+
+  let userMsg = target;
+  if (target.role !== "user") {
+    userMsg = await Message.forTenant(organizationId)
+      .findOne({
+        conversationId: conv._id,
+        seq: { $lt: target.seq },
+        role: "user",
+      })
+      .sort({ seq: -1 });
+    if (!userMsg) {
+      throw fail("No preceding user message found to regenerate from", 400);
+    }
+  }
+
+  const savedContent = userMsg.content;
+  const truncatedFromSeq = userMsg.seq;
+
+  await Message.forTenant(organizationId).deleteMany({
+    conversationId: conv._id,
+    seq: { $gte: truncatedFromSeq },
+  });
+
+  const remainingCount = await Message.forTenant(organizationId).countDocuments({
+    conversationId: conv._id,
+  });
+  await Conversation.forTenant(organizationId).updateOne(
+    { _id: conv._id },
+    { $set: { messageCount: remainingCount, processingState: "idle" } },
+  );
+
+  const result = await sendMessage({
+    organizationId,
+    business,
+    conversationId,
+    user,
+    content: savedContent,
+    gateway,
+  });
+
+  return {
+    ...result,
+    truncatedFromSeq,
+  };
 };

@@ -25,6 +25,14 @@ const ensureCloudinary = () => {
   cloudinaryConfigured = true;
 };
 
+const extractExtension = (nameOrFormat = "") => {
+  const s = String(nameOrFormat || "").trim().toLowerCase();
+  if (!s) return "";
+  const dot = s.lastIndexOf(".");
+  if (dot >= 0 && dot < s.length - 1) return s.slice(dot + 1).replace(/[^a-z0-9]/g, "");
+  return s.replace(/[^a-z0-9]/g, "");
+};
+
 export const storageService = {
   async uploadBuffer({
     buffer,
@@ -37,10 +45,19 @@ export const storageService = {
 
     if (provider === "cloudinary") {
       ensureCloudinary();
+      const ext = extractExtension(originalName);
+      const baseSlug = String(originalName || "file")
+        .replace(/\.[^/.]+$/, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40) || "file";
+      const publicId = `${baseSlug}-${Date.now()}${ext ? `.${ext}` : ""}`;
       const uploaded = await new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
           {
             folder,
+            public_id: publicId,
             resource_type: resourceType,
             type: "authenticated",
           },
@@ -93,16 +110,25 @@ export const storageService = {
     throw new Error(`Unsupported storage provider: ${storage.provider}`);
   },
 
-  getSignedUrl(storage, ttlSeconds = 300) {
+  getSignedUrl(storage, ttlSeconds = 300, { originalName = "", format = "" } = {}) {
     const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
 
     if (storage.provider === "cloudinary") {
       ensureCloudinary();
-      return cloudinary.utils.private_download_url(storage.publicId, "", {
-        resource_type: storage.resourceType || "raw",
-        type: "authenticated",
-        expires_at: expiresAt,
-      });
+      const resourceType = storage.resourceType || "raw";
+      const ext = extractExtension(format || originalName);
+      const alreadyHasExt =
+        ext && String(storage.publicId || "").toLowerCase().endsWith(`.${ext}`);
+      return cloudinary.utils.private_download_url(
+        storage.publicId,
+        resourceType === "raw" || alreadyHasExt ? "" : ext,
+        {
+          resource_type: resourceType,
+          type: "authenticated",
+          expires_at: expiresAt,
+          attachment: true,
+        },
+      );
     }
 
     // Signed short-lived local/memory download reference (never a permanent public URL)
