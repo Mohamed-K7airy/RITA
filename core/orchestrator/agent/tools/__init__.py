@@ -11,6 +11,9 @@ from core.orchestrator.agent.tools.engine_or_tools import (
     ComputeUnitEconomicsTool,
     RunOptimizationTool,
 )
+from core.orchestrator.agent.tools.game_theory_tools import (
+    SimulateCompetitorResponseTool,
+)
 from core.orchestrator.agent.tools.knowledge_tools import (
     AnalyzeSalesFileTool,
     FindPlaybooksTool,
@@ -42,6 +45,7 @@ __all__ = [
     "InspectLastResultTool",
     "RunOptimizationTool",
     "SaveBusinessFactsTool",
+    "SimulateCompetitorResponseTool",
     "ThinkDeeperTool",
     "ToolExecutionContext",
 ]

@@ -15,6 +15,7 @@ from typing import Any
 from core.contracts.common import Currency, FactUnit, ProvenanceType
 from core.contracts.facts import BusinessProfileSnapshot
 from core.contracts.financial import FinancialComputeResult
+from core.contracts.game_theory import CompetitivePricingResult
 from core.contracts.optimization import OptimizationResult
 from core.contracts.research import ResearchBundle
 
@@ -357,6 +358,150 @@ class NumberSlotRegistry:
                 "items": rel_items,
             }
 
+        return out
+
+    def register_game_result(
+        self,
+        result: CompetitivePricingResult,
+        *,
+        prefix: str = "game",
+    ) -> dict[str, Any]:
+        """Register Stackelberg / Bertrand-Nash competitive pricing outputs as `[[game.*]]`."""
+        cur = result.currency.value
+        self._extra_pool.update(result.verified_number_pool())
+
+        def _money(v: float) -> str:
+            return f"{v:,.2f} {cur}"
+
+        def _reg(sub: str, val: float, disp: str, prov: ProvenanceType) -> dict[str, str]:
+            sid = f"{prefix}.{sub}"
+            self.register(
+                slot_id=sid,
+                value=val,
+                display=disp,
+                provenance=prov,
+                pool_key=f"game:{prefix}_{sub}",
+            )
+            return {"slot": f"[[{sid}]]", "display": disp}
+
+        opt, est = ProvenanceType.OPTIMIZED, ProvenanceType.ESTIMATED
+        out: dict[str, Any] = {}
+        for label, outcome, prov in (
+            ("baseline", result.baseline, ProvenanceType.COMPUTED),
+            ("stackelberg", result.stackelberg, opt),
+            ("nash", result.bertrand_nash, est),
+            ("naive", result.naive_plan, est),
+        ):
+            out[label] = {
+                "our_price": _reg(
+                    f"{label}.leader_price",
+                    outcome.leader.price,
+                    _money(outcome.leader.price),
+                    prov,
+                ),
+                "our_units": _reg(
+                    f"{label}.leader_units",
+                    outcome.leader.units,
+                    f"{outcome.leader.units:,.1f}",
+                    prov,
+                ),
+                "our_profit": _reg(
+                    f"{label}.leader_profit",
+                    outcome.leader.profit,
+                    _money(outcome.leader.profit),
+                    prov,
+                ),
+                "competitor_price": _reg(
+                    f"{label}.follower_price",
+                    outcome.follower.price,
+                    _money(outcome.follower.price),
+                    est,
+                ),
+                "competitor_units": _reg(
+                    f"{label}.follower_units",
+                    outcome.follower.units,
+                    f"{outcome.follower.units:,.1f}",
+                    est,
+                ),
+            }
+        out["naive"]["assumed_profit_if_no_reaction"] = _reg(
+            "naive.assumed_profit",
+            result.naive_assumed_leader_profit,
+            _money(result.naive_assumed_leader_profit),
+            est,
+        )
+
+        def _signed_pct(v: float) -> str:
+            return f"{'+' if v >= 0 else ''}{v:.2f}%"
+
+        def _signed_money(v: float) -> str:
+            return f"{'+' if v >= 0 else ''}{v:,.2f} {cur}"
+
+        out["our_price_change_pct"] = _reg(
+            "leader_price_change_pct",
+            result.leader_price_change_pct,
+            _signed_pct(result.leader_price_change_pct),
+            opt,
+        )
+        out["competitor_price_change_pct"] = _reg(
+            "follower_price_change_pct",
+            result.follower_price_change_pct,
+            _signed_pct(result.follower_price_change_pct),
+            est,
+        )
+        out["profit_uplift"] = _reg(
+            "profit_uplift",
+            result.leader_profit_uplift,
+            _signed_money(result.leader_profit_uplift),
+            opt,
+        )
+        out["profit_uplift_pct"] = _reg(
+            "profit_uplift_pct",
+            result.leader_profit_uplift_pct,
+            _signed_pct(result.leader_profit_uplift_pct),
+            opt,
+        )
+        out["value_of_anticipation"] = _reg(
+            "value_of_anticipation",
+            result.value_of_anticipation,
+            _signed_money(result.value_of_anticipation),
+            est,
+        )
+        out["first_mover_advantage"] = _reg(
+            "first_mover_advantage",
+            result.first_mover_advantage,
+            _signed_money(result.first_mover_advantage),
+            est,
+        )
+        out["competitor_reaction_slope"] = _reg(
+            "reaction_slope",
+            result.follower_reaction_slope,
+            f"{result.follower_reaction_slope:.3f}",
+            est,
+        )
+        out["sensitivity"] = [
+            {
+                "own_price_elasticity": _reg(
+                    f"sensitivity.{idx}.elasticity",
+                    pt.own_price_elasticity,
+                    f"{pt.own_price_elasticity:.2f}",
+                    est,
+                ),
+                "our_price": _reg(
+                    f"sensitivity.{idx}.leader_price",
+                    pt.leader_price,
+                    _money(pt.leader_price),
+                    est,
+                ),
+                "our_profit": _reg(
+                    f"sensitivity.{idx}.leader_profit",
+                    pt.leader_profit,
+                    _money(pt.leader_profit),
+                    est,
+                ),
+            }
+            for idx, pt in enumerate(result.sensitivity)
+        ]
         return out
 
     def register_research(self, bundle: ResearchBundle) -> None:

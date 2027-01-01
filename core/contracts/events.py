@@ -49,6 +49,7 @@ class AgentStepData(BaseModel):
     status: Literal["running", "completed", "blocked", "failed"]
     reasoning_effort: Literal["low", "medium", "high"] = "medium"
     latency_ms: float = Field(default=0.0, ge=0.0)
+    agent_role: str = Field(default="rita", min_length=1)
 
 
 class AgentStepEvent(_BaseStreamEvent):

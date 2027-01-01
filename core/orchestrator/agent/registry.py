@@ -25,6 +25,7 @@ from core.orchestrator.agent.tools import (
     InspectLastResultTool,
     RunOptimizationTool,
     SaveBusinessFactsTool,
+    SimulateCompetitorResponseTool,
     ThinkDeeperTool,
 )
 
@@ -71,6 +72,7 @@ class AgentToolRegistry:
             ComputeUnitEconomicsTool(),
             RunOptimizationTool(available_models=implemented_models),
             CompareScenariosTool(),
+            SimulateCompetitorResponseTool(),
             FindPlaybooksTool(),
             GetMarketResearchTool(),
             InspectLastResultTool(),
@@ -86,6 +88,11 @@ class AgentToolRegistry:
 
     def names(self) -> list[str]:
         return list(self._tools.keys())
+
+    def subset(self, allowed_names: list[str] | tuple[str, ...] | set[str]) -> AgentToolRegistry:
+        """Create a scoped registry containing only the named tools (preserving order)."""
+        allowed = set(allowed_names)
+        return AgentToolRegistry([t for name, t in self._tools.items() if name in allowed])
 
     def openai_tools_schema(self, *, has_uploaded_file: bool = True) -> list[dict[str, Any]]:
         """Return deterministic-order tool definitions (stable prefix for Prompt Caching)."""

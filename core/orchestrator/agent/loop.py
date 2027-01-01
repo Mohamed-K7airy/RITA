@@ -39,6 +39,7 @@ from core.contracts.events import (
 )
 from core.contracts.facts import BusinessProfileSnapshot
 from core.contracts.financial import FinancialComputeResult
+from core.contracts.game_theory import CompetitivePricingResult
 from core.contracts.optimization import OptimizationResult
 from core.contracts.playbooks_and_trust import (
     Playbook,
@@ -84,12 +85,15 @@ class AgentTurnResult:
     memory: AgentMemory
     financial_result: FinancialComputeResult | None = None
     or_result: OptimizationResult | None = None
+    game_result: CompetitivePricingResult | None = None
     playbook_selection: PlaybookSelectionResult | None = None
     selected_playbooks: list[Playbook] = field(default_factory=list)
     research_bundle: ResearchBundle | None = None
     trust_report: TrustVerificationReport | None = None
     report_payload: ReportPayload | None = None
     tool_trace: list[dict[str, Any]] = field(default_factory=list)
+    agent_trace: list[dict[str, Any]] = field(default_factory=list)
+    agents_invoked: list[str] = field(default_factory=list)
     events: list[StreamEvent] = field(default_factory=list)
     steps_taken: int = 0
     reasoning_effort_peak: ReasoningEffort = "medium"
@@ -347,6 +351,8 @@ class AutonomousAgentRunner:
             slots.register_financial(mem.last_financial_result)
         if mem.last_or_result is not None:
             slots.register_optimization(mem.last_or_result)
+        if mem.last_game_result is not None:
+            slots.register_game_result(mem.last_game_result)
         if mem.last_research_bundle is not None:
             slots.register_research(mem.last_research_bundle)
 
@@ -642,6 +648,7 @@ class AutonomousAgentRunner:
             memory=ctx.memory,
             financial_result=ctx.memory.last_financial_result,
             or_result=ctx.memory.last_or_result,
+            game_result=ctx.memory.last_game_result,
             playbook_selection=ctx.memory.last_playbook_selection,
             selected_playbooks=ctx.memory.last_playbooks,
             research_bundle=ctx.memory.last_research_bundle,

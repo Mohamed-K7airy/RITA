@@ -35,8 +35,14 @@ from apps.api.profile_sync import (
 )
 from core.contracts.common import Currency, Locale
 from core.contracts.facts import BusinessProfileSnapshot
+from core.contracts.game_theory import CompetitivePricingRequest
+from core.game_theory import GameTheoryModelError, solve_competitive_pricing
 from core.optimization.registry import OptimizationRegistry
-from core.orchestrator.factory import build_offline_orchestrator, build_production_agent
+from core.orchestrator.factory import (
+    build_multi_agent_orchestrator,
+    build_offline_orchestrator,
+    build_production_agent,
+)
 from core.orchestrator.graph import RitaOrchestrator
 from core.profile import PostgresProfileRepository
 from core.reports.pdf import is_available as is_pdf_available
@@ -61,6 +67,19 @@ def _parse_cors_origins() -> list[str]:
 
 
 def _build_default_orchestrator() -> RitaOrchestrator:
+    use_multi = os.getenv("RITA_USE_MULTI_AGENT", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+    if use_multi:
+        enable_critic = os.getenv("RITA_ENABLE_LLM_CRITIC", "true").strip().lower() not in {
+            "0",
+            "false",
+            "no",
+        }
+        return build_multi_agent_orchestrator(enable_llm_critic=enable_critic)
+
     use_agent = os.getenv("RITA_USE_AUTONOMOUS_AGENT", "").strip().lower() in {
         "1",
         "true",
@@ -144,6 +163,9 @@ def create_app(
             "status": "ok",
             "contractVersion": OR_CONTRACT_VERSION,
             "models": [m.value for m in registry.list_models()],
+            "gameTheoryModels": ["stackelberg_price_leadership"],
+            "agentMode": orch.agent_mode,
+            "agentRoster": orch.agent_roster,
             "pdfAvailable": is_pdf_available(),
             "profileDbConfigured": bool(
                 repo_holder["repo"] is not None or os.getenv("RITA_DATABASE_URL", "").strip()
@@ -159,7 +181,36 @@ def create_app(
                 {"name": model.value, "modelVersion": OR_MODEL_VERSION}
                 for model in registry.list_models()
             ],
+            "gameTheoryModels": [
+                {
+                    "name": "stackelberg_price_leadership",
+                    "equilibria": ["stackelberg", "bertrand_nash", "naive_baseline"],
+                }
+            ],
+            "multiAgent": {
+                "mode": orch.agent_mode,
+                "roster": orch.agent_roster,
+            },
         }
+
+    @app.post("/v1/game-theory/stackelberg")
+    async def post_stackelberg_game(request: Request) -> dict[str, Any]:
+        """Solve a deterministic Stackelberg / Bertrand-Nash competitive pricing game."""
+        _check_bearer(request)
+        raw_body = await request.body()
+        _check_hmac(request, raw_body)
+
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON body: {exc}") from exc
+
+        try:
+            game_req = CompetitivePricingRequest.model_validate(payload)
+            result = solve_competitive_pricing(game_req)
+            return result.model_dump(mode="json")
+        except (GameTheoryModelError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/v1/optimize")
     async def post_optimize(request: Request) -> dict[str, Any]:

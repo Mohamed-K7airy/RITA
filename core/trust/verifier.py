@@ -182,7 +182,7 @@ class DeterministicTrustVerifier:
 
     @staticmethod
     def _source_to_provenance(source: str) -> ProvenanceType:
-        if source.startswith("or:"):
+        if source.startswith("or:") or source.startswith("game:"):
             return ProvenanceType.OPTIMIZED
         if source.startswith("engine:"):
             return ProvenanceType.COMPUTED

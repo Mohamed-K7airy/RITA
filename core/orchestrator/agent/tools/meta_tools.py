@@ -25,6 +25,7 @@ class InspectLastResultArgs(AgentToolArgs):
         "relaxation",
         "financial",
         "playbooks",
+        "game_theory",
     ] = Field(description="Which slice of the last computed result to inspect.")
     channel_id: str | None = Field(
         default=None,
@@ -80,6 +81,24 @@ class InspectLastResultTool(BaseAgentTool):
                     }
                 )
             return AgentToolOutput(ok=True, status="ok", summary={"playbooks": items})
+
+        if args.target == "game_theory":
+            if ctx.memory.last_game_result is None:
+                return AgentToolOutput(
+                    ok=False,
+                    status="missing_inputs",
+                    error_message="No previous Stackelberg / game-theory result in session memory.",
+                )
+            game_slots = ctx.slots.register_game_result(ctx.memory.last_game_result)
+            return AgentToolOutput(
+                ok=True,
+                status="ok",
+                summary={
+                    "competitor": ctx.memory.last_game_result.competitor_label,
+                    "game_result": game_slots,
+                    "assumptions": ctx.memory.last_game_result.assumptions,
+                },
+            )
 
         or_res = ctx.memory.last_or_result
         if or_res is None:

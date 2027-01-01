@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from core.contracts.common import Currency, Locale, ProvenanceType
 from core.contracts.facts import BusinessProfileSnapshot
 from core.contracts.financial import FinancialComputeResult
+from core.contracts.game_theory import CompetitivePricingResult
 from core.contracts.optimization import OptimizationResult
 from core.contracts.playbooks_and_trust import Playbook, TrustVerificationReport
 from core.contracts.research import ResearchBundle
@@ -118,6 +119,7 @@ class ReportPayload(BaseModel):
     profile_snapshot: BusinessProfileSnapshot
     financial_result: FinancialComputeResult | None = None
     or_result: OptimizationResult | None = None
+    game_result: CompetitivePricingResult | None = None
     selected_playbooks: list[Playbook] = Field(default_factory=list)
     research_bundle: ResearchBundle | None = None
     executive_summary: str

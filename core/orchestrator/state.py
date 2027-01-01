@@ -10,6 +10,7 @@ from core.contracts.common import Locale
 from core.contracts.events import StreamEvent
 from core.contracts.facts import BusinessProfileSnapshot, Fact
 from core.contracts.financial import FinancialComputeResult
+from core.contracts.game_theory import CompetitivePricingResult
 from core.contracts.optimization import BudgetAllocationRequest, OptimizationResult
 from core.contracts.playbooks_and_trust import (
     Playbook,
@@ -47,6 +48,7 @@ class RitaGraphState(TypedDict, total=False):
     financial_result: FinancialComputeResult | None
     or_request: BudgetAllocationRequest | None
     or_result: OptimizationResult | None
+    game_result: CompetitivePricingResult | None
     playbook_selection: PlaybookSelectionResult | None
     selected_playbooks: list[Playbook]
     research_bundle: ResearchBundle | None
@@ -59,7 +61,7 @@ class RitaGraphState(TypedDict, total=False):
     retry_count: int
     trust_feedback: str | None
     fatal_error: str | None
-    # Autonomous Agent fields (populated when `use_autonomous_agent=True`)
+    # Autonomous / Multi-Agent fields
     agent_memory: AgentMemory
     uploaded_file_bytes: bytes | None
     uploaded_filename: str | None
@@ -70,3 +72,5 @@ class RitaGraphState(TypedDict, total=False):
     total_cached_tokens: int
     total_reasoning_tokens: int
     used_fallback: bool
+    agent_trace: list[dict[str, Any]]
+    agents_invoked: list[str]
