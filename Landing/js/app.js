@@ -414,6 +414,15 @@
     const message = (promptEl?.value || "").trim();
     if (!message) return;
 
+    // If the prompt changed to a different startup scenario, use a fresh business_id & session_id
+    // so LangGraph memory never replays stale numbers from a previous company!
+    if (state.lastPrompt && state.lastPrompt !== message) {
+      state.sessionId = `defense_${Date.now().toString(36)}`;
+      state.businessId = `startup_${Date.now().toString(36)}`;
+    }
+    state.lastPrompt = message;
+    if (!state.businessId) state.businessId = `startup_${Date.now().toString(36)}`;
+
     if (!state.apiConnected) {
       if (respEl) {
         respEl.classList.remove("is-empty");
@@ -451,7 +460,7 @@
         body: JSON.stringify({
           message,
           locale: "ar",
-          business_id: "demo_startup_egypt",
+          business_id: state.businessId,
           niche: "ecommerce",
           currency: "EGP",
         }),
@@ -640,6 +649,8 @@
         const ta = document.getElementById("live-prompt-input");
         if (ta && STARTUP_PROMPTS[key]) {
           ta.value = STARTUP_PROMPTS[key];
+          state.sessionId = `defense_${Date.now().toString(36)}`;
+          state.businessId = `startup_${Date.now().toString(36)}`;
         }
         if (key === "startup_fashion") applyMathPreset("pricing_war");
         if (key === "startup_cod") applyMathPreset("cod_crisis");
@@ -654,6 +665,8 @@
     if (btnNew) {
       btnNew.addEventListener("click", () => {
         state.sessionId = `defense_${Date.now().toString(36)}`;
+        state.businessId = `startup_${Date.now().toString(36)}`;
+        state.lastPrompt = "";
         const respEl = document.getElementById("live-response-body");
         const traceList = document.getElementById("live-trace-list");
         if (respEl) {
