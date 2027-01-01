@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ريتا (Rita) — معمارية الـ Multi-Agent ونظرية الألعاب (Game Theory)</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f7;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #dbe3ee;
+    --primary: #0f4c81;
+    --primary-soft: #e6f0fa;
+    --accent: #0d9488;
+    --accent-soft: #e6f7f5;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --purple: #6d28d9;
+    --purple-soft: #f3e8ff;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+    --radius: 16px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: "Segoe UI", "Cairo", "Tajawal", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --surface: #121c2e;
+    --surface-2: #1a2740;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #263550;
+    --primary: #38bdf8;
+    --primary-soft: rgba(56, 189, 248, 0.14);
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --purple: #c084fc;
+    --purple-soft: rgba(192, 132, 252, 0.15);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15.5px;
+  }
+
+  /* Progress Bar */
+  #progress {
+    position: fixed;
+    top: 0; right: 0;
+    height: 3px; width: 0;
+    background: linear-gradient(90deg, var(--accent), var(--primary), var(--purple));
+    z-index: 1000;
+    transition: width 0.1s linear;
+  }
+
+  /* Header / Nav */
+  .topbar {
+    position: sticky; top: 0; z-index: 900;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 1.05rem; color: var(--primary);
+    text-decoration: none;
+  }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1rem;
+  }
+  .nav-links {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 600;
+    padding: 6px 11px; border-radius: 8px; transition: 0.15s;
+  }
+  .nav-links a:hover { background: var(--surface-2); color: var(--primary); }
+  .theme-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 9px; padding: 6px 12px; cursor: pointer; font-weight: 600;
+    font-family: inherit; font-size: 0.85rem;
+  }
+
+  /* Layout */
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 22px 72px; }
+  section { margin-top: 46px; scroll-margin-top: 78px; }
+  .section-head { margin-bottom: 18px; }
+  .eyebrow {
+    display: inline-block; font-size: 0.78rem; font-weight: 800;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary);
+    margin-bottom: 8px;
+  }
+  h1 { margin: 0 0 12px; font-size: clamp(1.7rem, 3.2vw, 2.45rem); line-height: 1.3; }
+  h2 { margin: 0 0 6px; font-size: 1.5rem; }
+  h3 { margin: 0 0 8px; font-size: 1.12rem; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  p strong, li strong { color: var(--text); }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0b2545 0%, #0f4c81 55%, #0d9488 100%);
+    color: #fff; border-radius: 22px; padding: 36px 32px;
+    box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .hero p { color: rgba(255, 255, 255, 0.88); max-width: 820px; font-size: 1.02rem; }
+  .hero strong { color: #fff; }
+  .hero .eyebrow { background: rgba(255, 255, 255, 0.18); color: #fff; }
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-top: 24px;
+  }
+  .stat-card {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px; padding: 14px 16px;
+    backdrop-filter: blur(6px);
+  }
+  .stat-num { font-size: 1.55rem; font-weight: 900; line-height: 1.15; }
+  .stat-label { font-size: 0.84rem; opacity: 0.9; margin-top: 4px; }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+
+  /* Pills & Code */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+  }
+  .pill-blue { background: var(--primary-soft); color: var(--primary); }
+  .pill-teal { background: var(--accent-soft); color: var(--accent); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); }
+  .pill-warn { background: var(--warn-soft); color: var(--warn); }
+  .pill-danger { background: var(--danger-soft); color: var(--danger); }
+
+  code {
+    font-family: var(--mono); font-size: 0.86em; direction: ltr; unicode-bidi: embed;
+    background: var(--surface-2); padding: 2px 6px; border-radius: 6px;
+    color: var(--primary);
+  }
+  .formula {
+    direction: ltr; text-align: center; font-family: var(--mono);
+    background: var(--surface-2); border: 1px dashed var(--border);
+    border-radius: 12px; padding: 14px 16px; margin: 12px 0;
+    font-size: 0.94rem; color: var(--text); overflow-x: auto;
+  }
+
+  /* Interactive Architecture Diagram */
+  .arch-wrap {
+    display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 20px; align-items: start;
+  }
+  @media (max-width: 920px) { .arch-wrap { grid-template-columns: 1fr; } }
+  .arch-stage {
+    border: 1px dashed var(--border); border-radius: 14px; padding: 14px;
+    margin-bottom: 14px; background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  }
+  .arch-stage-title {
+    font-size: 0.8rem; font-weight: 800; color: var(--muted);
+    margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .agent-node {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; cursor: pointer;
+    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    text-align: right; width: 100%; font-family: inherit; color: var(--text);
+  }
+  .agent-node:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .agent-node.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+  }
+  .agent-node .role-tag {
+    font-family: var(--mono); font-size: 0.74rem; color: var(--muted);
+    direction: ltr; display: inline-block;
+  }
+  .agent-node .title { font-weight: 800; font-size: 0.96rem; margin: 2px 0; }
+  .agent-node .mini { font-size: 0.82rem; color: var(--muted); }
+  .node-leader { border-right: 5px solid var(--primary); }
+  .node-mutating { border-right: 5px solid var(--warn); }
+  .node-follower { border-right: 5px solid var(--accent); }
+  .node-critic { border-right: 5px solid var(--purple); }
+  .flow-arrow {
+    text-align: center; color: var(--muted); font-size: 0.84rem; font-weight: 700;
+    margin: -6px 0 8px;
+  }
+  .inspector { position: sticky; top: 82px; }
+  .tool-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    text-align: right; vertical-align: top;
+  }
+  th { background: var(--surface-2); font-weight: 800; color: var(--text); white-space: nowrap; }
+  tr.winner-row { background: var(--accent-soft); }
+  tr.winner-row td { font-weight: 700; }
+  .num { font-family: var(--mono); direction: ltr; unicode-bidi: embed; white-space: nowrap; }
+
+  /* Simulator */
+  .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .preset-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 700;
+    font-family: inherit; font-size: 0.88rem; transition: 0.15s;
+  }
+  .preset-btn:hover, .preset-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+  .sliders-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .slider-box {
+    background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
+  }
+  .slider-box label {
+    display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .slider-box input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px; margin: 16px 0;
+  }
+  .kpi {
+    border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    background: var(--surface);
+  }
+  .kpi .k-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+  .kpi .k-val { font-size: 1.25rem; font-weight: 900; margin-top: 4px; color: var(--primary); }
+  .kpi .k-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+  /* Timeline */
+  .timeline { display: grid; gap: 12px; }
+  .step-row {
+    display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .step-num {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--primary-soft); color: var(--primary);
+    display: grid; place-items: center; font-weight: 900; font-size: 1.05rem;
+  }
+
+  /* Callout */
+  .callout {
+    border-right: 4px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 12px; padding: 14px 18px; margin: 14px 0;
+  }
+  .callout-warn {
+    border-right-color: var(--warn); background: var(--warn-soft);
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border);
+    text-align: center; color: var(--muted); font-size: 0.86rem;
+  }
+  @media print {
+    .topbar, #progress, .preset-bar, .sliders-grid, .theme-btn { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-badge">R</span>
+      <span>ريتا (Rita) — دليل المعمارية ونظرية الألعاب</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#arch">معمارية الـ 7 Agents</a>
+      <a href="#gametheory">إيه هي Game Theory؟</a>
+      <a href="#stackelberg">Multi-Follower Stackelberg</a>
+      <a href="#simulator">المحاكي التفاعلي</a>
+      <a href="#lifecycle">دورة الطلب و Trust Gate</a>
+      <a href="#api">الملفات والـ API</a>
+      <button class="theme-btn" id="themeToggle" type="button">🌙 وضع ليلي</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container" id="top">
+
+  <!-- HERO -->
+  <section class="hero" style="margin-top: 0;">
+    <span class="eyebrow">RITA AI CORE • BRANCH: feat/multi-agent-game-theory</span>
+    <h1>معمارية ريتا بنظام Multi-Agent (7 وكلاء) + نظرية الألعاب (Game Theory)</h1>
+    <p>
+      ريتا (<strong>Rita</strong>) هي مساعد ذكي ثنائي اللغة (عربي/إنجليزي) لقرارات البيزنس مبني على مبدأ جوهري:
+      <strong>الـ LLM بيفكر ويفسّر ويُنسّق، لكن الحسابات الرياضية كلها بتتم بمحركات حتمية (Deterministic) بدون أي تخمين للأرقام.</strong>
+      في التحديث ده حوّلنا ريتا من Agent واحد إلى <strong>فريق من 7 Agents متخصصة</strong> مترابطين رياضيًا عبر
+      <strong>Single-Leader, Multi-Follower Stackelberg + Backward Induction + Normal-Form Nash + LP Minimax</strong>.
+    </p>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">7 Agents</div>
+        <div class="stat-label">1 Supervisor (Leader) + 5 Specialists + 1 Critic</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">4 نماذج</div>
+        <div class="stat-label">Stackelberg • Backward Induction • Pure/Mixed Nash • LP Minimax</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">0 تخمين</div>
+        <div class="stat-label">كل رقم يمر بـ [[slot_id]] + Trust Gate + Critic Minimax</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">431 Test</div>
+        <div class="stat-label">كل اختبارات المشروع + 8/8 Golden Evals + Architecture DAG</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: INTERACTIVE 7-AGENT ARCHITECTURE -->
+  <section id="arch">
+    <div class="section-head">
+      <span class="eyebrow">01 • Multi-Agent Architecture</span>
+      <h2>معمارية الـ 7 Agents وكيفية التعاون بينهم</h2>
+      <p>اضغط على أي Agent في المخطط لعرض دوره، الأدوات المسموحة ليه فقط (Strict Tool Scoping)، وملف الكود المسؤول عنه.</p>
+    </div>
+
+    <div class="arch-wrap">
+      <!-- Diagram -->
+      <div class="card">
+        <div class="arch-stage">
+          <div class="arch-stage-title">
+            <span>الطبقة 1: القائد والمنسّق (Stackelberg Leader)</span>
+            <span class="pill pill-blue">Fast Path أو Parallel Delegation</span>
+          </div>
+          <button class="agent-node node-leader active" data-agent="supervisor">
+            <span class="role-tag">agent_role: supervisor</span>
+            <div class="title">👑 1. Supervisor Agent (Rita) — القائد</div>
+            <div class="mini">يكلم المستخدم مباشرة • يوزّع المهام على المتخصصين • يشغّل <code>coordinate_team_stackelberg</code> • يجمع الرد النهائي</div>
+          </button>
+        </div>
+
+        <div class="flow-arrow">⬇ يفوّض المهام عبر <code>delegate_to_agent</code> (تعديل البيانات أولاً ثم التوازي) ⬇</div>
+
+        <div class="arch-stage">
+          <div class="arch-stage-title">
+            <span>الطبقة 2أ: وكلاء تعديل البروفايل والبيانات (يشتغلوا الأول بالتتابع)</span>
+            <span class="pill pill-warn">Mutating Specialists</span>
+          </div>
+          <div class="grid-2">
+            <button class="agent-node node-mutating" data-agent="diagnostic">
+              <span class="role-tag">agent_role: diagnostic</span>
+              <div class="title">🩺 2. Diagnostic Agent</div>
+              <div class="mini">يحفظ الحقائق الموثّقة • يفحص الجاهزية • يكشف النواقص</div>
+            </button>
+            <button class="agent-node node-mutating" data-agent="data_analyst">
+              <span class="role-tag">agent_role: data_analyst (Follower #2)</span>
+              <div class="title">📊 3. Data Analyst Agent</div>
+              <div class="mini">يحسب Unit Economics • يحلل ملفات Excel/CSV • يحمي السيولة</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="flow-arrow">⬇ بعد تحديث Living Business Profile يشتغل الباقي بالتوازي (<code>asyncio.gather</code>) ⬇</div>
+
+        <div class="arch-stage">
+          <div class="arch-stage-title">
+            <span>الطبقة 2ب: وكلاء القرارات المتخصصين (Stackelberg Followers)</span>
+            <span class="pill pill-teal">Parallel Execution</span>
+          </div>
+          <div class="grid-3">
+            <button class="agent-node node-follower" data-agent="or_strategist">
+              <span class="role-tag">or_strategist (Follower #1)</span>
+              <div class="title">⚙️ 4. OR Strategist</div>
+              <div class="mini">LP / MILP • Shadow Prices • سيناريوهات What-If</div>
+            </button>
+            <button class="agent-node node-follower" data-agent="competitor_strategist">
+              <span class="role-tag">competitor_strategist (Follower #3)</span>
+              <div class="title">♟️ 5. Competitor Strategist</div>
+              <div class="mini">Stackelberg Pricing • Bertrand-Nash • رد فعل المنافس</div>
+            </button>
+            <button class="agent-node node-follower" data-agent="research_playbook">
+              <span class="role-tag">research_playbook (Follower #4)</span>
+              <div class="title">📚 6. Research & Playbook</div>
+              <div class="mini">15 Playbook ثنائي اللغة • أبحاث السوق الموثّقة</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="flow-arrow">⬇ كل الـ Slots الموثّقة ترجع للـ Supervisor لصياغة المسودة ثم المراجعة ⬇</div>
+
+        <div class="arch-stage" style="margin-bottom:0;">
+          <div class="arch-stage-title">
+            <span>الطبقة 3: بوابة المراجعة والأمان (Reflection + Minimax Audit)</span>
+            <span class="pill pill-purple">Trust Gate + LP Minimax</span>
+          </div>
+          <button class="agent-node node-critic" data-agent="critic">
+            <span class="role-tag">agent_role: critic</span>
+            <div class="title">🛡️ 7. Critic Agent — المراجع وبوابة الأمان</div>
+            <div class="mini">التحقق الرقمي الحتمي + فحص تعارض Minimax + مراجعة LLM استراتيجية (ولو رفضت يرفع التفكير لـ <code>high</code>)</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inspector Panel -->
+      <div class="card inspector" id="agentInspector">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: WHAT IS GAME THEORY & WHY WE USED THESE EXACT CONCEPTS -->
+  <section id="gametheory">
+    <div class="section-head">
+      <span class="eyebrow">02 • Game Theory Foundations</span>
+      <h2>إيه هي نظرية الألعاب (Game Theory) وإزاي شغالة جوه ريتا؟</h2>
+      <p>
+        <strong>نظرية الألعاب (Game Theory)</strong> هي فرع من الرياضيات التطبيقية بيدرس <strong>اتخاذ القرار الاستراتيجي</strong>
+        لما نتيجة قرارك تعتمد مش بس على اختيارك إنت، لكن كمان على <strong>قرارات وردود أفعال لاعبين تانيين</strong>
+        (زي منافس في السوق، أو وكلاء/أقسام جوه نفس البيزنس أهدافهم بتتعارض على نفس الميزانية).
+      </p>
+    </div>
+
+    <div class="callout">
+      <strong>الفرق الجوهري بين Operations Research (OR) و Game Theory في ريتا:</strong><br/>
+      • <strong>الـ OR (LP/MILP)</strong> بيفترض إن البيئة ثابتة (لاعب واحد: إنت بس ضد قيود الميزانية والمخزون).<br/>
+      • <strong>الـ Game Theory</strong> بتدخل لما يكون فيه <strong>أكثر من لاعب بعقول وأهداف مستقلة</strong> — سواء <strong>جوه الفريق</strong> (التوفيق بين وكيل النمو ووكيل السيولة ووكيل المنافسة ووكيل التشغيل) أو <strong>برا الفريق</strong> (المنافس اللي هيرد على سعرك).
+    </div>
+
+    <div class="grid-2" style="margin-top: 18px;">
+      <div class="card">
+        <span class="pill pill-blue">1 • Normal-Form Games (Pure & Mixed Nash)</span>
+        <h3 style="margin-top:10px;">الألعاب في الصورة الطبيعية وتعادل ناش</h3>
+        <p>
+          كل لاعب <i>i</i> له مجموعة قرارات <i>A<sub>i</sub></i> ودالة منفعة (Payoff) <i>u<sub>i</sub></i>(<i>a</i><sub>1</sub>, …, <i>a<sub>n</sub></i>).
+          <strong>تعادل ناش (Nash Equilibrium)</strong> هو الوضع اللي <strong>مفيش ولا لاعب يقدر يكسب أكتر لو غيّر قراره لوحده</strong>.
+        </p>
+        <div class="formula">u_i(a_i*, a_{-i}*) ≥ u_i(a_i, a_{-i}*)   ∀ a_i ∈ A_i, ∀ i</div>
+        <p style="margin-bottom:0;">
+          <strong>في كود ريتا:</strong> ملف <code>core/game_theory/normal_form.py</code> بيفحص كل التوليفات عشان يطلع كل
+          <strong>Pure Nash Equilibria</strong>. ولو مفيش Pure NE (زي لعبة Matching Pennies)، بيحسب تلقائيًا
+          <strong>Mixed Strategy Nash Equilibrium</strong> (توزيع احتمالي لكل لاعب) ويتأكد إن أقصى ندم <code>max_regret_epsilon ≈ 0</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="pill pill-teal">2 • Stackelberg + Backward Induction</span>
+        <h3 style="margin-top:10px;">لعبة ستاكلبرج والاستقراء العكسي</h3>
+        <p>
+          لعبة متسلسلة (Sequential): <strong>القائد (Leader)</strong> يلتزم بقراره الأول، والـ <strong>Followers</strong> يشوفوا قراره ويردوا بأحسن استجابة (Best Response).
+          عشان القائد يختار صح، بنحلها بـ <strong>Backward Induction (من تحت لفوق)</strong>:
+        </p>
+        <div class="formula">Stage 2: a*(s_L) = NashEquilibrium(Followers | s_L)<br/>Stage 1: s_L* = argmax_{s_L} U_Leader(s_L, a*(s_L))</div>
+        <p style="margin-bottom:0;">
+          <strong>في كود ريتا:</strong> بنستخدمها في مكانين حقيقيين:<br/>
+          1) <strong>جوه الفريق:</strong> 1 Leader (<code>supervisor</code>) + 4 Followers (الـ Specialists) في <code>multi_follower_stackelberg.py</code>.<br/>
+          2) <strong>ضد المنافس:</strong> صاحب البيزنس (Leader) + المنافس (Follower) في <code>stackelberg.py</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="pill pill-purple">3 • Minimax (Zero-Sum Security Level)</span>
+        <h3 style="margin-top:10px;">خوارزمية Minimax عبر البرمجة الخطية (LP)</h3>
+        <p>
+          لما نختبر القرار ضد "أسوأ عدو ممكن" (صدمات السوق: حرب أسعار، انفجار مرتجعات COD، ارتفاع CPA)،
+          <strong>Minimax</strong> بتحسب أعلى ربح مضمون حتى في أسوأ حالة (Security Level):
+        </p>
+        <div class="formula">max_{p ∈ Δ(S)}  min_{j ∈ Shocks}  (U^T p)_j   (solved via SciPy HiGHS LP)</div>
+        <p style="margin-bottom:0;">
+          <strong>في كود ريتا:</strong> الـ <strong>Critic Agent</strong> بيستخدم نتيجة <code>solve_minimax_lp</code> كفحص أمان:
+          لو أسوأ سيناريو ربحه سالب (<code>safety_passed = False</code>)، الـ Critic يرفض أي مسودة بتقول "مفيش مخاطرة / zero risk"
+          ويجبر الـ Supervisor يعدّل الرد بتفكير <code>high</code>.
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="pill pill-warn">4 • Stackelberg vs. Bertrand-Nash vs. Naive</span>
+        <h3 style="margin-top:10px;">تسعير المنافسين وميزة المبادر الأول</h3>
+        <p>
+          في <code>competitor_strategist</code> بنحل 3 مقارنات حتمية ضد المنافس في نفس الطلب:
+        </p>
+        <ul style="margin:6px 0 8px; padding-right:18px; color:var(--muted);">
+          <li><strong>Stackelberg:</strong> إنت تتحرك الأول وتتوقع رد المنافس (Subgame-Perfect).</li>
+          <li><strong>Bertrand-Nash:</strong> الاتنين بيسعّروا في نفس اللحظة — الفرق هو <code>first_mover_advantage</code>.</li>
+          <li><strong>Naive Plan:</strong> تسعّر بافتراض المنافس مش هيرد (ثم يرد فعلاً) — الفرق هو <code>value_of_anticipation</code>.</li>
+        </ul>
+        <p style="margin-bottom:0;">
+          وكمان بيطلع ميل رد فعل المنافس <code>follower_reaction_slope = c_f / (2 b_f)</code> وتحليل حساسية للمرونة السعرية.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: DEEP DIVE MULTI-FOLLOWER STACKELBERG -->
+  <section id="stackelberg">
+    <div class="section-head">
+      <span class="eyebrow">03 • Multi-Agent Coordination Engine</span>
+      <h2>إزاي Single-Leader, Multi-Follower Stackelberg بتوفّق بين الـ Agents؟</h2>
+      <p>
+        لما تتعارض أهداف البيزنس (عايز تكبّر الإعلانات، بس السيولة ضيقة، والمرتجعات عالية، والمنافس كاسر السعر)،
+        الـ Supervisor بينادي الأداة <code>coordinate_team_stackelberg</code> بدل ما يختار بالكلام:
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <h3>👑 استراتيجيات القائد (Leader: <code>supervisor</code>)</h3>
+          <ol style="padding-right: 20px; color: var(--muted);">
+            <li><code>aggressive_growth</code> — توسّع هجومي في الصرف الإعلاني (سقف 125% من الميزانية).</li>
+            <li><code>balanced_scale</code> — نمو متوازن (سقف 105%) يوازن الربح مع السيولة.</li>
+            <li><code>cash_protection</code> — حماية السيولة والهامش (تقليص الصرف لـ 80% وضغط المخاطرة).</li>
+            <li><code>price_defense</code> — دفاع تنافسي (سقف 95% مع دعم الدفاع السعري أمام المنافس).</li>
+          </ol>
+
+          <h3 style="margin-top:18px;">🛡️ فحص الـ Critic (Minimax ضد 4 صدمات)</h3>
+          <ul style="padding-right: 20px; color: var(--muted); margin-bottom:0;">
+            <li><code>normal_market</code> — السوق الطبيعي بدون صدمات.</li>
+            <li><code>competitor_price_war</code> — المنافس يبدأ حرب أسعار شرسة.</li>
+            <li><code>cod_return_spike</code> — ارتفاع مفاجئ في مرتجعات الدفع عند الاستلام.</li>
+            <li><code>ad_cpa_inflation</code> — ارتفاع تكلفة الإعلانات (CPA Spike).</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>♟️ قرارات الـ 4 Followers ودالة منفعة كل Agent</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الـ Agent (Follower)</th>
+                  <th>القرارين المتاحين</th>
+                  <th>بيعظّم إيه في دالة المنفعة؟</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>or_strategist</code></td>
+                  <td><code>aggressive_spend</code><br/><code>disciplined_spend</code></td>
+                  <td>صافي الربح وعائد الإعلانات (ويتخصم منه لو صرف فوق الطاقة الاستيعابية أو السيولة).</td>
+                </tr>
+                <tr>
+                  <td><code>data_analyst</code></td>
+                  <td><code>strict_cash_guard</code><br/><code>flexible_margin</code></td>
+                  <td>حماية السيولة (Cash Buffer) وتقليل خسائر مرتجعات الـ COD والهامش الصافي.</td>
+                </tr>
+                <tr>
+                  <td><code>competitor_strategist</code></td>
+                  <td><code>hold_premium_price</code><br/><code>match_rival_price</code></td>
+                  <td>الربح التنافسي + الحصة السوقية بناءً على فجوة السعر مع المنافس.</td>
+                </tr>
+                <tr>
+                  <td><code>research_playbook</code></td>
+                  <td><code>fix_cod_bottleneck</code><br/><code>scale_acquisition_playbooks</code></td>
+                  <td>حل عنق الزجاجة التشغيلي (المرتجعات/الطاقة) مقابل خطط التوسع وجذب العملاء.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-warn" style="margin-top: 18px; margin-bottom: 0;">
+        <strong>لماذا Backward Induction هنا قوية فعلاً؟</strong>
+        لأن الـ Supervisor ما بيفترضش إن الـ Specialists هيسمعوا الكلام وخلاص — لأ، هو بيجرب كل سياسة <i>s<sub>L</sub></i>، ويحل لعبة الـ 4 Followers (2<sup>4</sup> = 16 حالة) عشان يشوف <strong>توازن ناش الفعلي</strong> اللي هيستقروا عليه تحت السياسة دي، ثم يختار السياسة اللي نتيجتها النهائية بعد توازن الـ Followers هي الأعلى لصاحب البيزنس!
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: LIVE INTERACTIVE SIMULATOR -->
+  <section id="simulator">
+    <div class="section-head">
+      <span class="eyebrow">04 • Live Interactive Simulator</span>
+      <h2>جرّب المحرك بنفسك: Stackelberg Backward Induction + Nash + Minimax</h2>
+      <p>
+        المحاكي ده بينفّذ نفس معادلات <code>core/game_theory/multi_follower_stackelberg.py</code> لايف في المتصفح:
+        اختار سيناريو جاهز أو حرّك الأرقام وشوف إزاي الـ <strong>Leader</strong> والـ <strong>4 Followers</strong> والـ <strong>Critic Minimax</strong> بيغيّروا قراراتهم أوتوماتيك!
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="preset-bar">
+        <button class="preset-btn active" data-preset="crunch" type="button">🔴 ضغط سيولة + مرتجعات COD عالية (30%)</button>
+        <button class="preset-btn" data-preset="healthy" type="button">🟢 نمو صحي + سيولة وفيرة</button>
+        <button class="preset-btn" data-preset="pricewar" type="button">🟠 منافس كاسر السعر (حرب أسعار)</button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-box">
+          <label><span>متوسط الأوردر (AOV)</span><span class="num" id="vAov">950 EGP</span></label>
+          <input type="range" id="sAov" min="400" max="2000" step="50" value="950" />
+        </div>
+        <div class="slider-box">
+          <label><span>سعر المنافس</span><span class="num" id="vComp">850 EGP</span></label>
+          <input type="range" id="sComp" min="400" max="2000" step="25" value="850" />
+        </div>
+        <div class="slider-box">
+          <label><span>نسبة مرتجعات COD</span><span class="num" id="vCod">30%</span></label>
+          <input type="range" id="sCod" min="0" max="45" step="1" value="30" />
+        </div>
+        <div class="slider-box">
+          <label><span>السيولة المتاحة (Working Capital)</span><span class="num" id="vWc">110,000 EGP</span></label>
+          <input type="range" id="sWc" min="90000" max="500000" step="10000" value="110000" />
+        </div>
+        <div class="slider-box">
+          <label><span>ميزانية الإعلانات الشهرية</span><span class="num" id="vBudget">20,000 EGP</span></label>
+          <input type="range" id="sBudget" min="5000" max="80000" step="2500" value="20000" />
+        </div>
+      </div>
+
+      <!-- KPI Result Strip -->
+      <div class="kpi-strip">
+        <div class="kpi">
+          <div class="k-label">👑 قرار القائد (Optimal Leader Policy)</div>
+          <div class="k-val" id="outPolicy">—</div>
+          <div class="k-sub" id="outEqType">—</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">💰 الربح الشهري المنسّق</div>
+          <div class="k-val num" id="outProfit">—</div>
+          <div class="k-sub" id="outUplift">—</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">🛡️ فحص Minimax (أسوأ سيناريو)</div>
+          <div class="k-val num" id="outMinimax">—</div>
+          <div class="k-sub" id="outWorstState">—</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">✅ حالة بوابة الأمان (Critic)</div>
+          <div class="k-val" id="outSafety">—</div>
+          <div class="k-sub" id="outPureMinimax">—</div>
+        </div>
+      </div>
+
+      <!-- Backward Induction Tree Table -->
+      <h3 style="margin-top: 18px;">🌳 شجرة الاستقراء العكسي (Backward Induction Tree — كل فروع القائد)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>سياسة القائد (Stage 1)</th>
+              <th><code>or_strategist</code></th>
+              <th><code>data_analyst</code></th>
+              <th><code>competitor_strategist</code></th>
+              <th><code>research_playbook</code></th>
+              <th>نوع التوازن</th>
+              <th>منفعة القائد</th>
+              <th>الربح المتوقع</th>
+            </tr>
+          </thead>
+          <tbody id="biTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Minimax Shock Matrix Table -->
+      <h3 style="margin-top: 22px;">🛡️ مصفوفة فحص Minimax للـ Critic Agent ضد صدمات السوق</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>السياسة</th>
+              <th>سوق طبيعي</th>
+              <th>حرب أسعار</th>
+              <th>ارتفاع مرتجعات COD</th>
+              <th>تضخم CPA الإعلانات</th>
+              <th>أسوأ سيناريو (Row Min)</th>
+            </tr>
+          </thead>
+          <tbody id="mmTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: TURN LIFECYCLE & ZERO HALLUCINATION -->
+  <section id="lifecycle">
+    <div class="section-head">
+      <span class="eyebrow">05 • Execution & Trust Architecture</span>
+      <h2>إزاي رسالة المستخدم بتمشي جوه ريتا من البداية للنهاية؟</h2>
+      <p>كل خطوة متسجلة بـ Typed SSE Events وبتضمن إن مفيش ولا رقم واحد يخرج من غير مصدر رياضي موثّق.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div>
+          <h3>تنظيف الخصوصية وتجهيز الذاكرة (PII Scrubbing + Profile Hydration)</h3>
+          <p style="margin:0;">أول ما الرسالة توصل، <code>scrub_pii</code> بيمسح أي أرقام تليفون أو إيميلات قبل ما توصل للـ LLM، والنظام بيحمّل آخر نسخة من الـ Living Business Profile من Postgres/Memory ويسجل كل الأرقام في <code>NumberSlotRegistry</code>.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div>
+          <h3>قرار الـ Supervisor (مسار سريع vs. تفويض متعدد الوكلاء)</h3>
+          <p style="margin:0;">لو رسالة بسيطة ("ازيك يا ريتا" أو سؤال مفهومي) يرد فورًا في خطوة واحدة بدون أي استدعاء إضافي. لو قرار بيزنس، يفوّض المهام عبر <code>delegate_to_agent</code>؛ الـ Mutating Agents (<code>diagnostic</code> و <code>data_analyst</code>) يشتغلوا الأول ثم الباقي بالتوازي.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div>
+          <h3>التوفيق بنظرية الألعاب (Stackelberg Backward Induction) + Number Slots</h3>
+          <p style="margin:0;">عند تعارض الأهداف، الـ Supervisor يشغّل <code>coordinate_team_stackelberg</code>. كل أداة حتمية بتسجّل أرقامها بعلامات موثّقة مثل <code>[[engine.net_margin_per_order]]</code>، <code>[[or.optimal_profit]]</code>، <code>[[game.stackelberg.leader_price]]</code>، و<code>[[coord.minimax.worst_case_profit]]</code> — والـ LLM بيكتب العلامة فقط بدون حساب ذهني.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">4</div>
+        <div>
+          <h3>بوابة الـ Critic Agent (التحقق الرقمي + فحص Minimax + مراجعة LLM)</h3>
+          <p style="margin:0;">الـ <code>SlotStreamRenderer</code> يستبدل الـ Slots بالأرقام الدقيقة، ثم الـ <strong>Critic Agent</strong> يراجع 3 طبقات: (1) صفر أرقام مخترعة، (2) عدم مخالفة القيود أو فحص <strong>Minimax</strong>، (3) مراجعة استراتيجية للغة والافتراضات. لو رفض، يرفع الـ Supervisor لـ <code>reasoning_effort="high"</code> لإعادة الصياغة، مع Fallback حتمي مضمون لو فشلت المحاولة التانية.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">5</div>
+        <div>
+          <h3>البث الحي (Typed SSE) + حفظ الذاكرة والتقرير</h3>
+          <p style="margin:0;">كل خطوة بتتبعت لايف للواجهة كـ <code>agent.step</code> ومعاها <code>agent_role</code>، بالإضافة لـ <code>profile.patch</code>، <code>engine.result</code>، <code>or.result</code>، <code>text.delta</code>، <code>trust.verified</code>، <code>report.ready</code>، و<code>stream.done</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: ARCHITECTURE DAG, FILE MAP & API -->
+  <section id="api">
+    <div class="section-head">
+      <span class="eyebrow">06 • Engineering Map & API</span>
+      <h2>هيكل الملفات، قاعدة الـ DAG الصارمة، وطريقة التشغيل</h2>
+      <p>المشروع بيفرض قاعدة معمارية آلية (<code>test_strict_one_way_architecture_dag_no_reverse_imports</code>): كل الـ Leaf Modules ممنوع تستورد من <code>core.orchestrator</code> أو <code>apps</code>.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🧭 قاعدة الاعتماد أحادي الاتجاه (One-Way DAG)</h3>
+        <div class="formula" style="text-align:left; line-height:1.9;">
+apps/web (React SSE)  &amp;  apps/api (FastAPI)
+            │
+            ▼
+core/orchestrator/multi_agent  (7-Agent Supervisor + Specialists + Critic)
+            │
+     ┌──────┼──────────┬──────────────┬─────────────┐
+     ▼      ▼          ▼              ▼             ▼
+core/game_theory  core/optimization  core/engine  core/trust  core/profile
+     └──────┴──────────┴──────────────┴─────────────┘
+                            │
+                            ▼
+                 core/contracts (Pydantic v2 only)
+        </div>
+        <h3 style="margin-top:16px;">⚡ تشغيل النظام (`.env`)</h3>
+        <div class="formula" style="text-align:left;">
+RITA_USE_MULTI_AGENT=true<br/>
+RITA_ENABLE_LLM_CRITIC=true<br/>
+RITA_AGENT_LLM=groq/openai/gpt-oss-120b<br/>
+GROQ_API_KEY=gsk_...
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔌 الـ Endpoints الرئيسية في <code>apps/api/main.py</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Endpoint</th><th>الوظيفة</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>GET /health</code></td>
+                <td>يعرض <code>agentMode</code> و<code>agentRoster</code> (7 Agents) و<code>gameTheoryModels</code>.</td>
+              </tr>
+              <tr>
+                <td><code>GET /v1/capabilities</code></td>
+                <td>اكتشاف قدرات OR + Game Theory + Multi-Agent (محمي بـ Bearer).</td>
+              </tr>
+              <tr>
+                <td><code>POST /sessions/{id}/stream</code></td>
+                <td>شات ريتا بالبث الحي (Typed SSE) مع <code>agent_role</code> لكل خطوة.</td>
+              </tr>
+              <tr>
+                <td><code>POST /v1/game-theory/multi-follower-stackelberg</code></td>
+                <td>تشغيل محرك 1-Leader / 4-Followers Backward Induction + LP Minimax مباشرة.</td>
+              </tr>
+              <tr>
+                <td><code>POST /v1/game-theory/stackelberg</code></td>
+                <td>تشغيل لعبة تسعير المنافسين (Stackelberg vs. Bertrand-Nash vs. Naive).</td>
+              </tr>
+              <tr>
+                <td><code>POST /v1/optimize</code></td>
+                <td>جسر بحوث العمليات (4 موديلات LP/MILP).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 18px;">
+      <h3>📁 خريطة أهم الملفات المضافة والمحدّثة على برانش <code>feat/multi-agent-game-theory</code></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>المسار</th><th>المسؤولية</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>core/game_theory/normal_form.py</code></td><td>محرك الألعاب الطبيعية (Pure/Mixed Nash) + محرك Minimax بالـ Linear Programming (HiGHS).</td></tr>
+            <tr><td><code>core/game_theory/multi_follower_stackelberg.py</code></td><td>لعبة Stackelberg بقائد واحد و4 تابعين + Backward Induction + فحص Minimax للـ Critic.</td></tr>
+            <tr><td><code>core/game_theory/stackelberg.py</code></td><td>لعبة التسعير التنافسي (Stackelberg + Bertrand-Nash + Naive + حساسية المرونة).</td></tr>
+            <tr><td><code>core/contracts/game_theory.py</code></td><td>عقود Pydantic v2 الصارمة + <code>verified_number_pool()</code> للتحقق الرقمي.</td></tr>
+            <tr><td><code>core/orchestrator/multi_agent/specs.py</code></td><td>تعريف الـ 7 Agents والأدوات المسموحة لكل Agent والـ System Prompts.</td></tr>
+            <tr><td><code>core/orchestrator/multi_agent/supervisor.py</code></td><td>الـ <code>MultiAgentRunner</code> (التنسيق، التفويض المتوازي، البث الحي، وحلقة الـ Critic).</td></tr>
+            <tr><td><code>core/orchestrator/multi_agent/specialist.py</code></td><td>تشغيل كل Specialist بأدواته المعزولة فقط ومشاركة <code>NumberSlotRegistry</code>.</td></tr>
+            <tr><td><code>core/orchestrator/multi_agent/critic.py</code></td><td>الـ <code>CriticAgent</code>: التحقق الرقمي + بوابة تعارض Minimax + مراجعة LLM.</td></tr>
+            <tr><td><code>core/orchestrator/agent/tools/game_theory_tools.py</code></td><td>أداتي <code>simulate_competitor_response</code> و<code>coordinate_team_stackelberg</code>.</td></tr>
+            <tr><td><code>tests/test_multi_follower_stackelberg.py</code></td><td>اختبارات Prisoner's Dilemma وMatching Pennies وMinimax وBackward Induction والـ API.</td></tr>
+            <tr><td><code>tests/test_multi_agent_system.py</code></td><td>اختبارات الـ 7 Agents والتفويض المتوازي وبوابة الـ Critic Minimax.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    ريتا (Rita) — Bilingual AI Business Decision, OR &amp; Game-Theory Co-Pilot • Verified: 431 pytest passed • 8/8 golden evals • 0 ruff errors
+  </footer>
+</main>
+
+<script>
+// 1. Reading progress bar & Theme toggle
+const progressEl = document.getElementById("progress");
+window.addEventListener("scroll", () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+  progressEl.style.width = pct.toFixed(1) + "%";
+});
+
+const themeBtn = document.getElementById("themeToggle");
+themeBtn.addEventListener("click", () => {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  themeBtn.textContent = dark ? "🌙 وضع ليلي" : "☀️ وضع نهاري";
+});
+
+// 2. Interactive 7-Agent Inspector
+const AGENTS = {
+  supervisor: {
+    badge: "👑 Stackelberg Leader",
+    pillClass: "pill-blue",
+    title: "1. Supervisor Agent (Rita)",
+    role: "supervisor",
+    file: "core/orchestrator/multi_agent/supervisor.py",
+    mission: "الواجهة الأساسية مع المستخدم والـ Leader في لعبة Stackelberg. بيرد على التحيات مباشرة في خطوة واحدة، ويفوّض المهام المعقدة للمتخصصين بالتوازي، ويشغّل منسّق Stackelberg لما الأهداف تتعارض، ثم يصيغ الرد النهائي التنفيذي.",
+    tools: ["delegate_to_agent", "coordinate_team_stackelberg", "think_deeper", "ask_user"],
+    forbidden: "لا ينادي أدوات الحفظ أو الـ OR أو الـ Playbooks مباشرة — يعتمد على الـ Specialists لضمان الفصل الصارم للمسؤوليات.",
+    gametheory: "يلتزم بسياسة القائد (Stage 1) بعد حل شجرة Backward Induction لضمان أفضل ناتج كلي للبيزنس."
+  },
+  diagnostic: {
+    badge: "🩺 Mutating Specialist (Runs First)",
+    pillClass: "pill-warn",
+    title: "2. Diagnostic Agent",
+    role: "diagnostic",
+    file: "core/orchestrator/multi_agent/specs.py → DEFAULT_SPECIALIST_SPECS",
+    mission: "يستخرج الحقائق الصريحة من كلام المستخدم مع اقتباس حرفي (evidence_quote)، يحفظها في الـ Living Business Profile، ويفحص هل الأرقام كافية لاتخاذ القرار أم ناقصة.",
+    tools: ["save_business_facts", "get_profile_details", "check_readiness"],
+    forbidden: "ممنوع يشغّل OR أو Game Theory أو يختلق أي رقم مش مذكور من المستخدم.",
+    gametheory: "وكيل خدمي أساسي يضمن إن كل مدخلات ألعاب Stackelberg و Nash حقيقية وموثّقة قبل بدء اللعب."
+  },
+  data_analyst: {
+    badge: "📊 Follower #2 (Cash-Flow & Margin Guardian)",
+    pillClass: "pill-warn",
+    title: "3. Data Analyst Agent",
+    role: "data_analyst",
+    file: "core/orchestrator/multi_agent/specs.py + core/engine/",
+    mission: "يحسب اقتصاديات الوحدة (صافي الهامش، خسارة مرتجعات COD، نقطة التعادل CPA/ROAS)، ويحلل ملفات المبيعات CSV/Excel عبر Polars مع حذف أعمدة الـ PII تلقائيًا.",
+    tools: ["analyze_sales_file", "compute_unit_economics", "inspect_last_result"],
+    forbidden: "ممنوع يحسب أي معادلة في دماغه — كل الأرقام تخرج من DeterministicFinancialEngine كـ [[engine.*]].",
+    gametheory: "في لعبة Multi-Follower Stackelberg يختار بين strict_cash_guard (حماية السيولة) و flexible_margin."
+  },
+  or_strategist: {
+    badge: "⚙️ Follower #1 (Growth & Ad-Budget Optimizer)",
+    pillClass: "pill-teal",
+    title: "4. OR Strategist Agent",
+    role: "or_strategist",
+    file: "core/optimization/models/ + core/orchestrator/agent/tools/engine_or_tools.py",
+    mission: "يحل نماذج بحوث العمليات الـ 4 (توزيع الميزانية، التسعير وتشكيلة المنتجات، المخزون والسيولة، طاقة المبيعات) بـ HiGHS و OR-Tools، ويحسب Shadow Prices و Elastic Relaxation.",
+    tools: ["run_optimization", "compare_scenarios", "inspect_last_result", "think_deeper"],
+    forbidden: "ممنوع يعدّل البروفايل الحي (سيناريوهات What-If مؤقتة فقط).",
+    gametheory: "في لعبة Multi-Follower Stackelberg يختار بين aggressive_spend و disciplined_spend ويتعاقب لو تجاوز الطاقة الاستيعابية."
+  },
+  competitor_strategist: {
+    badge: "♟️ Follower #3 (External & Internal Game Theory)",
+    pillClass: "pill-teal",
+    title: "5. Competitor Strategist Agent",
+    role: "competitor_strategist",
+    file: "core/game_theory/stackelberg.py + game_theory_tools.py",
+    mission: "ينمذج رد فعل المنافسين على تغيير السعر عبر Stackelberg Price Leadership و Bertrand-Nash ويحسب ميزة المبادر الأول وقيمة توقع رد الفعل وحساسية المرونة.",
+    tools: ["simulate_competitor_response", "get_market_research", "inspect_last_result", "think_deeper"],
+    forbidden: "ممنوع يخمن سعر المنافس لو المستخدم ما قالوش — يبلغ الـ Supervisor ليسأل المستخدم.",
+    gametheory: "يلعب 2-Player Stackelberg ضد المنافس في السوق، ويدخل كـ Follower #3 (hold_premium_price vs. match_rival_price)."
+  },
+  research_playbook: {
+    badge: "📚 Follower #4 (Operations & Execution)",
+    pillClass: "pill-teal",
+    title: "6. Research & Playbook Agent",
+    role: "research_playbook",
+    file: "core/playbooks/selector.py + core/research/agent.py",
+    mission: "يختار خطط التنفيذ الثنائية اللغة (15 Playbook) بناءً على فلترة صارمة للـ niche والـ stage والـ bottleneck، ويقرأ أبحاث السوق الموثّقة بالتاريخ والرابط.",
+    tools: ["find_playbooks", "get_market_research", "inspect_last_result"],
+    forbidden: "ممنوع يخترع إحصائيات سوق غير موجودة في الـ ResearchBundle الموثّق.",
+    gametheory: "في لعبة Multi-Follower Stackelberg يختار بين fix_cod_bottleneck و scale_acquisition_playbooks."
+  },
+  critic: {
+    badge: "🛡️ Reflection + Trust Gate + LP Minimax",
+    pillClass: "pill-purple",
+    title: "7. Critic Agent",
+    role: "critic",
+    file: "core/orchestrator/multi_agent/critic.py + core/trust/verifier.py",
+    mission: "المراجع النهائي قبل وصول أي كلمة للمستخدم: (1) فحص رقمي حتمي لكل رقم ضد Verified Number Pool، (2) فحص تعارض القيود ونتيجة Minimax، (3) مراجعة LLM للغة والافتراضات.",
+    tools: ["DeterministicTrustVerifier", "Minimax Safety Check", "LLM Strategic Audit"],
+    forbidden: "لا يعدّل الرد من عنده — لو لقى خطأ بيرجّع Feedback دقيق للـ Supervisor ويعمل Retry بـ reasoning_effort='high'.",
+    gametheory: "يطبق خوارزمية LP Minimax ضد 4 صدمات سوق ويرفض أي ادعاء بـ 'صفر مخاطرة' لو أسوأ سيناريو سالب."
+  }
+};
+
+function renderInspector(key) {
+  const a = AGENTS[key];
+  document.querySelectorAll(".agent-node").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.agent === key);
+  });
+  document.getElementById("agentInspector").innerHTML = `
+    <span class="pill ${a.pillClass}">${a.badge}</span>
+    <h3 style="margin-top:10px;">${a.title}</h3>
+    <p style="font-size:0.84rem; margin-bottom:10px;">
+      <strong>الدور في SSE:</strong> <code>${a.role}</code><br/>
+      <strong>الملف:</strong> <code>${a.file}</code>
+    </p>
+    <p>${a.mission}</p>
+    <div style="margin-top:12px;">
+      <strong style="font-size:0.88rem;">الأدوات المسموحة (Scoped Tools):</strong>
+      <div class="tool-list">
+        ${a.tools.map(t => `<code>${t}</code>`).join("")}
+      </div>
+    </div>
+    <div style="background:var(--surface-2); border-radius:10px; padding:11px 13px; margin-bottom:10px; font-size:0.87rem;">
+      <strong>🚫 القيود (Guardrails):</strong><br/>${a.forbidden}
+    </div>
+    <div style="background:var(--accent-soft); border-radius:10px; padding:11px 13px; font-size:0.87rem;">
+      <strong>♟️ دوره في الـ Game Theory:</strong><br/>${a.gametheory}
+    </div>
+  `;
+}
+document.querySelectorAll(".agent-node").forEach(btn => {
+  btn.addEventListener("click", () => renderInspector(btn.dataset.agent));
+});
+renderInspector("supervisor");
+
+// 3. Live Multi-Follower Stackelberg + Backward Induction + Minimax Simulator
+// Mirrors the exact payoff & equilibrium structure in core/game_theory/multi_follower_stackelberg.py
+const POLICIES = ["aggressive_growth", "balanced_scale", "cash_protection", "price_defense"];
+const POLICY_LABELS = {
+  aggressive_growth: "نمو هجومي (aggressive_growth)",
+  balanced_scale: "نمو متوازن (balanced_scale)",
+  cash_protection: "حماية سيولة (cash_protection)",
+  price_defense: "دفاع سعري (price_defense)"
+};
+const ACTIONS = [
+  ["aggressive_spend", "disciplined_spend"],
+  ["strict_cash_guard", "flexible_margin"],
+  ["hold_premium_price", "match_rival_price"],
+  ["fix_cod_bottleneck", "scale_acquisition_playbooks"]
+];
+const SHOCKS = ["normal_market", "competitor_price_war", "cod_return_spike", "ad_cpa_inflation"];
+const SHOCK_LABELS = {
+  normal_market: "سوق طبيعي",
+  competitor_price_war: "حرب أسعار من المنافس",
+  cod_return_spike: "انفجار مرتجعات COD",
+  ad_cpa_inflation: "تضخم تكلفة الإعلانات (CPA)"
+};
+
+const fmt = (n) => Math.round(n).toLocaleString("en-US") + " EGP";
+
+function evaluateProfile(inp, policy, aOr, aData, aComp, aPb) {
+  const { aov, cost, orders, budget, codRate, retLoss, fixed, wc, cap, compPrice } = inp;
+  const priceGap = compPrice < aov ? Math.max(0, (aov - compPrice) / aov) : 0;
+
+  let effPrice, priceVol;
+  if (aComp === "match_rival_price") {
+    const cut = Math.min(0.14, Math.max(0.05, priceGap * 0.75));
+    effPrice = aov * (1 - cut);
+    priceVol = 1 + cut * 1.35;
+  } else {
+    effPrice = aov;
+    priceVol = Math.max(0.82, 1 - priceGap * 0.85);
+  }
+
+  const effCod = aPb === "fix_cod_bottleneck" ? Math.max(0, codRate * 0.65) : codRate;
+  const pbVol = aPb === "fix_cod_bottleneck" ? 1.01 : 1.07;
+
+  const caps = { aggressive_growth: 1.25, balanced_scale: 1.05, cash_protection: 0.80, price_defense: 0.95 };
+  const spendMult = aOr === "aggressive_spend" ? caps[policy] : Math.min(1.0, caps[policy]);
+  const adVol = aOr === "aggressive_spend" ? 1 + 0.18 * (spendMult / 1.15) : 1 + 0.08 * spendMult;
+
+  let effBudget = budget * spendMult;
+  const rawOrders = orders * priceVol * pbVol * adVol;
+  const overflow = rawOrders > cap ? rawOrders - cap : 0;
+  const effOrders = Math.min(rawOrders, cap);
+
+  const delivered = Math.max(0.05, 1 - effCod);
+  const grossMargin = effPrice - cost;
+  let codLoss = effCod * (retLoss + 0.15 * cost);
+  if (aData === "strict_cash_guard") {
+    effBudget *= 0.92;
+    codLoss *= 0.90;
+  }
+  const netContrib = delivered * grossMargin - codLoss;
+  const profit = effOrders * netContrib - effBudget - fixed;
+
+  const wcNeed = effOrders * cost + effBudget;
+  const cashBuf = wc - wcNeed;
+  const wcShort = Math.max(0, -cashBuf);
+  const wcBinding = wcShort > 0;
+  const capBinding = overflow > 0;
+  const scale = Math.max(1000, Math.abs(orders * Math.max(1, aov - cost)) * 0.12);
+
+  // Follower 1: OR Strategist
+  let uOr = profit;
+  if (aOr === "aggressive_spend" && (capBinding || wcBinding)) {
+    uOr -= 0.45 * wcShort + overflow * Math.max(10, Math.abs(netContrib)) * 0.8;
+    if (capBinding) uOr -= 0.65 * scale;
+  }
+  if ((policy === "aggressive_growth" && aOr === "aggressive_spend") ||
+      (policy === "cash_protection" && aOr === "disciplined_spend")) uOr += 0.35 * scale;
+  if (aOr === "aggressive_spend" && aPb === "scale_acquisition_playbooks" && codRate < 0.18) uOr += 0.20 * scale;
+  if (aOr === "disciplined_spend" && aData === "strict_cash_guard") uOr += 0.12 * scale;
+
+  // Follower 2: Data Analyst
+  const marginRatio = netContrib / Math.max(1, effPrice);
+  let uData = 0.65 * profit + 0.50 * cashBuf - 1.40 * wcShort;
+  if (aData === "strict_cash_guard") {
+    uData += (wcBinding || codRate >= 0.18 || marginRatio < 0.22) ? 0.55 * scale : -0.15 * scale;
+  } else {
+    if (!wcBinding && codRate < 0.15 && marginRatio >= 0.25) uData += 0.30 * scale;
+    if (aOr === "aggressive_spend" && wcShort > 0) uData -= 0.60 * wcShort;
+  }
+  if (policy === "cash_protection" && aData === "strict_cash_guard") uData += 0.30 * scale;
+  else if (policy === "aggressive_growth" && aData === "flexible_margin") uData += 0.20 * scale;
+
+  // Follower 3: Competitor Strategist
+  let uComp = 0.75 * profit + (effOrders * effPrice) * 0.08;
+  if (aComp === "match_rival_price") {
+    uComp += priceGap >= 0.08 ? (0.50 + 2.0 * priceGap) * scale : -0.45 * scale;
+    if (aData === "strict_cash_guard") uComp -= 0.15 * scale;
+  } else {
+    uComp += priceGap < 0.08 ? 0.35 * scale : -(0.35 + 1.5 * priceGap) * scale;
+  }
+  if (policy === "price_defense" && aComp === "match_rival_price") uComp += 0.45 * scale;
+  else if (policy === "cash_protection" && aComp === "hold_premium_price") uComp += 0.25 * scale;
+
+  // Follower 4: Research & Playbook
+  let uPb = 0.60 * profit;
+  if (aPb === "fix_cod_bottleneck") {
+    uPb += (codRate >= 0.15 || capBinding) ? (0.45 + 2.2 * codRate) * scale : -0.15 * scale;
+    if (aData === "strict_cash_guard") uPb += 0.18 * scale;
+  } else {
+    uPb += (codRate < 0.15 && !capBinding) ? 0.45 * scale : -(0.35 + 1.5 * codRate) * scale;
+    if (aOr === "aggressive_spend") uPb += 0.20 * scale;
+  }
+  if ((policy === "aggressive_growth" && aPb === "scale_acquisition_playbooks") ||
+      (policy === "cash_protection" && aPb === "fix_cod_bottleneck")) uPb += 0.25 * scale;
+
+  // Leader: Supervisor
+  let uLeader = profit + 0.20 * Math.min(cashBuf, scale * 2) - 1.25 * wcShort - overflow * Math.max(10, Math.abs(netContrib)) * 0.50;
+  if (priceGap >= 0.10 && aComp === "hold_premium_price") uLeader -= priceGap * scale * 0.80;
+  if (codRate >= 0.20 && aPb !== "fix_cod_bottleneck") uLeader -= codRate * scale * 0.70;
+
+  return { profit, cashBuf, followers: [uOr, uData, uComp, uPb], leader: uLeader };
+}
+
+function shockedProfit(inp, branch, shock) {
+  const base = branch.profit;
+  const rev = inp.aov * inp.orders;
+  if (shock === "normal_market") return base;
+  if (shock === "competitor_price_war") {
+    let hit = branch.actions[2] === "match_rival_price" ? 0.06 : 0.14;
+    if (branch.policy === "price_defense") hit *= 0.70;
+    else if (branch.policy === "aggressive_growth") hit *= 1.15;
+    return base - rev * hit;
+  }
+  if (shock === "cod_return_spike") {
+    let hit = branch.actions[3] === "fix_cod_bottleneck" ? 0.05 : 0.13;
+    if (branch.actions[1] === "strict_cash_guard") hit *= 0.75;
+    return base - rev * hit;
+  }
+  let adExp = inp.budget * (branch.actions[0] === "aggressive_spend" ? 0.45 : 0.22);
+  if (branch.policy === "cash_protection") adExp *= 0.75;
+  return base - adExp;
+}
+
+function solveSim(inp) {
+  const branches = [];
+  for (const policy of POLICIES) {
+    // Evaluate all 16 follower profiles
+    const table = [];
+    for (let i0 = 0; i0 < 2; i0++)
+      for (let i1 = 0; i1 < 2; i1++)
+        for (let i2 = 0; i2 < 2; i2++)
+          for (let i3 = 0; i3 < 2; i3++) {
+            const idx = (i0 << 3) | (i1 << 2) | (i2 << 1) | i3;
+            table[idx] = {
+              bits: [i0, i1, i2, i3],
+              actions: [ACTIONS[0][i0], ACTIONS[1][i1], ACTIONS[2][i2], ACTIONS[3][i3]],
+              ev: evaluateProfile(inp, policy, ACTIONS[0][i0], ACTIONS[1][i1], ACTIONS[2][i2], ACTIONS[3][i3])
+            };
+          }
+
+    // Exact Pure Nash check across all 16 profiles
+    const pureEqs = [];
+    for (let idx = 0; idx < 16; idx++) {
+      let isNe = true;
+      for (let p = 0; p < 4; p++) {
+        const flipped = idx ^ (1 << (3 - p));
+        if (table[flipped].ev.followers[p] > table[idx].ev.followers[p] + 1e-6) {
+          isNe = false; break;
+        }
+      }
+      if (isNe) pureEqs.push(table[idx]);
+    }
+
+    if (pureEqs.length > 0) {
+      // Pessimistic Stackelberg tie-breaking
+      pureEqs.sort((a, b) => a.ev.leader - b.ev.leader);
+      const chosen = pureEqs[0];
+      branches.push({
+        policy,
+        eqType: `Pure Nash (${pureEqs.length})`,
+        actions: chosen.actions,
+        leader: chosen.ev.leader,
+        profit: chosen.ev.profit
+      });
+    } else {
+      // Fallback: pick minimum-regret profile
+      let best = table[0], bestReg = Infinity;
+      for (let idx = 0; idx < 16; idx++) {
+        let reg = 0;
+        for (let p = 0; p < 4; p++) {
+          const flipped = idx ^ (1 << (3 - p));
+          reg = Math.max(reg, table[flipped].ev.followers[p] - table[idx].ev.followers[p]);
+        }
+        if (reg < bestReg) { bestReg = reg; best = table[idx]; }
+      }
+      branches.push({
+        policy,
+        eqType: "Mixed Nash",
+        actions: best.actions,
+        leader: best.ev.leader,
+        profit: best.ev.profit
+      });
+    }
+  }
+
+  // Backward Induction Stage 1: Leader picks max leader_payoff
+  let optimal = branches[0];
+  for (const b of branches) if (b.leader > optimal.leader) optimal = b;
+
+  // Baseline profit
+  const delivered0 = Math.max(0.05, 1 - inp.codRate);
+  const baseProfit = inp.orders * (delivered0 * (inp.aov - inp.cost) - inp.codRate * (inp.retLoss + 0.15 * inp.cost)) - inp.budget - inp.fixed;
+
+  // Minimax table
+  const mmRows = branches.map(b => {
+    const vals = SHOCKS.map(s => shockedProfit(inp, b, s));
+    let minVal = Infinity, minShock = SHOCKS[0];
+    vals.forEach((v, idx) => { if (v < minVal) { minVal = v; minShock = SHOCKS[idx]; } });
+    return { policy: b.policy, vals, minVal, minShock };
+  });
+  let pureMinimax = mmRows[0];
+  for (const r of mmRows) if (r.minVal > pureMinimax.minVal) pureMinimax = r;
+  const optMm = mmRows.find(r => r.policy === optimal.policy);
+
+  return { branches, optimal, baseProfit, mmRows, pureMinimax, optMm };
+}
+
+function readInputs() {
+  const aov = Number(document.getElementById("sAov").value);
+  const compPrice = Number(document.getElementById("sComp").value);
+  const codPct = Number(document.getElementById("sCod").value);
+  const wc = Number(document.getElementById("sWc").value);
+  const budget = Number(document.getElementById("sBudget").value);
+
+  document.getElementById("vAov").textContent = aov.toLocaleString("en-US") + " EGP";
+  document.getElementById("vComp").textContent = compPrice.toLocaleString("en-US") + " EGP";
+  document.getElementById("vCod").textContent = codPct + "%";
+  document.getElementById("vWc").textContent = wc.toLocaleString("en-US") + " EGP";
+  document.getElementById("vBudget").textContent = budget.toLocaleString("en-US") + " EGP";
+
+  return {
+    aov, cost: 400, orders: 260, budget,
+    codRate: codPct / 100, retLoss: 45, fixed: 15000,
+    wc, cap: wc < 150000 ? 270 : 1000, compPrice
+  };
+}
+
+function updateSimulator() {
+  const inp = readInputs();
+  const res = solveSim(inp);
+
+  document.getElementById("outPolicy").textContent = POLICY_LABELS[res.optimal.policy];
+  document.getElementById("outEqType").textContent = `توازن المرحلة 2: ${res.optimal.eqType}`;
+  document.getElementById("outProfit").textContent = fmt(res.optimal.profit);
+  const uplift = res.optimal.profit - res.baseProfit;
+  const upliftPct = Math.abs(res.baseProfit) > 1 ? (uplift / Math.abs(res.baseProfit)) * 100 : 0;
+  document.getElementById("outUplift").textContent =
+    `مقارنة بالوضع الحالي (${fmt(res.baseProfit)}): ${uplift >= 0 ? "+" : ""}${upliftPct.toFixed(1)}%`;
+
+  document.getElementById("outMinimax").textContent = fmt(res.optMm.minVal);
+  document.getElementById("outWorstState").textContent = `أخطر صدمة: ${SHOCK_LABELS[res.optMm.minShock]}`;
+
+  const safe = res.optMm.minVal >= 0;
+  const safetyEl = document.getElementById("outSafety");
+  safetyEl.textContent = safe ? "✅ آمن (PASS)" : "⚠️ تحذير مخاطرة";
+  safetyEl.style.color = safe ? "var(--accent)" : "var(--danger)";
+  document.getElementById("outPureMinimax").textContent =
+    `أأمن سياسة Minimax: ${res.pureMinimax.policy} (${fmt(res.pureMinimax.minVal)})`;
+
+  document.getElementById("biTableBody").innerHTML = res.branches.map(b => {
+    const win = b.policy === res.optimal.policy;
+    return `<tr class="${win ? "winner-row" : ""}">
+      <td>${win ? "🏆 " : ""}<code>${b.policy}</code></td>
+      <td><code>${b.actions[0]}</code></td>
+      <td><code>${b.actions[1]}</code></td>
+      <td><code>${b.actions[2]}</code></td>
+      <td><code>${b.actions[3]}</code></td>
+      <td>${b.eqType}</td>
+      <td class="num">${fmt(b.leader)}</td>
+      <td class="num">${fmt(b.profit)}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("mmTableBody").innerHTML = res.mmRows.map(r => {
+    const win = r.policy === res.pureMinimax.policy;
+    return `<tr class="${win ? "winner-row" : ""}">
+      <td>${win ? "🛡️ " : ""}<code>${r.policy}</code></td>
+      ${r.vals.map(v => `<td class="num" style="color:${v < 0 ? "var(--danger)" : "inherit"}">${fmt(v)}</td>`).join("")}
+      <td class="num" style="font-weight:800; color:${r.minVal < 0 ? "var(--danger)" : "var(--accent)"}">${fmt(r.minVal)}</td>
+    </tr>`;
+  }).join("");
+}
+
+const PRESETS = {
+  crunch: { aov: 950, comp: 850, cod: 30, wc: 110000, budget: 20000 },
+  healthy: { aov: 950, comp: 1050, cod: 5, wc: 500000, budget: 20000 },
+  pricewar: { aov: 950, comp: 740, cod: 14, wc: 240000, budget: 25000 }
+};
+
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const p = PRESETS[btn.dataset.preset];
+    document.getElementById("sAov").value = p.aov;
+    document.getElementById("sComp").value = p.comp;
+    document.getElementById("sCod").value = p.cod;
+    document.getElementById("sWc").value = p.wc;
+    document.getElementById("sBudget").value = p.budget;
+    updateSimulator();
+  });
+});
+
+["sAov", "sComp", "sCod", "sWc", "sBudget"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateSimulator);
+});
+
+updateSimulator();
+</script>
+</body>
+</html>
