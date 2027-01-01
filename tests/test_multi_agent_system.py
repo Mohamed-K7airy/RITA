@@ -839,3 +839,33 @@ async def test_supervisor_multi_follower_stackelberg_and_critic_minimax_gate() -
     assert res["trust_report"] is not None and res["trust_report"].passed is True
     assert res["report_payload"] is not None
     assert res["report_payload"].coordination_result is not None
+
+
+def test_api_default_orchestrator_auto_enables_multi_agent_with_llm_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from apps.api.main import _build_default_orchestrator
+
+    for key in (
+        "RITA_USE_MULTI_AGENT",
+        "RITA_USE_AUTONOMOUS_AGENT",
+        "GROQ_API_KEY",
+        "CEREBRAS_API_KEY",
+        "GEMINI_API_KEY",
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
+    # Without any LLM key -> safe offline pipeline
+    assert _build_default_orchestrator().agent_mode == "pipeline"
+
+    # With any LLM key configured -> auto-enables 7-agent Multi-Agent mode!
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_dummy")
+    orch = _build_default_orchestrator()
+    assert orch.agent_mode == "multi_agent"
+    assert len(orch.agent_roster) == 7
+
+    # Explicit opt-out still respected
+    monkeypatch.setenv("RITA_USE_MULTI_AGENT", "false")
+    assert _build_default_orchestrator().agent_mode == "pipeline"

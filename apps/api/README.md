@@ -18,7 +18,7 @@ uvicorn apps.api.main:app --host 127.0.0.1 --port 8001 --reload
 
 - `OR_SERVICE_TOKEN` — optional shared Bearer token for `/v1/*` endpoints.
 - `OR_HMAC_SECRET` — optional HMAC-SHA256 secret matching `Rita-Backend/.env`.
-- `RITA_USE_MULTI_AGENT` — set `true` to enable the 7-agent Supervisor + Specialists + Critic multi-agent system (`build_multi_agent_orchestrator()`).
+- `RITA_USE_MULTI_AGENT` — auto-enabled whenever any LLM API key (`GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, etc.) is configured; set `true` to force or `false` to disable the 7-agent Multi-Agent system (`build_multi_agent_orchestrator()`).
 - `RITA_ENABLE_LLM_CRITIC` — toggle the Critic agent's LLM reflection pass (default `true`; deterministic numeric/constraint Trust Gate always runs).
 - `RITA_USE_AUTONOMOUS_AGENT` — set `true` to use the single autonomous agent (`build_production_agent()`) instead of the deterministic offline orchestrator.
 - `RITA_CORS_ORIGINS` — comma-separated CORS allow-list (default `http://localhost:3000,http://127.0.0.1:3000`).

@@ -73,27 +73,41 @@ def _parse_cors_origins() -> list[str]:
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
-def _build_default_orchestrator() -> RitaOrchestrator:
-    use_multi = os.getenv("RITA_USE_MULTI_AGENT", "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-    }
-    if use_multi:
-        enable_critic = os.getenv("RITA_ENABLE_LLM_CRITIC", "true").strip().lower() not in {
-            "0",
-            "false",
-            "no",
-        }
-        return build_multi_agent_orchestrator(enable_llm_critic=enable_critic)
+_LLM_KEY_ENV_VARS: tuple[str, ...] = (
+    "GROQ_API_KEY",
+    "CEREBRAS_API_KEY",
+    "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
+    "ANTHROPIC_API_KEY",
+)
 
-    use_agent = os.getenv("RITA_USE_AUTONOMOUS_AGENT", "").strip().lower() in {
-        "1",
-        "true",
-        "yes",
+
+def _has_configured_llm_key() -> bool:
+    return any(bool(os.getenv(k, "").strip()) for k in _LLM_KEY_ENV_VARS)
+
+
+def _build_default_orchestrator() -> RitaOrchestrator:
+    raw_multi = os.getenv("RITA_USE_MULTI_AGENT", "").strip().lower()
+    raw_single = os.getenv("RITA_USE_AUTONOMOUS_AGENT", "").strip().lower()
+    enable_critic = os.getenv("RITA_ENABLE_LLM_CRITIC", "true").strip().lower() not in {
+        "0",
+        "false",
+        "no",
     }
-    if use_agent:
+
+    if raw_multi in {"1", "true", "yes"}:
+        return build_multi_agent_orchestrator(enable_llm_critic=enable_critic)
+    if raw_multi in {"0", "false", "no"}:
+        if raw_single in {"1", "true", "yes"}:
+            return build_production_agent()
+        return build_offline_orchestrator()
+
+    if raw_single in {"1", "true", "yes"}:
         return build_production_agent()
+
+    # Auto-activate 7-agent Multi-Agent + Game Theory whenever an LLM key is configured
+    if _has_configured_llm_key():
+        return build_multi_agent_orchestrator(enable_llm_critic=enable_critic)
     return build_offline_orchestrator()
 
 

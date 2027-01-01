@@ -34,6 +34,18 @@ from core.research import BackgroundResearcherAgent, NicheResearchCache
 from core.trust import DeterministicTrustVerifier
 
 
+def _resolve_valid_dsn(database_url: str | None) -> str | None:
+    """Resolve Postgres DSN while ignoring unedited `.env.example` placeholder strings."""
+    raw = (
+        os.getenv("RITA_DATABASE_URL", "").strip()
+        if database_url is None
+        else database_url.strip()
+    )
+    if not raw or "[YOUR-" in raw or "<YOUR-" in raw:
+        return None
+    return raw
+
+
 def build_production_agent(
     *,
     gateway_config: GatewayConfig | None = None,
@@ -50,11 +62,7 @@ def build_production_agent(
     gw = LiteLLMGateway(config=cfg, cost_tracker=tracker)
     llm: AgentLLMProtocol = agent_llm or gw
 
-    dsn = (
-        (os.getenv("RITA_DATABASE_URL", "").strip() or None)
-        if database_url is None
-        else (database_url.strip() or None)
-    )
+    dsn = _resolve_valid_dsn(database_url)
     profile_repo: ProfileRepositoryProtocol = (
         PostgresProfileRepository(dsn) if dsn else VersionedProfileRepository()
     )
@@ -100,11 +108,7 @@ def build_multi_agent_orchestrator(
     gw = LiteLLMGateway(config=cfg, cost_tracker=tracker)
     llm: AgentLLMProtocol = agent_llm or gw
 
-    dsn = (
-        (os.getenv("RITA_DATABASE_URL", "").strip() or None)
-        if database_url is None
-        else (database_url.strip() or None)
-    )
+    dsn = _resolve_valid_dsn(database_url)
     profile_repo: ProfileRepositoryProtocol = (
         PostgresProfileRepository(dsn) if dsn else VersionedProfileRepository()
     )
