@@ -237,6 +237,7 @@ def test_strict_one_way_architecture_dag_no_reverse_imports() -> None:
         REPO_ROOT / "core" / "reports",
         REPO_ROOT / "core" / "profile",
         REPO_ROOT / "core" / "optimization",
+        REPO_ROOT / "core" / "game_theory",
         REPO_ROOT / "core" / "gateway",
         REPO_ROOT / "core" / "diagnostic",
         REPO_ROOT / "core" / "trust",

@@ -20,6 +20,10 @@ from pydantic import BaseModel, Field
 
 from core.contracts.facts import BusinessProfileSnapshot
 from core.contracts.financial import FinancialComputeResult
+from core.contracts.game_theory import (
+    CompetitivePricingResult,
+    MultiFollowerStackelbergResult,
+)
 from core.contracts.optimization import OptimizationResult
 from core.contracts.playbooks_and_trust import Playbook, PlaybookSelectionResult
 from core.contracts.research import ResearchBundle
@@ -45,6 +49,8 @@ class AgentMemory(BaseModel):
     pending_goal: str | None = None
     last_financial_result: FinancialComputeResult | None = None
     last_or_result: OptimizationResult | None = None
+    last_game_result: CompetitivePricingResult | None = None
+    last_coordination_result: MultiFollowerStackelbergResult | None = None
     last_playbook_selection: PlaybookSelectionResult | None = None
     last_playbooks: list[Playbook] = Field(default_factory=list)
     last_research_bundle: ResearchBundle | None = None
@@ -111,6 +117,21 @@ class AgentMemory(BaseModel):
                 "channels": [a.channel_id for a in self.last_or_result.allocations],
                 "binding_constraints": self.last_or_result.binding_constraints,
             }
+        last_game_brief: dict[str, Any] | None = None
+        if self.last_game_result is not None:
+            last_game_brief = {
+                "model": self.last_game_result.model,
+                "competitor": self.last_game_result.competitor_label,
+                "active_constraints": self.last_game_result.active_constraints,
+            }
+        last_coord_brief: dict[str, Any] | None = None
+        if self.last_coordination_result is not None:
+            last_coord_brief = {
+                "model": self.last_coordination_result.model,
+                "optimal_leader_policy": self.last_coordination_result.optimal_leader_policy,
+                "equilibrium_type": self.last_coordination_result.equilibrium_type,
+                "minimax_safety_passed": self.last_coordination_result.minimax_audit.safety_passed,
+            }
         return {
             "business": {
                 "niche": profile.niche,
@@ -125,6 +146,8 @@ class AgentMemory(BaseModel):
             "pending_questions": self.pending_questions,
             "has_last_financial": self.last_financial_result is not None,
             "last_or_summary": last_or_brief,
+            "last_game_summary": last_game_brief,
+            "last_coordination_summary": last_coord_brief,
             "rolling_summary": self.rolling_summary or None,
         }
 

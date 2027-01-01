@@ -86,6 +86,11 @@ from core.orchestrator.execution import (
     execute_async_tool_with_retry,
     execute_sync_tool_with_retry,
 )
+from core.orchestrator.multi_agent import (
+    AgentRole,
+    MultiAgentRunner,
+    SpecialistSpec,
+)
 from core.orchestrator.prompts import (
     build_synthesis_system_prompt,
     build_synthesis_user_prompt,
@@ -124,6 +129,11 @@ class OrchestratorDependencies:
     )
     use_llm_for_synthesis: bool = False
     use_autonomous_agent: bool = False
+    use_multi_agent: bool = False
+    enable_llm_critic: bool = True
+    specialist_specs: dict[AgentRole, SpecialistSpec] | None = None
+    specialist_llms: dict[AgentRole, AgentLLMProtocol] | None = None
+    critic_llm: AgentLLMProtocol | None = None
 
 
 class RitaOrchestrator:
@@ -135,20 +145,58 @@ class RitaOrchestrator:
             postgres_dsn=self.deps.postgres_dsn,
             factory=self.deps.checkpointer_factory,
         )
-        self._agent_runner: AutonomousAgentRunner | None = self._build_agent_runner()
+        self._agent_runner: AutonomousAgentRunner | MultiAgentRunner | None = (
+            self._build_agent_runner()
+        )
         self._graph = self._compile_graph()
         self._agent_graph = self._compile_agent_graph() if self._agent_runner is not None else None
 
-    def _build_agent_runner(self) -> AutonomousAgentRunner | None:
-        if not self.deps.use_autonomous_agent:
+    @property
+    def agent_mode(self) -> str:
+        """Active orchestration mode: `multi_agent`, `autonomous_agent`, or `pipeline`."""
+        if isinstance(self._agent_runner, MultiAgentRunner):
+            return "multi_agent"
+        if isinstance(self._agent_runner, AutonomousAgentRunner):
+            return "autonomous_agent"
+        return "pipeline"
+
+    @property
+    def agent_roster(self) -> list[str]:
+        """List of active agent roles (7 roles in multi-agent mode)."""
+        if isinstance(self._agent_runner, MultiAgentRunner):
+            return self._agent_runner.roster
+        if isinstance(self._agent_runner, AutonomousAgentRunner):
+            return ["rita"]
+        return []
+
+    def _build_agent_runner(self) -> AutonomousAgentRunner | MultiAgentRunner | None:
+        if not (self.deps.use_multi_agent or self.deps.use_autonomous_agent):
             return None
         llm: AgentLLMProtocol | None = self.deps.agent_llm
         if llm is None and isinstance(self.deps.gateway, AgentLLMProtocol):
             llm = self.deps.gateway
         if llm is None:
             raise ValueError(
-                "use_autonomous_agent=True requires `deps.agent_llm` or a `deps.gateway` "
-                "implementing `AgentLLMProtocol` (e.g. `LiteLLMGateway`)."
+                "use_multi_agent=True / use_autonomous_agent=True requires `deps.agent_llm` "
+                "or a `deps.gateway` implementing `AgentLLMProtocol` (e.g. `LiteLLMGateway`)."
+            )
+        if self.deps.use_multi_agent:
+            return MultiAgentRunner(
+                llm=llm,
+                profile_repo=self.deps.profile_repo,
+                extractor=self.deps.extractor,
+                financial_engine=self.deps.financial_engine,
+                or_registry=self.deps.or_registry,
+                playbook_selector=self.deps.playbook_selector,
+                researcher=self.deps.researcher,
+                trust_verifier=self.deps.trust_verifier,
+                data_analyzer=self.deps.data_analyzer,
+                base_tool_registry=self.deps.tool_registry,
+                specialist_specs=self.deps.specialist_specs,
+                specialist_llms=self.deps.specialist_llms,
+                critic_llm=self.deps.critic_llm,
+                enable_llm_critic=self.deps.enable_llm_critic,
+                guardrail_config=self.deps.guardrail_config,
             )
         return AutonomousAgentRunner(
             llm=llm,
@@ -190,6 +238,8 @@ class RitaOrchestrator:
             "agent_memory": res.memory,
             "financial_result": res.financial_result,
             "or_result": res.or_result,
+            "game_result": res.game_result,
+            "coordination_result": res.coordination_result,
             "playbook_selection": res.playbook_selection,
             "selected_playbooks": res.selected_playbooks,
             "research_bundle": res.research_bundle,
@@ -198,6 +248,8 @@ class RitaOrchestrator:
             "trust_report": res.trust_report,
             "report_payload": res.report_payload,
             "tool_trace": res.tool_trace,
+            "agent_trace": res.agent_trace,
+            "agents_invoked": res.agents_invoked,
             "events": res.events,
             "steps_taken": res.steps_taken,
             "reasoning_effort_peak": res.reasoning_effort_peak,
@@ -1102,9 +1154,13 @@ class RitaOrchestrator:
                             "final_response": res.final_response,
                             "financial_result": res.financial_result,
                             "or_result": res.or_result,
+                            "game_result": res.game_result,
+                            "coordination_result": res.coordination_result,
                             "selected_playbooks": res.selected_playbooks,
                             "trust_report": res.trust_report,
                             "report_payload": res.report_payload,
+                            "agent_trace": res.agent_trace,
+                            "agents_invoked": res.agents_invoked,
                         },
                     )
             return

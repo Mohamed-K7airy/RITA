@@ -40,6 +40,7 @@ export type TypedSSEEvent =
         status: "running" | "completed" | "blocked" | "failed";
         reasoning_effort: "low" | "medium" | "high";
         latency_ms: number;
+        agent_role?: string;
       };
     }
   | {

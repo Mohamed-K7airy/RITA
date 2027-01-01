@@ -18,8 +18,22 @@ from core.orchestrator.execution import (
     execute_async_tool_with_retry,
     execute_sync_tool_with_retry,
 )
-from core.orchestrator.factory import build_offline_orchestrator, build_production_agent
+from core.orchestrator.factory import (
+    build_multi_agent_orchestrator,
+    build_offline_orchestrator,
+    build_production_agent,
+)
 from core.orchestrator.graph import OrchestratorDependencies, RitaOrchestrator
+from core.orchestrator.multi_agent import (
+    AgentDelegationRequest,
+    AgentDelegationResult,
+    AgentRole,
+    CriticAgent,
+    CriticVerdict,
+    MultiAgentRunner,
+    SpecialistAgentRunner,
+    SpecialistSpec,
+)
 from core.orchestrator.state import OrchestratorIntent, RitaGraphState
 from core.orchestrator.tool_bridge import (
     build_budget_allocation_request,
@@ -30,13 +44,19 @@ from core.orchestrator.tool_bridge import (
 
 __all__ = [
     "DEFAULT_RETRY_POLICIES",
+    "AgentDelegationRequest",
+    "AgentDelegationResult",
     "AgentGuardrails",
     "AgentMemory",
+    "AgentRole",
     "AgentToolRegistry",
     "AgentTurnResult",
     "AutonomousAgentRunner",
+    "CriticAgent",
+    "CriticVerdict",
     "FatalToolError",
     "GuardrailConfig",
+    "MultiAgentRunner",
     "NumberSlotRegistry",
     "OrchestratorDependencies",
     "OrchestratorIntent",
@@ -44,8 +64,11 @@ __all__ = [
     "RitaGraphState",
     "RitaOrchestrator",
     "SlotStreamRenderer",
+    "SpecialistAgentRunner",
+    "SpecialistSpec",
     "build_budget_allocation_request",
     "build_financial_request",
+    "build_multi_agent_orchestrator",
     "build_offline_orchestrator",
     "build_production_agent",
     "compute_baseline_financials",

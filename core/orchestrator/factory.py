@@ -1,10 +1,12 @@
 """Production & Offline Wiring Factories (`core/orchestrator/factory.py`).
 
 Wires together all 5 AI Core team streams cleanly without hardcoding secrets:
+  - `build_multi_agent_orchestrator()`: 7-agent collaborative Supervisor + Specialists +
+    Critic system with Stackelberg / Bertrand-Nash Game Theory (`use_multi_agent=True`).
   - `build_production_agent()`: Autonomous tool-calling Rita Agent powered by
     `groq/openai/gpt-oss-120b` (configurable via `RITA_AGENT_LLM`), all 15 bilingual
     playbooks, Polars sales analyzer, background researcher, Postgres profile/checkpointer,
-    and deterministic OR & trust engines.
+    and deterministic OR, Game-Theory & trust engines.
   - `build_offline_orchestrator()`: Deterministic offline 6-stage pipeline for CI & local demos.
 """
 
@@ -21,6 +23,7 @@ from core.gateway import CostTracker, GatewayConfig, LiteLLMGateway
 from core.optimization.registry import OptimizationRegistry
 from core.orchestrator.agent.guardrails import GuardrailConfig
 from core.orchestrator.graph import OrchestratorDependencies, RitaOrchestrator
+from core.orchestrator.multi_agent import AgentRole, SpecialistSpec
 from core.playbooks import RuleBasedPlaybookSelector
 from core.profile import (
     PostgresCheckpointerFactory,
@@ -73,6 +76,61 @@ def build_production_agent(
         checkpointer=checkpointer,
         use_llm_for_synthesis=True,
         use_autonomous_agent=True,
+    )
+    return RitaOrchestrator(deps=deps)
+
+
+def build_multi_agent_orchestrator(
+    *,
+    gateway_config: GatewayConfig | None = None,
+    agent_llm: AgentLLMProtocol | None = None,
+    specialist_llms: dict[AgentRole, AgentLLMProtocol] | None = None,
+    critic_llm: AgentLLMProtocol | None = None,
+    specialist_specs: dict[AgentRole, SpecialistSpec] | None = None,
+    enable_llm_critic: bool = True,
+    database_url: str | None = None,
+    cost_tracker: CostTracker | None = None,
+    research_cache: NicheResearchCache | None = None,
+    guardrail_config: GuardrailConfig | None = None,
+    checkpointer: Any = None,
+) -> RitaOrchestrator:
+    """Build Rita's 7-agent collaborative Multi-Agent system (`use_multi_agent=True`)."""
+    cfg = gateway_config or GatewayConfig.for_agent_from_env()
+    tracker = cost_tracker or CostTracker()
+    gw = LiteLLMGateway(config=cfg, cost_tracker=tracker)
+    llm: AgentLLMProtocol = agent_llm or gw
+
+    dsn = (
+        (os.getenv("RITA_DATABASE_URL", "").strip() or None)
+        if database_url is None
+        else (database_url.strip() or None)
+    )
+    profile_repo: ProfileRepositoryProtocol = (
+        PostgresProfileRepository(dsn) if dsn else VersionedProfileRepository()
+    )
+
+    deps = OrchestratorDependencies(
+        profile_repo=profile_repo,
+        gateway=gw,
+        agent_llm=llm,
+        extractor=BilingualDiagnosticExtractor(gateway=gw),
+        financial_engine=DeterministicFinancialEngine(),
+        or_registry=OptimizationRegistry(),
+        playbook_selector=RuleBasedPlaybookSelector(),
+        researcher=BackgroundResearcherAgent(cache=research_cache or NicheResearchCache()),
+        trust_verifier=DeterministicTrustVerifier(),
+        data_analyzer=SalesDataAnalyzer(),
+        guardrail_config=guardrail_config or GuardrailConfig(),
+        checkpointer_factory=PostgresCheckpointerFactory(),
+        postgres_dsn=dsn,
+        checkpointer=checkpointer,
+        use_llm_for_synthesis=True,
+        use_autonomous_agent=False,
+        use_multi_agent=True,
+        enable_llm_critic=enable_llm_critic,
+        specialist_specs=specialist_specs,
+        specialist_llms=specialist_llms,
+        critic_llm=critic_llm,
     )
     return RitaOrchestrator(deps=deps)
 
