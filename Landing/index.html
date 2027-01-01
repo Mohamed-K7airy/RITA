@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ريتا (RITA) — المساعد الذكي متعدد الوكلاء لاتخاذ القرارات وبحوث العمليات ونظرية الألعاب</title>
+  <meta name="description" content="عرض مشروع ريتا (RITA) — نظام ذكاء اصطناعي متعدد الوكلاء (7 Agents) مع محرك بحوث العمليات ونظرية الألعاب — كلية الحاسبات والذكاء الاصطناعي، جامعة سفنكس." />
+  <link rel="icon" href="./assets/rita-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter+Tight:wght@400;500;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل مباشرةً إلى المحتوى</a>
+
+  <!-- =========================================================
+       STICKY NAVIGATION BAR
+       ========================================================= -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand-lockup" href="#hero-rita" aria-label="العودة إلى بداية صفحة ريتا">
+        <span class="brand-logo-box">
+          <img src="./assets/rita-logo.svg" alt="شعار ريتا" />
+        </span>
+        <span class="brand-name">
+          <span class="brand-name-en">RITA</span>
+          <span class="brand-name-ar">مساعد قرارات الأعمال الذكي</span>
+        </span>
+      </a>
+
+      <nav aria-label="التنقل الرئيسي">
+        <ul class="nav-links">
+          <li><a href="#hero-rita">ريتا 3D</a></li>
+          <li><a href="#about-rita">عن المشروع</a></li>
+          <li><a href="#architecture-3d">الوكلاء ونظرية الألعاب 3D</a></li>
+          <li><a href="#supervision">شكر وتقدير</a></li>
+        </ul>
+      </nav>
+
+      <a class="nb-btn nb-btn--yellow nb-btn--sm" href="#architecture-3d">
+        <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12 2 22 7 22 17 12 22 2 17 2 7 12 2"></polygon>
+          <polyline points="2 7 12 12 22 7"></polyline>
+          <line x1="12" y1="12" x2="12" y2="22"></line>
+        </svg>
+        <span>جرّب المحاكي 3D</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- =========================================================
+         SECTION 1 — 3D ANIMATED RITA MASCOT HERO
+         ========================================================= -->
+    <section id="hero-rita" class="section-band band--yellow hero-section" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <h1 id="hero-heading" class="hero-title">
+            <span class="hero-title-en">RITA</span>
+            <span>ريتا بترحب بيكم في مناقشة المشروع</span>
+          </h1>
+          <p class="hero-copy">
+            مساعد ذكاء اصطناعي ثنائي اللغة (عربي + إنجليزي) بـ <strong>7 وكلاء متعاونين</strong> يجمع بين
+            <strong>بحوث العمليات (Operations Research)</strong> و<strong>نظرية الألعاب (Game Theory)</strong>
+            عشان يحوّل بيانات الشركات الصغيرة والمتوسطة لقرارات محسوبة رياضياً — بدون هلوسة رقمية.
+          </p>
+
+          <div class="hero-actions">
+            <a class="nb-btn nb-btn--yellow" href="#architecture-3d">
+              <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polygon points="10 8 16 12 10 16 10 8"></polygon>
+              </svg>
+              <span>شغّل محاكاة الـ 7 وكلاء 3D</span>
+            </a>
+            <a class="nb-btn" href="#about-rita">
+              <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              <span>تعرّف على فكرة المشروع</span>
+            </a>
+          </div>
+
+          <div class="hero-proof-strip" aria-label="أبرز أرقام المنصة">
+            <span class="nb-tag nb-tag--paper">7 وكلاء ذكاء اصطناعي</span>
+            <span class="nb-tag nb-tag--periwinkle">4 نماذج OR حتمية</span>
+            <span class="nb-tag nb-tag--teal">Stackelberg + Nash + Minimax</span>
+            <span class="nb-tag nb-tag--pink">0% هلوسة أرقام</span>
+          </div>
+        </div>
+
+        <!-- 3D Interactive Rita Mascot Stage -->
+        <div class="mascot-stage-wrap">
+          <!-- 12-Point Starburst Sticker sitting across top-left edge -->
+          <div class="starburst-sticker" aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <polygon
+                fill="#ff90e8"
+                stroke="#000000"
+                stroke-width="6"
+                stroke-linejoin="round"
+                points="100,6 116,36 147,19 147,53 181,53 164,84 194,100 164,116 181,147 147,147 147,181 116,164 100,194 84,164 53,181 53,147 19,147 36,116 6,100 36,84 19,53 53,53 53,19 84,36"
+              />
+            </svg>
+            <div class="starburst-text">
+              <span class="starburst-text-big">7 AGENTS</span>
+              <span class="starburst-text-small">LIVE 3D DEMO</span>
+            </div>
+          </div>
+
+          <div class="mascot-stage-card">
+            <div class="mascot-stage-bar">
+              <span class="mascot-stage-title">RITA 3D MASCOT · INTERACTIVE</span>
+              <span class="mascot-status-pill">
+                <span class="mascot-status-dot" aria-hidden="true"></span>
+                <span>ريتا جاهزة للمناقشة</span>
+              </span>
+            </div>
+
+            <div id="rita-mascot-canvas-box" class="mascot-canvas-box" role="img" aria-label="شخصية ريتا ثلاثية الأبعاد تقفز وتلوّح بيدها للترحيب">
+              <div id="mascot-speech-bubble" class="mascot-speech-bubble" aria-live="polite">
+                أهلاً يا دكتور! أنا ريتا — اسحبني أو اضغط عليّ عشان أحيّيك!
+              </div>
+            </div>
+
+            <div class="mascot-controls">
+              <div class="mascot-controls-group">
+                <button type="button" id="btn-mascot-wave" class="nb-btn nb-btn--yellow nb-btn--sm">
+                  <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 11V6a2 2 0 0 0-4 0v5"></path>
+                    <path d="M14 10V4a2 2 0 0 0-4 0v6"></path>
+                    <path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path>
+                    <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>
+                  </svg>
+                  <span>لوّح بالتحية</span>
+                </button>
+                <button type="button" id="btn-mascot-jump" class="nb-btn nb-btn--pink nb-btn--sm">
+                  <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <polyline points="17 11 12 6 7 11"></polyline>
+                    <polyline points="17 18 12 13 7 18"></polyline>
+                  </svg>
+                  <span>نطّة ترحيب</span>
+                </button>
+                <button type="button" id="btn-mascot-spin" class="nb-btn nb-btn--teal nb-btn--sm">
+                  <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path>
+                    <polyline points="21 3 21 8 16 8"></polyline>
+                  </svg>
+                  <span>لفّة 360°</span>
+                </button>
+              </div>
+              <span class="nb-tag">اسحب لتدوير 3D</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2 — PROJECT OVERVIEW (WHAT IS RITA?)
+         ========================================================= -->
+    <section id="about-rita" class="section-band band--offwhite" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="overview-header">
+          <div>
+            <h2 id="about-heading" class="section-heading">
+              إيه هو مشروع <span class="yellow-underline">ريتا (RITA)</span> وبيعمل إيه؟
+            </h2>
+            <p class="section-lead">
+              ريتا مش مجرد شات بوت بيكتب نصائح عامة — ريتا مهندس قرارات كامل للشركات الصغيرة والمتوسطة
+              في مصر والشرق الأوسط، بيبني ملف حي للشركة ويحسب كل قرار بأدوات رياضية حتمية ونظرية ألعاب قبل ما ينطق بأي رقم.
+            </p>
+          </div>
+          <a class="nb-btn nb-btn--periwinkle" href="#architecture-3d">
+            <span>شوف المعمارية الحية</span>
+            <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Problem vs Solution Contrast -->
+        <div class="problem-solution-row">
+          <article class="ps-panel ps-panel--problem">
+            <h3>
+              <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span>المشكلة اللي بنحلها</span>
+            </h3>
+            <ul class="ps-list">
+              <li>أصحاب البيزنس بياخدوا قرارات التسعير وميزانيات الإعلانات والمخزون بالتخمين بدون نماذج رياضية.</li>
+              <li>نماذج الـ LLM العادية بتهلوس أرقام مالية، وتتجاهل قيود السيولة أو رد فعل المنافسين في السوق.</li>
+              <li>البيانات المبعثرة في ملفات Excel ومرتجعات الـ COD بتضيع هامش الربح من غير تحليل دقيق لكل منتج.</li>
+            </ul>
+          </article>
+
+          <article class="ps-panel ps-panel--solution">
+            <h3>
+              <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>الحل في ريتا (RITA)</span>
+            </h3>
+            <ul class="ps-list">
+              <li>فصل كامل بين الفهم اللغوي والحساب الرياضي: كل رقم يخرج من محرك حتمي داخل <span class="mono-code">[[slot_id]]</span> موثّق.</li>
+              <li>7 وكلاء متخصصين بيتعاونوا بالتوازي مع <strong>Critic Agent</strong> يرفض أي إجابة فيها رقم مخترع أو تعارض مع القيود.</li>
+              <li>محاكاة استباقية لرد فعل المنافسين والصدمات السوقية عبر <strong>Stackelberg</strong> و<strong>Nash</strong> و<strong>LP Minimax</strong>.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Asymmetric Bento Grid of Core Capabilities -->
+        <div class="bento-pillars">
+          <article class="pillar-card pillar-card--wide pillar-card--periwinkle">
+            <div class="pillar-head">
+              <h3>نظام متعدد الوكلاء بـ 7 أدوار متخصصة وتفويض متوازي</h3>
+              <span class="pillar-en">7-AGENT ORCHESTRATOR</span>
+            </div>
+            <p>
+              الـ <strong>Supervisor</strong> (ريتا) بتستقبل سؤال صاحب البيزنس، وتشغّل الأول وكلاء استخراج الحقائق
+              وتحليل البيانات (<span class="mono-code">diagnostic</span> و<span class="mono-code">data_analyst</span>)،
+              وبعدها تشغّل بالتوازي <span class="mono-code">or_strategist</span> و<span class="mono-code">competitor_strategist</span>
+              و<span class="mono-code">research_playbook</span>، وكل ده يمر على بوابة الـ <span class="mono-code">critic</span>
+              مع بث لحظي <span class="mono-code">SSE</span> يحمل اسم كل وكيل.
+            </p>
+            <div class="pillar-chips">
+              <span class="nb-tag">Strict Tool Scoping</span>
+              <span class="nb-tag">Parallel Execution</span>
+              <span class="nb-tag">Postgres Checkpointer</span>
+              <span class="nb-tag">Typed SSE Stream</span>
+            </div>
+          </article>
+
+          <article class="pillar-card pillar-card--narrow pillar-card--pink">
+            <div class="pillar-head">
+              <h3>محرك نظرية الألعاب الحتمي</h3>
+              <span class="pillar-en">GAME THEORY</span>
+            </div>
+            <p>
+              تنسيق الفريق عبر <strong>Single-Leader Multi-Follower Stackelberg + Backward Induction</strong>،
+              وتسعير تنافسي يقارن <strong>Stackelberg</strong> مع <strong>Bertrand-Nash</strong>، مع اختبار
+              أمان أسوأ سيناريو عبر <strong>Exact LP Minimax</strong>.
+            </p>
+            <div class="pillar-chips">
+              <span class="nb-tag">Pure &amp; Mixed Nash</span>
+              <span class="nb-tag">First-Mover Advantage</span>
+              <span class="nb-tag">LP Minimax Audit</span>
+            </div>
+          </article>
+
+          <article class="pillar-card pillar-card--narrow pillar-card--yellow">
+            <div class="pillar-head">
+              <h3>بحوث العمليات في أقل من ثانيتين</h3>
+              <span class="pillar-en">OR ENGINE &lt; 2S</span>
+            </div>
+            <p>
+              4 نماذج برمجة خطية ومختلطة (<span class="mono-code">SciPy HiGHS</span>، <span class="mono-code">OR-Tools</span>،
+              <span class="mono-code">CVXPY</span>): توزيع الميزانيات، مزيج المنتجات والتسعير، المخزون والسيولة،
+              وطاقة المبيعات — مع <strong>Shadow Prices</strong> وتخفيف القيود المستحيلة تلقائياً.
+            </p>
+            <div class="pillar-chips">
+              <span class="nb-tag">Optimal Uplift</span>
+              <span class="nb-tag">Shadow Prices</span>
+              <span class="nb-tag">Elastic Relaxation</span>
+            </div>
+          </article>
+
+          <article class="pillar-card pillar-card--wide pillar-card--paper">
+            <div class="pillar-head">
+              <h3>ملف حي للشركة + بوابة ثقة بدون هلوسة + تقارير PDF ثنائية اللغة</h3>
+              <span class="pillar-en">TRUST GATE &amp; REPORTS</span>
+            </div>
+            <p>
+              تحليل ملفات CSV/Excel لحساب AOV ومعدل المرتجعات وهامش كل SKU، مع <strong>15 Playbook</strong>
+              مفلترة بقيود صارمة تسأل عن البيانات الناقصة بدل التخمين، وباحث سوقي مؤرّخ بـ 3–5 مصادر، وتصدير
+              تقارير تنفيذية جاهزة للطباعة بالعربي والإنجليزي.
+            </p>
+            <div class="pillar-chips">
+              <span class="nb-tag nb-tag--yellow">[[slot_id]] Number Slots</span>
+              <span class="nb-tag nb-tag--teal">Polars CSV/Excel</span>
+              <span class="nb-tag nb-tag--periwinkle">15 Bilingual Playbooks</span>
+              <span class="nb-tag nb-tag--pink">Bilingual PDF Export</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3 — LIVE 3D MULTI-AGENT & GAME THEORY SIMULATOR
+         ========================================================= -->
+    <section id="architecture-3d" class="section-band band--periwinkle" aria-labelledby="arch-heading">
+      <div class="container">
+        <div class="live-status-row">
+          <div>
+            <h2 id="arch-heading" class="section-heading">
+              جرّب الـ 7 وكلاء ونظرية الألعاب لايف <span class="accent-box latin-display">3D LIVE</span>
+            </h2>
+            <p class="section-lead" style="margin-bottom: 0;">
+              اكتب سيناريو حقيقي لشركة ناشئة أمام الدكتور أو عدّل أرقام السوق — الصفحة بتتصل مباشرةً بمحرك ريتا
+              الحقيقي (<span class="mono-code">7-Agent Multi-Agent + SciPy HiGHS</span>) وتنور كل وكيل 3D في لحظة شغله الفعلية.
+            </p>
+          </div>
+          <div id="live-status-badge" class="live-badge" role="status" aria-live="polite">
+            <span class="live-badge-dot" aria-hidden="true"></span>
+            <span id="live-status-text">جاري فحص الاتصال بـ RITA Python API...</span>
+          </div>
+        </div>
+
+        <div class="sim-window">
+          <!-- LIVE STARTUP SCENARIO PROMPT BAR -->
+          <div class="live-chat-bar">
+            <div class="live-chat-top">
+              <h3>سيناريو شركة ناشئة حقيقي (اسأل ريتا الآن أمام الدكتور)</h3>
+              <div class="live-presets" role="group" aria-label="سيناريوهات جاهزة للشركات الناشئة">
+                <button type="button" class="nb-btn nb-btn--sm" data-preset="startup_fashion">
+                  براند ملابس + منافس نزل سعره
+                </button>
+                <button type="button" class="nb-btn nb-btn--sm" data-preset="startup_cod">
+                  أزمة مرتجعات COD وسيولة
+                </button>
+                <button type="button" class="nb-btn nb-btn--sm" data-preset="startup_full">
+                  قرار استراتيجي للـ 7 وكلاء (Stackelberg)
+                </button>
+              </div>
+            </div>
+
+            <div class="live-input-row">
+              <textarea
+                id="live-prompt-input"
+                class="nb-textarea"
+                aria-label="اكتب سيناريو الشركة الناشئة هنا"
+              >إحنا براند ملابس أونلاين مصري (E-commerce)، متوسط سعر الطلب 650 جنيه، تكلفة المنتج والشحن 290 جنيه، بنبيع 420 طلب شهرياً، وميزانية الإعلانات 40,000 جنيه، لكن مرتجعات الـ COD وصلت 22% وفيه منافس نزل سعره لـ 590 جنيه. احسبلنا التسعير الأمثل بنظرية Stackelberg وخطة تنسيق الفريق بـ Minimax عشان نزود صافي الربح بأمان.</textarea>
+              <div class="live-input-actions">
+                <button type="button" id="btn-ask-rita-live" class="nb-btn nb-btn--yellow">
+                  <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                  <span>اسأل ريتا لايف (7 Agents)</span>
+                </button>
+                <button type="button" id="btn-new-session" class="nb-btn nb-btn--sm">
+                  <span>جلسة جديدة</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top 4-cell KPI Bar (Updated from REAL SciPy HiGHS + SSE Trust Gate) -->
+          <div class="sim-kpi-bar" aria-live="polite">
+            <div class="sim-kpi-cell">
+              <div class="sim-kpi-label">COORDINATED PROFIT</div>
+              <div class="sim-kpi-sub">الربح المنسّق (HiGHS)</div>
+              <div id="kpi-profit" class="sim-kpi-value tabular">—</div>
+            </div>
+            <div class="sim-kpi-cell">
+              <div class="sim-kpi-label">STACKELBERG UPLIFT</div>
+              <div class="sim-kpi-sub">ميزة القيادة الاستباقية</div>
+              <div id="kpi-uplift" class="sim-kpi-value tabular">—</div>
+            </div>
+            <div class="sim-kpi-cell">
+              <div class="sim-kpi-label">MINIMAX SAFETY FLOOR</div>
+              <div class="sim-kpi-sub">أسوأ سيناريو (LP Minimax)</div>
+              <div id="kpi-minimax" class="sim-kpi-value tabular">—</div>
+            </div>
+            <div class="sim-kpi-cell">
+              <div class="sim-kpi-label">CRITIC TRUST GATE</div>
+              <div class="sim-kpi-sub">بوابة التحقق الرقمي</div>
+              <div id="kpi-trust" class="sim-kpi-value sim-kpi-value--ar">جاهز للتحقق</div>
+            </div>
+          </div>
+
+          <!-- Full-Width Spacious 3D Isometric Architecture + Live Output + 3-Col Inspector -->
+          <div class="sim-workspace">
+            <div class="sim-stage-col">
+              <div class="sim-stage-meta">
+                <div id="sim-meta-summary" class="tabular">
+                  7 agents · 4 followers Nash subgame · Backward Induction + HiGHS LP Minimax
+                </div>
+                <div class="sim-stage-tools">
+                  <button type="button" id="btn-sim-step" class="nb-btn nb-btn--yellow nb-btn--sm">
+                    <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    <span>عرض دورة تعليمية 3D</span>
+                  </button>
+                  <button type="button" id="btn-sim-reset-cam" class="nb-btn nb-btn--sm">
+                    <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                      <polyline points="3 3 3 8 8 8"></polyline>
+                    </svg>
+                    <span>زاوية أيزومترية</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="arch-canvas-wrap" class="sim-canvas-wrap" role="region" aria-label="عرض ثلاثي الأبعاد تفاعلي لتدفق البيانات بين الـ 7 وكلاء ونظرية الألعاب">
+                <div id="arch-labels-layer" class="sim-labels-layer"></div>
+              </div>
+
+              <div class="sim-trace-bar">
+                <span id="sim-trace-status">جاهز: اضغط «اسأل ريتا لايف» وشاهد الوكلاء الـ 7 ينوروا في المشهد الـ 3D لحظة بلحظة!</span>
+                <span class="nb-tag nb-tag--yellow">اسحب الكاميرا أو اضغط على أي وكيل</span>
+              </div>
+            </div>
+
+            <!-- Live Streamed Answer + Real-Time Agent Execution Trace -->
+            <div class="live-output-grid">
+              <div class="live-response-card">
+                <div class="live-card-head">
+                  <h4>رد ريتا الحقيقي (Live Multi-Agent Response)</h4>
+                  <span id="live-trust-pill" class="nb-tag nb-tag--teal">0% هلوسة · [[slot_id]]</span>
+                </div>
+                <div id="live-response-body" class="live-response-body is-empty">
+                  اضغط «اسأل ريتا لايف (7 Agents)» في الأعلى لإرسال سيناريو الشركة الناشئة فعلياً لـ 7 وكلاء ريتا ومشاهدة التحليل والقرار النهائي الموثّق هنا مباشرةً.
+                </div>
+              </div>
+
+              <div class="live-trace-card">
+                <div class="live-card-head">
+                  <h4>سجل تشغيل الوكلاء اللحظي (Real SSE Trace)</h4>
+                  <span id="live-latency-pill" class="nb-tag">READY</span>
+                </div>
+                <ul id="live-trace-list" class="live-trace-list">
+                  <li class="trace-item">
+                    <div class="trace-item-top">
+                      <span>في انتظار تشغيل سيناريو حي...</span>
+                      <span class="nb-tag">SSE</span>
+                    </div>
+                    <span class="trace-item-meta">POST /api/sessions/{id}/stream → agent.step + trust.verified</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Live 3-Column Agent & Game Theory Inspector -->
+            <aside class="sim-inspector" aria-label="تفاصيل الوكيل ونظرية الألعاب">
+              <div class="inspector-box">
+                <div class="inspector-header">
+                  <h3 id="insp-agent-title">Supervisor · المنسّق القائد</h3>
+                  <span id="insp-agent-badge" class="nb-tag nb-tag--yellow">LEADER</span>
+                </div>
+                <p id="insp-agent-desc">
+                  يقود الفريق كـ Stackelberg Leader: يلتزم بالسياسة الاستراتيجية، يفوّض المهام بالتوازي للمتخصصين، ويصيغ القرار النهائي باستخدام [[slot_id]] الموثّقة فقط.
+                </p>
+                <div id="insp-tools" class="tool-pill-list"></div>
+              </div>
+
+              <div id="insp-gt-box" class="inspector-box inspector-box--yellow">
+                <h4>توازن Backward Induction &amp; Nash للـ 4 متابعين</h4>
+                <p id="insp-gt-summary">
+                  جاري حساب توازن Nash للوكلاء الأربعة عبر محرك SciPy HiGHS...
+                </p>
+                <div id="insp-followers-grid" class="follower-grid"></div>
+              </div>
+
+              <div id="insp-critic-box" class="inspector-box inspector-box--teal">
+                <h4>بوابة الناقد (Critic LP Minimax Gate)</h4>
+                <p id="insp-critic-verdict">
+                  جاري فحص أسوأ سيناريو ربح ضد صدمات السوق الأربع...
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <!-- REAL SCIPY HIGHS INTERACTIVE MATH LAB (Works 100% locally without internet!) -->
+          <div class="sim-controls-panel">
+            <div class="sim-prompt-banner">
+              <span>↓ معمل نظرية الألعاب الحقيقي (SciPy HiGHS): غيّر أرقام الشركة الناشئة قدام الدكتور واحسب التوازن الرياضي فوراً!</span>
+              <button type="button" id="btn-solve-highs" class="nb-btn nb-btn--sm">
+                <span>احسب بـ SciPy HiGHS الآن</span>
+              </button>
+            </div>
+
+            <div class="math-lab-grid" aria-label="مدخلات الشركة الناشئة الحقيقية">
+              <div class="math-field">
+                <label for="inp-aov">سعر البيع (EGP)</label>
+                <input id="inp-aov" class="nb-input" type="number" value="650" min="50" step="10" />
+              </div>
+              <div class="math-field">
+                <label for="inp-cost">تكلفة الوحدة (EGP)</label>
+                <input id="inp-cost" class="nb-input" type="number" value="290" min="10" step="10" />
+              </div>
+              <div class="math-field">
+                <label for="inp-orders">الطلبات / شهر</label>
+                <input id="inp-orders" class="nb-input" type="number" value="420" min="20" step="10" />
+              </div>
+              <div class="math-field">
+                <label for="inp-ads">ميزانية الإعلانات</label>
+                <input id="inp-ads" class="nb-input" type="number" value="40000" min="0" step="2000" />
+              </div>
+              <div class="math-field">
+                <label for="inp-cod">مرتجعات COD (%)</label>
+                <input id="inp-cod" class="nb-input" type="number" value="22" min="0" max="80" step="1" />
+              </div>
+              <div class="math-field">
+                <label for="inp-comp">سعر المنافس (EGP)</label>
+                <input id="inp-comp" class="nb-input" type="number" value="590" min="50" step="10" />
+              </div>
+            </div>
+
+            <!-- Real 2-Player Stackelberg vs Bertrand-Nash Comparison Strip -->
+            <div class="pricing-compare-strip" aria-label="مقارنة التسعير التنافسي Stackelberg و Bertrand-Nash">
+              <div class="pricing-stat">
+                <div class="pricing-stat-label">سعر القيادة الأمثل (Stackelberg)</div>
+                <div id="stat-stack-price" class="pricing-stat-val tabular">—</div>
+              </div>
+              <div class="pricing-stat">
+                <div class="pricing-stat-label">رد فعل المنافس المتوقع</div>
+                <div id="stat-rival-price" class="pricing-stat-val tabular">—</div>
+              </div>
+              <div class="pricing-stat">
+                <div class="pricing-stat-label">مقارنة Bertrand-Nash المتزامن</div>
+                <div id="stat-nash-price" class="pricing-stat-val tabular">—</div>
+              </div>
+              <div class="pricing-stat">
+                <div class="pricing-stat-label">قيمة الاستباق (Value of Anticipation)</div>
+                <div id="stat-anticipation" class="pricing-stat-val tabular">—</div>
+              </div>
+            </div>
+
+            <div class="sim-choice-groups">
+              <!-- Group 1: Quick Startup Numbers Presets -->
+              <div class="choice-group">
+                <h4 class="choice-group-title">
+                  1. حالة شركة جاهزة (HiGHS)
+                  <span>PRESET</span>
+                </h4>
+                <div class="choice-btn-stack" role="group" aria-label="اختر حالة شركة ناشئة">
+                  <button type="button" class="choice-btn" data-scenario="pricing_war" aria-pressed="true">
+                    <span>براند ملابس + منافس شرس</span>
+                    <small>650 vs 590</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-scenario="scale_or" aria-pressed="false">
+                    <span>متجر سريع النمو (توسّع)</span>
+                    <small>850 EGP · 800 ord</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-scenario="cod_crisis" aria-pressed="false">
+                    <span>أزمة مرتجعات COD حادة</span>
+                    <small>38% COD</small>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Group 2: Inspect any Backward Induction Branch -->
+              <div class="choice-group">
+                <h4 class="choice-group-title">
+                  2. فرع شجرة Backward Induction
+                  <span>STAGE 1</span>
+                </h4>
+                <div class="choice-btn-stack" role="group" aria-label="افحص سياسة القائد">
+                  <button type="button" class="choice-btn" data-policy="optimal" aria-pressed="true">
+                    <span>السياسة المثلى تلقائياً (HiGHS)</span>
+                    <small>subgame_perfect</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-policy="balanced_scale" aria-pressed="false">
+                    <span>توسّع متوازن</span>
+                    <small>balanced_scale</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-policy="aggressive_growth" aria-pressed="false">
+                    <span>نمو هجومي سريع</span>
+                    <small>aggressive_growth</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-policy="cash_protection" aria-pressed="false">
+                    <span>حماية السيولة</span>
+                    <small>cash_protection</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-policy="price_defense" aria-pressed="false">
+                    <span>دفاع سعري استباقي</span>
+                    <small>price_defense</small>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Group 3: Tie-breaking / Solver Mode -->
+              <div class="choice-group">
+                <h4 class="choice-group-title">
+                  3. قاعدة توازن Stackelberg
+                  <span>SOLVER RULE</span>
+                </h4>
+                <div class="choice-btn-stack" role="group" aria-label="قاعدة فك تعادل Nash">
+                  <button type="button" class="choice-btn" data-tie="pessimistic" aria-pressed="true">
+                    <span>متحفظة (Weak Stackelberg)</span>
+                    <small>pessimistic</small>
+                  </button>
+                  <button type="button" class="choice-btn" data-tie="optimistic" aria-pressed="false">
+                    <span>متفائلة (Strong Stackelberg)</span>
+                    <small>optimistic</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4 — ACADEMIC SUPERVISION & APPRECIATION
+         ========================================================= -->
+    <section id="supervision" class="section-band band--pink" aria-labelledby="supervision-heading">
+      <div class="container">
+        <div class="faculty-header">
+          <div>
+            <h2 id="supervision-heading" class="section-heading">
+              شكر وتقدير وتحت إشراف أساتذتنا
+            </h2>
+            <p class="section-lead">
+              يتقدّم فريق مشروع <strong>ريتا (RITA)</strong> بخالص الشكر والامتنان لقيادات وأساتذة الكلية
+              على دعمهم المستمر، وتوجيهاتهم العلمية التي أثمرت خروج هذا المشروع بهذه الصورة المتكاملة.
+            </p>
+          </div>
+          <div class="uni-badge">
+            <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+            <span>جامعة سفنكس — كلية الحاسبات والذكاء الاصطناعي</span>
+          </div>
+        </div>
+
+        <!-- 3 Faculty Cards -->
+        <div class="faculty-grid">
+          <!-- Dean -->
+          <article class="faculty-card faculty-card--dean">
+            <div class="faculty-photo-frame">
+              <img src="./assets/dr-adel-swesy.jpg" alt="الأستاذ الدكتور عادل أبو المجد سويسي — عميد كلية الحاسبات والذكاء الاصطناعي" />
+            </div>
+            <div class="faculty-body">
+              <span class="faculty-role-pill">عميد الكلية</span>
+              <h3 class="faculty-name">أ.د. عادل أبو المجد سويسي</h3>
+              <p class="faculty-title">عميد كلية الحاسبات والذكاء الاصطناعي — جامعة سفنكس</p>
+              <p class="faculty-note">
+                شكراً لسيادتكم على رعايتكم الدائمة للابتكار وتهيئة بيئة أكاديمية تشجع الطلاب على بناء أنظمة ذكاء اصطناعي تطبيقية بمعايير عالمية.
+              </p>
+            </div>
+          </article>
+
+          <!-- Vice Dean -->
+          <article class="faculty-card faculty-card--vicedean">
+            <div class="faculty-photo-frame">
+              <img src="./assets/dr-mohamed-elsaei.png" alt="الأستاذ الدكتور محمد الساعي — وكيل كلية الحاسبات والذكاء الاصطناعي" />
+            </div>
+            <div class="faculty-body">
+              <span class="faculty-role-pill">وكيل الكلية</span>
+              <h3 class="faculty-name">أ.د. محمد الساعي</h3>
+              <p class="faculty-title">وكيل كلية الحاسبات والذكاء الاصطناعي — جامعة سفنكس</p>
+              <p class="faculty-note">
+                شكراً لسيادتكم على المتابعة المستمرة وتذليل كل العقبات ودعمكم الأكاديمي للفرق الطلابية في كل مراحل تنفيذ المشروع.
+              </p>
+            </div>
+          </article>
+
+          <!-- Course Instructor / Supervisor -->
+          <article class="faculty-card faculty-card--supervisor">
+            <div class="faculty-photo-frame">
+              <img src="./assets/dr-amr-hassanein.jpg" alt="الدكتور عمرو حسنين — دكتور المادة والمشرف على المشروع" />
+            </div>
+            <div class="faculty-body">
+              <span class="faculty-role-pill">أستاذ المادة والمشرف</span>
+              <h3 class="faculty-name">د. عمرو حسنين</h3>
+              <p class="faculty-title">دكتور المادة والمشرف العلمي على المشروع</p>
+              <p class="faculty-note">
+                خالص الشكر والتقدير لحضرتك على التوجيه العلمي الدقيق والمناقشات البناءة التي قادتنا لدمج الـ Multi-Agent وبحوث العمليات ونظرية الألعاب في نظام واحد متكامل.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Appreciation Letter -->
+        <div class="thanks-letter">
+          <div>
+            <h3>رسالة شكر وامتنان من فريق عمل ريتا</h3>
+            <p>
+              نتوجّه ببالغ الشكر وعظيم التقدير إلى <strong>الأستاذ الدكتور عادل أبو المجد سويسي</strong> عميد الكلية،
+              و<strong>الأستاذ الدكتور محمد الساعي</strong> وكيل الكلية، و<strong>الدكتور عمرو حسنين</strong> أستاذ المادة والمشرف على المشروع.
+            </p>
+            <p>
+              لقد كان لتشجيعكم وإشرافكم الأكاديمي الأثر الأكبر في تحويل فكرة <strong>ريتا (RITA)</strong> من مجرد تصور نظري
+              إلى منصة ذكاء اصطناعي حقيقية تجمع بين الأنظمة متعددة الوكلاء، وبحوث العمليات، ونظرية الألعاب لخدمة رواد الأعمال.
+            </p>
+          </div>
+          <div class="thanks-signoff">
+            <span class="thanks-signoff-title">RITA TEAM</span>
+            <strong>تحت إشراف: كلية الحاسبات والذكاء الاصطناعي</strong>
+            <span>جامعة سفنكس · مناقشة المشروع</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-copy">
+        <span class="latin-display">RITA</span> — Bilingual Multi-Agent AI, Operations Research &amp; Game-Theory Co-Pilot · جامعة سفنكس
+      </div>
+      <a class="nb-btn nb-btn--yellow nb-btn--sm" href="#hero-rita">
+        <svg class="nb-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="12" y1="19" x2="12" y2="5"></line>
+          <polyline points="5 12 12 5 19 12"></polyline>
+        </svg>
+        <span>العودة للأعلى</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Vendored offline Three.js + Interactive 3D Modules -->
+  <script defer src="./vendor/three.min.js"></script>
+  <script defer src="./js/mascot-3d.js"></script>
+  <script defer src="./js/architecture-3d.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
