@@ -124,8 +124,9 @@ class DirectGroqAgentLLM:
         # or use it seamlessly as an instant zero-429 fallback alongside Groq.
         chain: list[tuple[str, str]] = []
         if self.gemini_api_key:
-            chain.append(("gemini", "gemini-2.5-flash"))
-            chain.append(("gemini", "gemini-2.0-flash"))
+            chain.append(("gemini", "gemini-3.1-flash-lite"))
+            chain.append(("gemini", "gemini-3-flash-preview"))
+            chain.append(("gemini", "gemini-flash-lite-latest"))
         if self.api_key:
             seen: set[str] = set()
             for m in base_models:
