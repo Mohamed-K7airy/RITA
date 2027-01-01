@@ -71,11 +71,38 @@
 
   const STARTUP_PROMPTS = {
     startup_fashion:
-      "إحنا براند ملابس أونلاين مصري (E-commerce)، متوسط سعر الطلب 650 جنيه، تكلفة المنتج والشحن 290 جنيه، بنبيع 420 طلب شهرياً، وميزانية الإعلانات 40,000 جنيه، مرتجعات الـ COD وصلت 22%، وفيه منافس نزل سعره لـ 590 جنيه. استخدم مرونة الطلب المرجعية (-1.5) ومرونة المنافس (0.5) وشغّل الوكلاء فوراً لحساب التسعير الأمثل بـ Stackelberg وتنسيق الفريق بـ Backward Induction وLP Minimax.",
+      "إحنا براند ملابس أونلاين مصري (E-commerce) — كل أرقامنا مكتملة وموثّقة في الملف الحي للشركة: متوسط سعر الطلب 650 جنيه، تكلفة التصنيع (COGS) 230 جنيه، الشحن 60 جنيه، رسوم COD 10 جنيه، خسارة شحن المرتجع 60 جنيه، 420 طلب شهرياً بطاقة شحن 700 طلب، المصاريف الثابتة 25,000 جنيه، السيولة المتاحة 150,000 جنيه، ميزانية الإعلانات 40,000 جنيه، مرتجعات COD وصلت 22%، والمنافس نزل سعره لـ 590 جنيه (مرونة الطلب -1.5 ومرونة المنافس 0.5). فوّض الوكلاء بالتوازي الآن عبر delegate_to_agent لكل من data_analyst لحساب اقتصاديات الوحدة وcompetitor_strategist لمحاكاة التسعير التنافسي Stackelberg مقابل Bertrand-Nash وresearch_playbook للخطط التنفيذية، ثم شغّل coordinate_team_stackelberg لتنسيق الفريق بـ Backward Induction وLP Minimax، وأصدر التقرير التنفيذي الكامل بالعربية باستخدام رموز [[slot_id]] الموثّقة فقط وبنقاط غير مرقمة بدون أسئلة إضافية.",
     startup_cod:
-      "متجرنا الإلكتروني في مصر بيبيع 310 طلب شهرياً بمتوسط 520 جنيه للطلب وتكلفة 260 جنيه، تكلفة الشحن 60 جنيه، ميزانية الإعلانات 32,000 جنيه، ومرتجعات الـ COD قفزت لـ 38% والسيولة المتاحة 75,000 جنيه فقط. شغّل التشخيص والتحليل المالي وتنسيق الفريق بـ Minimax فوراً واقترح خطة حماية السيولة والـ Playbooks المناسبة.",
+      "متجرنا الإلكتروني في مصر يعاني من أزمة مرتجعات وسيولة — كل الأرقام مكتملة وموثّقة في الملف الحي للشركة: متوسط سعر الطلب 520 جنيه، تكلفة التصنيع (COGS) 200 جنيه، الشحن 60 جنيه، رسوم COD 15 جنيه، خسارة شحن المرتجع 60 جنيه، 310 طلب شهرياً بطاقة شحن 500 طلب، المصاريف الثابتة 20,000 جنيه، السيولة المتاحة 75,000 جنيه فقط، ميزانية الإعلانات 32,000 جنيه، مرتجعات COD قفزت لـ 38%، وسعر المنافس 510 جنيه (مرونة الطلب -1.5 ومرونة المنافس 0.5). فوّض الوكلاء بالتوازي الآن عبر delegate_to_agent لكل من data_analyst لحساب اقتصاديات الوحدة وcompetitor_strategist لتسعير Stackelberg وresearch_playbook لخطط خفض المرتجعات، ثم شغّل coordinate_team_stackelberg لحماية السيولة بـ Backward Induction وLP Minimax، وأصدر التقرير التنفيذي الكامل بالعربية باستخدام رموز [[slot_id]] الموثّقة فقط وبنقاط غير مرقمة بدون أسئلة إضافية.",
     startup_full:
-      "شركة ناشئة لبيع مستحضرات عناية طبيعية: متوسط الطلب 850 جنيه، تكلفة الوحدة 340 جنيه، 800 طلب شهرياً، ميزانية إعلانات 95,000 جنيه، مرتجعات COD 14%، والمنافس الرئيسي بيبيع بـ 820 جنيه (بمرونة طلب -1.5 ومرونة تقاطعية 0.5). شغّل الـ 7 وكلاء فوراً لحساب التسعير التنافسي Stackelberg وتنسيق الفريق بـ Multi-Follower Stackelberg وCritic LP Minimax.",
+      "شركة ناشئة لبيع مستحضرات عناية طبيعية في مصر — كل الأرقام مكتملة وموثّقة في الملف الحي للشركة: متوسط سعر الطلب 850 جنيه، تكلفة التصنيع (COGS) 280 جنيه، الشحن 60 جنيه، رسوم COD 15 جنيه، خسارة شحن المرتجع 60 جنيه، 800 طلب شهرياً بطاقة شحن 1,200 طلب، المصاريف الثابتة 45,000 جنيه، السيولة المتاحة 300,000 جنيه، ميزانية الإعلانات 95,000 جنيه، مرتجعات COD 14%، والمنافس الرئيسي بيبيع بـ 820 جنيه (مرونة الطلب -1.5 ومرونة المنافس 0.5). فوّض الوكلاء بالتوازي الآن عبر delegate_to_agent لكل من data_analyst وor_strategist وcompetitor_strategist وresearch_playbook، ثم شغّل coordinate_team_stackelberg لتنسيق الفريق بـ Multi-Follower Stackelberg وCritic LP Minimax، وأصدر التقرير التنفيذي الكامل بالعربية باستخدام رموز [[slot_id]] الموثّقة فقط وبنقاط غير مرقمة بدون أسئلة إضافية.",
+  };
+
+  const PRESET_EXTRA_FACTS = {
+    pricing_war: {
+      shipping_cost_per_order: 60,
+      cod_fee_per_order: 10,
+      return_shipping_loss: 60,
+      fixed_monthly_costs: 25000,
+      available_working_capital: 150000,
+      monthly_fulfilment_capacity: 700,
+    },
+    cod_crisis: {
+      shipping_cost_per_order: 60,
+      cod_fee_per_order: 15,
+      return_shipping_loss: 60,
+      fixed_monthly_costs: 20000,
+      available_working_capital: 75000,
+      monthly_fulfilment_capacity: 500,
+    },
+    scale_or: {
+      shipping_cost_per_order: 60,
+      cod_fee_per_order: 15,
+      return_shipping_loss: 60,
+      fixed_monthly_costs: 45000,
+      available_working_capital: 300000,
+      monthly_fulfilment_capacity: 1200,
+    },
   };
 
   const MATH_PRESETS = {
@@ -109,9 +136,33 @@
     selectedAgent: "supervisor",
     selectedBranchPolicy: "optimal",
     tieBreaking: "pessimistic",
+    activeMathPreset: "pricing_war",
     lastCoordResult: null,
     lastPricingResult: null,
   };
+
+  function buildProfileFactsPayload() {
+    const inp = readMathInputs();
+    const extra = PRESET_EXTRA_FACTS[state.activeMathPreset] || PRESET_EXTRA_FACTS.pricing_war;
+    const shipping = Math.min(extra.shipping_cost_per_order, Math.max(0, inp.cost * 0.4));
+    const cogs = Math.max(10, Math.round(inp.cost - shipping));
+    return {
+      avg_order_value: inp.aov,
+      cogs_per_order: cogs,
+      shipping_cost_per_order: shipping,
+      cod_fee_per_order: extra.cod_fee_per_order,
+      return_shipping_loss: extra.return_shipping_loss,
+      cod_return_rate: inp.codRate,
+      monthly_orders: inp.orders,
+      monthly_ad_budget: inp.ads,
+      fixed_monthly_costs: extra.fixed_monthly_costs,
+      available_working_capital: extra.available_working_capital,
+      monthly_fulfilment_capacity: Math.max(
+        extra.monthly_fulfilment_capacity,
+        Math.round(inp.orders * 1.5)
+      ),
+    };
+  }
 
   function fmtEGP(val, signed) {
     if (typeof val !== "number" || Number.isNaN(val)) return "—";
@@ -153,6 +204,7 @@
   function applyMathPreset(presetKey) {
     const p = MATH_PRESETS[presetKey];
     if (!p) return;
+    state.activeMathPreset = presetKey;
     document.getElementById("inp-aov").value = p.aov;
     document.getElementById("inp-cost").value = p.cost;
     document.getElementById("inp-orders").value = p.orders;
@@ -414,13 +466,15 @@
     const message = (promptEl?.value || "").trim();
     if (!message) return;
 
-    // If the prompt changed to a different startup scenario, use a fresh business_id & session_id
+    // If the prompt or profile numbers changed, use a fresh business_id & session_id
     // so LangGraph memory never replays stale numbers from a previous company!
-    if (state.lastPrompt && state.lastPrompt !== message) {
+    const profileFacts = buildProfileFactsPayload();
+    const runSignature = `${message}::${JSON.stringify(profileFacts)}`;
+    if (state.lastPrompt && state.lastPrompt !== runSignature) {
       state.sessionId = `defense_${Date.now().toString(36)}`;
       state.businessId = `startup_${Date.now().toString(36)}`;
     }
-    state.lastPrompt = message;
+    state.lastPrompt = runSignature;
     if (!state.businessId) state.businessId = `startup_${Date.now().toString(36)}`;
 
     if (!state.apiConnected) {
@@ -463,6 +517,7 @@
           business_id: state.businessId,
           niche: "ecommerce",
           currency: "EGP",
+          profile_facts: profileFacts,
         }),
       });
 

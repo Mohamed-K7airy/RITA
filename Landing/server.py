@@ -44,8 +44,13 @@ from core.contracts.agent import (
     ReasoningEffort,
     ToolCallSpec,
 )
-from core.contracts.common import Currency, Locale
-from core.contracts.facts import BusinessProfileSnapshot
+from core.contracts.common import Currency, FactUnit, Locale, ProvenanceType
+from core.contracts.facts import (
+    FACT_KEY_REGISTRY,
+    BusinessProfileSnapshot,
+    CanonicalFactKey,
+    Fact,
+)
 from core.contracts.game_theory import (
     CompetitivePricingRequest,
     MultiFollowerStackelbergRequest,
@@ -106,6 +111,7 @@ class DirectGroqAgentLLM:
         api_key: str,
         models: list[str] | None = None,
         gemini_api_key: str | None = None,
+        gemini_models: list[str] | None = None,
     ) -> None:
         self.api_key = api_key.strip()
         self.gemini_api_key = (
@@ -120,13 +126,20 @@ class DirectGroqAgentLLM:
             "openai/gpt-oss-20b",
             "qwen/qwen3.8-27b",
         ]
-        # Build provider/model chain: if GEMINI_API_KEY is present, prioritize Gemini (250k TPM!)
-        # or use it seamlessly as an instant zero-429 fallback alongside Groq.
+        # Build provider/model chain: if GEMINI_API_KEY is present, prioritize high-quota Gemini 3.1/Flash
+        # models (250k TPM!) with automatic thought_signature handling + Groq fallback pool.
+        self._thought_signatures: dict[str, str] = {}
         chain: list[tuple[str, str]] = []
         if self.gemini_api_key:
-            chain.append(("gemini", "gemini-3-flash-preview"))
-            chain.append(("gemini", "gemini-3.1-flash-lite"))
-            chain.append(("gemini", "gemini-flash-lite-latest"))
+            for gm in (
+                gemini_models
+                or [
+                    "gemini-3.1-flash-lite",
+                    "gemini-flash-latest",
+                    "gemini-3.1-flash-lite-preview",
+                ]
+            ):
+                chain.append(("gemini", gm))
         if self.api_key:
             seen: set[str] = set()
             for m in base_models:
@@ -134,6 +147,51 @@ class DirectGroqAgentLLM:
                     seen.add(m)
                     chain.append(("groq", m))
         self.provider_models = chain
+
+    def _prepare_messages(
+        self, messages: list[dict[str, Any]], provider: str
+    ) -> list[dict[str, Any]]:
+        if provider != "gemini":
+            return messages
+        prepared: list[dict[str, Any]] = []
+        seen_non_system = False
+        for msg in messages:
+            role = msg.get("role")
+            if role != "system":
+                seen_non_system = True
+            if role == "system" and seen_non_system:
+                # Gemini moves all system messages to system_instruction, which leaves
+                # trailing assistant turns unsupported (HTTP 400) and hides mid-turn
+                # Critic/wrap-up instructions. Convert mid/trailing system messages to user.
+                prepared.append(
+                    {
+                        "role": "user",
+                        "content": f"[SYSTEM FEEDBACK]\n{msg.get('content', '')}",
+                    }
+                )
+            elif role == "assistant" and msg.get("tool_calls"):
+                msg_copy = dict(msg)
+                patched_tcs: list[dict[str, Any]] = []
+                for tc in msg["tool_calls"]:
+                    tc_copy = dict(tc)
+                    tc_id = str(tc_copy.get("id") or "")
+                    sig = self._thought_signatures.get(
+                        tc_id, "skip_thought_signature_validator"
+                    )
+                    tc_copy["extra_content"] = {"google": {"thought_signature": sig}}
+                    patched_tcs.append(tc_copy)
+                msg_copy["tool_calls"] = patched_tcs
+                prepared.append(msg_copy)
+            else:
+                prepared.append(msg)
+        if prepared and prepared[-1].get("role") == "assistant":
+            prepared.append(
+                {
+                    "role": "user",
+                    "content": "Please provide the final revised executive response now.",
+                }
+            )
+        return prepared
 
     def scrub_pii(self, text: str) -> str:
         return text
@@ -159,9 +217,10 @@ class DirectGroqAgentLLM:
                     endpoint = "https://api.groq.com/openai/v1/chat/completions"
                     token = self.api_key
 
+                req_messages = self._prepare_messages(messages, provider)
                 payload: dict[str, Any] = {
                     "model": model_name,
-                    "messages": messages,
+                    "messages": req_messages,
                     "temperature": 0.2,
                 }
                 active_tools = tools if provider == "gemini" else safe_tools
@@ -184,7 +243,7 @@ class DirectGroqAgentLLM:
                         # Retry once without tools if provider rejected a tool call format
                         retry_payload = {
                             "model": model_name,
-                            "messages": messages,
+                            "messages": req_messages,
                             "temperature": 0.2,
                         }
                         if max_tokens:
@@ -234,6 +293,14 @@ class DirectGroqAgentLLM:
                     parsed_tcs: list[ToolCallSpec] = []
                     for tc in raw_tcs:
                         fn = tc.get("function") or {}
+                        tc_id = str(tc.get("id") or f"call_{len(parsed_tcs) + 1}")
+                        extra_sig = (
+                            (tc.get("extra_content") or {})
+                            .get("google", {})
+                            .get("thought_signature")
+                        )
+                        if isinstance(extra_sig, str) and extra_sig:
+                            self._thought_signatures[tc_id] = extra_sig
                         raw_args = fn.get("arguments") or "{}"
                         if isinstance(raw_args, str):
                             try:
@@ -246,7 +313,7 @@ class DirectGroqAgentLLM:
                             args_dict = {}
                         parsed_tcs.append(
                             ToolCallSpec(
-                                id=str(tc.get("id") or f"call_{len(parsed_tcs) + 1}"),
+                                id=tc_id,
                                 name=str(fn.get("name") or ""),
                                 arguments=args_dict,
                             )
@@ -307,16 +374,31 @@ def _build_demo_orchestrator():
         sup_llm = DirectGroqAgentLLM(
             api_key=groq_key,
             gemini_api_key=gemini_key,
+            gemini_models=[
+                "gemini-3.1-flash-lite",
+                "gemini-flash-latest",
+                "gemini-3.1-flash-lite-preview",
+            ],
             models=["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
         )
         fast_llm = DirectGroqAgentLLM(
             api_key=groq_key,
             gemini_api_key=gemini_key,
+            gemini_models=[
+                "gemini-3.1-flash-lite",
+                "gemini-flash-latest",
+                "gemini-3.1-flash-lite-preview",
+            ],
             models=["openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"],
         )
         qwen_llm = DirectGroqAgentLLM(
             api_key=groq_key,
             gemini_api_key=gemini_key,
+            gemini_models=[
+                "gemini-3.1-flash-lite-preview",
+                "gemini-3.1-flash-lite",
+                "gemini-flash-latest",
+            ],
             models=["qwen/qwen3.8-27b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"],
         )
         return build_multi_agent_orchestrator(
@@ -345,17 +427,71 @@ class DemoStreamRequest(BaseModel):
     business_id: str = "demo_startup_egypt"
     niche: str = "ecommerce"
     currency: Currency = Currency.EGP
+    profile_facts: dict[str, float] | None = None
+
+
+def _build_seeded_profile(body: DemoStreamRequest) -> BusinessProfileSnapshot:
+    """Populate a verified Living Business Profile snapshot from structured demo inputs."""
+    profile = BusinessProfileSnapshot(
+        business_id=body.business_id,
+        name="RITA Demo Startup",
+        niche=body.niche,
+        locale=body.locale,
+        currency=body.currency,
+    )
+    if not body.profile_facts:
+        return profile
+
+    facts_to_upsert: list[Fact] = []
+    for raw_key, raw_val in body.profile_facts.items():
+        if raw_val is None:
+            continue
+        try:
+            canon_key = CanonicalFactKey(raw_key)
+        except ValueError:
+            continue
+        spec = FACT_KEY_REGISTRY.get(canon_key)
+        if spec is None:
+            continue
+        val = float(raw_val)
+        if spec.unit == FactUnit.RATIO and val > 1.0:
+            val = min(1.0, val / 100.0)
+        if spec.min_value is not None and val < spec.min_value:
+            val = spec.min_value
+        if spec.max_value is not None and val > spec.max_value:
+            val = spec.max_value
+        facts_to_upsert.append(
+            Fact(
+                business_id=body.business_id,
+                key=canon_key.value,
+                value=val,
+                unit=spec.unit,
+                currency=body.currency if spec.unit == FactUnit.CURRENCY else None,
+                provenance_type=ProvenanceType.USER_DATA,
+                source_ref="live_demo_profile",
+                confidence=1.0,
+            )
+        )
+    if facts_to_upsert:
+        profile = profile.upsert_facts(facts_to_upsert)
+    return profile
 
 
 @app.get("/api/health")
 async def api_health() -> dict[str, Any]:
+    has_gemini = bool(os.getenv("GEMINI_API_KEY", "").strip())
+    has_groq = bool(os.getenv("GROQ_API_KEY", "").strip())
     return {
         "status": "ok",
         "live": True,
         "agentMode": orchestrator.agent_mode,
         "agentRoster": orchestrator.agent_roster,
-        "llmConfigured": bool(os.getenv("GROQ_API_KEY", "").strip()),
-        "primaryAgentModel": os.getenv("RITA_AGENT_LLM", "groq/openai/gpt-oss-120b"),
+        "llmConfigured": has_gemini or has_groq,
+        "primaryAgentModel": (
+            "gemini/gemini-3.1-flash-lite"
+            if has_gemini
+            else os.getenv("RITA_AGENT_LLM", "groq/openai/gpt-oss-120b")
+        ),
     }
 
 
@@ -387,12 +523,15 @@ async def api_stream_session(
     body: DemoStreamRequest,
 ) -> StreamingResponse:
     """Stream REAL 7-Agent Multi-Agent Typed SSE events directly to the 3D UI."""
-    profile = BusinessProfileSnapshot(
-        business_id=body.business_id,
-        niche=body.niche,
-        locale=body.locale,
-        currency=body.currency,
-    )
+    profile = _build_seeded_profile(body)
+    if profile.facts and hasattr(orchestrator, "profile_repo"):
+        try:
+            await orchestrator.profile_repo.upsert_facts(
+                business_id=body.business_id,
+                facts=list(profile.facts.values()),
+            )
+        except Exception:
+            pass
 
     async def _event_generator() -> AsyncIterator[str]:
         seq = 0
