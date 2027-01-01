@@ -99,20 +99,40 @@ def _relax_groq_tools(tools: list[dict[str, Any]] | None) -> list[dict[str, Any]
 
 
 class DirectGroqAgentLLM:
-    """Lightweight, zero-bloat `AgentLLMProtocol` calling Groq OpenAI API directly via httpx."""
+    """Lightweight, zero-bloat `AgentLLMProtocol` calling Groq + Gemini OpenAI-compatible APIs via httpx."""
 
-    def __init__(self, api_key: str, models: list[str] | None = None) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        models: list[str] | None = None,
+        gemini_api_key: str | None = None,
+    ) -> None:
         self.api_key = api_key.strip()
+        self.gemini_api_key = (
+            gemini_api_key
+            if gemini_api_key is not None
+            else os.getenv("GEMINI_API_KEY", "").strip()
+        )
         raw_env_model = os.getenv("RITA_AGENT_LLM", "groq/openai/gpt-oss-120b").strip()
         primary = raw_env_model.removeprefix("groq/")
-        self.models = models or [
+        base_models = models or [
             primary,
             "openai/gpt-oss-20b",
             "qwen/qwen3.8-27b",
         ]
-        # Deduplicate while preserving order
-        seen: set[str] = set()
-        self.models = [m for m in self.models if not (m in seen or seen.add(m))]
+        # Build provider/model chain: if GEMINI_API_KEY is present, prioritize Gemini (250k TPM!)
+        # or use it seamlessly as an instant zero-429 fallback alongside Groq.
+        chain: list[tuple[str, str]] = []
+        if self.gemini_api_key:
+            chain.append(("gemini", "gemini-2.5-flash"))
+            chain.append(("gemini", "gemini-2.0-flash"))
+        if self.api_key:
+            seen: set[str] = set()
+            for m in base_models:
+                if m not in seen:
+                    seen.add(m)
+                    chain.append(("groq", m))
+        self.provider_models = chain
 
     def scrub_pii(self, text: str) -> str:
         return text
@@ -129,8 +149,15 @@ class DirectGroqAgentLLM:
         last_err: Exception | None = None
         safe_tools = _relax_groq_tools(tools)
         async with httpx.AsyncClient(timeout=45.0) as client:
-            for model_name in self.models:
+            for provider, model_name in self.provider_models:
                 t0 = time.perf_counter()
+                if provider == "gemini":
+                    endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+                    token = self.gemini_api_key
+                else:
+                    endpoint = "https://api.groq.com/openai/v1/chat/completions"
+                    token = self.api_key
+
                 payload: dict[str, Any] = {
                     "model": model_name,
                     "messages": messages,
@@ -144,15 +171,15 @@ class DirectGroqAgentLLM:
 
                 try:
                     resp = await client.post(
-                        "https://api.groq.com/openai/v1/chat/completions",
+                        endpoint,
                         headers={
-                            "Authorization": f"Bearer {self.api_key}",
+                            "Authorization": f"Bearer {token}",
                             "Content-Type": "application/json",
                         },
                         json=payload,
                     )
                     if resp.status_code == 400 and safe_tools:
-                        # Retry once without tools if Groq rejected a tool call format
+                        # Retry once without tools if provider rejected a tool call format
                         retry_payload = {
                             "model": model_name,
                             "messages": messages,
@@ -161,9 +188,9 @@ class DirectGroqAgentLLM:
                         if max_tokens:
                             retry_payload["max_tokens"] = max_tokens
                         resp_retry = await client.post(
-                            "https://api.groq.com/openai/v1/chat/completions",
+                            endpoint,
                             headers={
-                                "Authorization": f"Bearer {self.api_key}",
+                                "Authorization": f"Bearer {token}",
                                 "Content-Type": "application/json",
                             },
                             json=retry_payload,
@@ -180,9 +207,9 @@ class DirectGroqAgentLLM:
                         if wait_s <= 4.5:
                             await asyncio.sleep(min(wait_s + 0.25, 4.8))
                             resp_again = await client.post(
-                                "https://api.groq.com/openai/v1/chat/completions",
+                                endpoint,
                                 headers={
-                                    "Authorization": f"Bearer {self.api_key}",
+                                    "Authorization": f"Bearer {token}",
                                     "Content-Type": "application/json",
                                 },
                                 json=payload,
@@ -192,9 +219,9 @@ class DirectGroqAgentLLM:
 
                     if resp.status_code >= 400:
                         last_err = RuntimeError(
-                            f"Groq {model_name} HTTP {resp.status_code}: {resp.text[:260]}"
+                            f"{provider} {model_name} HTTP {resp.status_code}: {resp.text[:260]}"
                         )
-                        print(f"[DirectGroqAgentLLM] {last_err}", flush=True)
+                        print(f"[DirectAgentLLM] {last_err}", flush=True)
                         continue
 
                     data = resp.json()
@@ -229,17 +256,17 @@ class DirectGroqAgentLLM:
                         content=content,
                         tool_calls=parsed_tcs,
                         finish_reason=choice.get("finish_reason"),
-                        model=f"groq/{model_name}",
+                        model=f"{provider}/{model_name}",
                         prompt_tokens=int(usage.get("prompt_tokens") or 0),
                         completion_tokens=int(usage.get("completion_tokens") or 0),
                         latency_ms=latency_ms,
                     )
                 except Exception as exc:
                     last_err = exc
-                    print(f"[DirectGroqAgentLLM] Exception on {model_name}: {exc}")
+                    print(f"[DirectAgentLLM] Exception on {provider}/{model_name}: {exc}", flush=True)
                     continue
 
-        raise GatewayExecutionError(f"All Groq models failed: {last_err}")
+        raise GatewayExecutionError(f"All LLM providers failed: {last_err}")
 
     async def stream_chat_with_tools(
         self,
@@ -271,19 +298,23 @@ class DirectGroqAgentLLM:
 
 
 def _build_demo_orchestrator():
-    """Build real 7-agent orchestrator distributing roles across Groq's 3 per-model TPM pools."""
+    """Build real 7-agent orchestrator using Gemini (250k TPM) + Groq 3-model fallback pools."""
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
-    if groq_key:
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if groq_key or gemini_key:
         sup_llm = DirectGroqAgentLLM(
             api_key=groq_key,
+            gemini_api_key=gemini_key,
             models=["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
         )
         fast_llm = DirectGroqAgentLLM(
             api_key=groq_key,
+            gemini_api_key=gemini_key,
             models=["openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"],
         )
         qwen_llm = DirectGroqAgentLLM(
             api_key=groq_key,
+            gemini_api_key=gemini_key,
             models=["qwen/qwen3.8-27b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"],
         )
         return build_multi_agent_orchestrator(
