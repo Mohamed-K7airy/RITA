@@ -73,8 +73,9 @@ if [[ ! -d "${INSTALL_DIR}/.venv" ]]; then
 fi
 "${INSTALL_DIR}/.venv/bin/pip" install -q --upgrade pip
 "${INSTALL_DIR}/.venv/bin/pip" install -q --prefer-binary \
-  fastapi uvicorn pydantic python-dotenv httpx scipy numpy polars \
-  langgraph pyyaml python-docx docxtpl
+  fastapi uvicorn pydantic python-dotenv httpx scipy numpy polars fastexcel \
+  langgraph langgraph-checkpoint-postgres 'sqlalchemy[asyncio]' asyncpg \
+  'psycopg[binary,pool]' litellm pyyaml python-docx docxtpl
 
 # 4. Install Rita-Backend production dependencies & build apps/web if dist/ missing
 echo "[4/7] Installing Rita-Backend dependencies..."
