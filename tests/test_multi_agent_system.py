@@ -708,3 +708,134 @@ async def test_competitor_strategist_refuses_to_guess_missing_competitor_price()
     assert "المنافس" in res["final_response"]
     assert res["agent_memory"].pending_goal == "competitive_pricing"
     assert res["trust_report"] is not None and res["trust_report"].passed is True
+
+
+@pytest.mark.asyncio
+async def test_supervisor_multi_follower_stackelberg_and_critic_minimax_gate() -> None:
+    """Supervisor runs Multi-Follower Stackelberg coordination; Critic catches false safety."""
+    sup_llm = _RoleScriptedLLM(
+        [
+            LLMToolResponse(
+                tool_calls=[
+                    ToolCallSpec(
+                        id="coord_1",
+                        name="coordinate_team_stackelberg",
+                        arguments={
+                            "reason": (
+                                "Reconcile growth, cash flow, competitor pricing, and COD "
+                                "specialists via Multi-Follower Stackelberg Backward Induction."
+                            ),
+                            "competitor_price": 820.0,
+                            "tie_breaking": "pessimistic",
+                        },
+                    )
+                ]
+            ),
+            # Draft 1 falsely claims zero risk despite a negative Minimax worst-case shock!
+            LLMToolResponse(
+                content=(
+                    "السياسة المثلى تحقق [[coord.coordinated_profit]] ومفيش أي مخاطرة خالص."
+                )
+            ),
+            # Draft 2 (after deterministic Critic Minimax rejection & high-reasoning retry):
+            LLMToolResponse(
+                content=(
+                    "بناءً على نموذج ستاكلبرج متعدد التابعين (Backward Induction): "
+                    "الربح الشهري المنسّق هو [[coord.coordinated_profit]] "
+                    "(تحسّن [[coord.profit_uplift_pct]])، مع تنبيه مهم من فحص Minimax "
+                    "أن أسوأ سيناريو للسوق يصل إلى [[coord.minimax.worst_case_profit]]."
+                )
+            ),
+        ]
+    )
+
+    critic_llm = _RoleScriptedLLM(
+        [
+            LLMToolResponse(
+                content=json.dumps({"approved": True, "issues": [], "feedback": ""})
+            )
+        ]
+    )
+
+    orch = build_multi_agent_orchestrator(
+        agent_llm=sup_llm,
+        critic_llm=critic_llm,
+        enable_llm_critic=True,
+        guardrail_config=GuardrailConfig(max_trust_retries=1),
+    )
+
+    # Low-margin + high-fixed-cost profile so worst-case Minimax shock goes negative
+    profile = BusinessProfileSnapshot(
+        business_id="biz_ma_mfs",
+        niche="ecommerce",
+        locale=Locale.AR,
+        currency=Currency.EGP,
+    ).upsert_facts(
+        [
+            Fact(
+                business_id="biz_ma_mfs",
+                key="avg_order_value",
+                value=950.0,
+                unit=FactUnit.CURRENCY,
+                provenance_type=ProvenanceType.USER_DATA,
+                source_ref="seed",
+            ),
+            Fact(
+                business_id="biz_ma_mfs",
+                key="cogs_per_order",
+                value=620.0,
+                unit=FactUnit.CURRENCY,
+                provenance_type=ProvenanceType.USER_DATA,
+                source_ref="seed",
+            ),
+            Fact(
+                business_id="biz_ma_mfs",
+                key="monthly_orders",
+                value=260.0,
+                unit=FactUnit.COUNT,
+                provenance_type=ProvenanceType.USER_DATA,
+                source_ref="seed",
+            ),
+            Fact(
+                business_id="biz_ma_mfs",
+                key="monthly_ad_budget",
+                value=25000.0,
+                unit=FactUnit.CURRENCY,
+                provenance_type=ProvenanceType.USER_DATA,
+                source_ref="seed",
+            ),
+            Fact(
+                business_id="biz_ma_mfs",
+                key="cod_return_rate",
+                value=0.25,
+                unit=FactUnit.RATIO,
+                provenance_type=ProvenanceType.USER_DATA,
+                source_ref="seed",
+            ),
+            Fact(
+                business_id="biz_ma_mfs",
+                key="fixed_monthly_costs",
+                value=30000.0,
+                unit=FactUnit.CURRENCY,
+                provenance_type=ProvenanceType.USER_DATA,
+                source_ref="seed",
+            ),
+        ]
+    )
+
+    res = await orch.run_turn(
+        session_id="sess_ma_mfs",
+        user_message="وفّقي بين قرارات الفريق كله بنظرية الألعاب علشان أعرف السياسة الصح.",
+        profile=profile,
+    )
+    assert res["coordination_result"] is not None
+    assert res["coordination_result"].minimax_audit.safety_passed is False
+    # Deterministic Critic Minimax gate caught Draft 1 -> escalated Supervisor to high reasoning
+    assert res["reasoning_effort_peak"] == "high"
+    assert sup_llm.calls[-1]["reasoning_effort"] == "high"
+    assert "مفيش أي مخاطرة" not in res["final_response"]
+    assert "Minimax" in res["final_response"]
+    assert "[[" not in res["final_response"]
+    assert res["trust_report"] is not None and res["trust_report"].passed is True
+    assert res["report_payload"] is not None
+    assert res["report_payload"].coordination_result is not None

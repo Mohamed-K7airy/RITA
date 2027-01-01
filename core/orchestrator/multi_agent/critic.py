@@ -70,6 +70,35 @@ class CriticAgent:
                     "rejection_reason": " | ".join(reason_parts),
                 }
             )
+
+        # Deterministic Minimax safety contradiction check when team Stackelberg ran
+        coord = ctx.memory.last_coordination_result
+        if coord is not None and not coord.minimax_audit.safety_passed:
+            low = rendered_text.lower()
+            false_safety_phrases = (
+                "zero risk",
+                "guaranteed profit in all scenarios",
+                "risk-free",
+                "مفيش أي مخاطرة",
+                "بدون أي مخاطرة",
+                "ربح مضمون في كل الأحوال",
+            )
+            if any(p in low or p in rendered_text for p in false_safety_phrases):
+                mm_issue = (
+                    "Minimax safety conflict: draft claims zero/guaranteed risk while LP Minimax "
+                    f"worst-case profit under '{coord.minimax_audit.selected_policy_worst_state}' "
+                    f"is negative ({coord.minimax_audit.selected_policy_worst_case_profit:,.2f})."
+                )
+                issues = [*report.critic_issues, mm_issue]
+                reason_parts = [p for p in (report.rejection_reason, mm_issue) if p]
+                report = report.model_copy(
+                    update={
+                        "passed": False,
+                        "critic_passed": False,
+                        "critic_issues": issues,
+                        "rejection_reason": " | ".join(reason_parts),
+                    }
+                )
         return report
 
     async def review(
@@ -98,14 +127,18 @@ class CriticAgent:
             )
             return report, verdict
 
-        # Fast path: greetings / zero-delegation turns or LLM critic disabled -> approve right away
-        if not self.enable_llm_review or self.llm is None or not specialists_invoked:
+        # Fast path: greetings / zero-delegation turns (and no coordination run) -> approve fast
+        has_coord = ctx.memory.last_coordination_result is not None
+        if not self.enable_llm_review or self.llm is None or (
+            not specialists_invoked and not has_coord
+        ):
             return report, CriticVerdict(
                 approved=True,
                 deterministic_passed=True,
                 llm_reviewed=False,
             )
 
+        coord = ctx.memory.last_coordination_result
         review_context: dict[str, Any] = {
             "locale": locale.value,
             "user_message": ctx.sanitized_message,
@@ -120,11 +153,27 @@ class CriticAgent:
                 if ctx.memory.last_or_result is not None
                 else None
             ),
-            "game_theory_used": ctx.memory.last_game_result is not None,
+            "game_theory_used": ctx.memory.last_game_result is not None or has_coord,
             "game_theory_assumptions": (
                 ctx.memory.last_game_result.assumptions
                 if ctx.memory.last_game_result is not None
                 else []
+            ),
+            "multi_follower_stackelberg": (
+                {
+                    "optimal_leader_policy": coord.optimal_leader_policy,
+                    "equilibrium_type": coord.equilibrium_type,
+                    "follower_actions": {
+                        f.agent_role: f.chosen_action for f in coord.follower_responses
+                    },
+                    "minimax_worst_case_profit": (
+                        coord.minimax_audit.selected_policy_worst_case_profit
+                    ),
+                    "minimax_worst_state": coord.minimax_audit.selected_policy_worst_state,
+                    "minimax_safety_passed": coord.minimax_audit.safety_passed,
+                }
+                if coord is not None
+                else None
             ),
             "draft_response": rendered_text,
         }

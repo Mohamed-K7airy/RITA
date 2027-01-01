@@ -35,8 +35,15 @@ from apps.api.profile_sync import (
 )
 from core.contracts.common import Currency, Locale
 from core.contracts.facts import BusinessProfileSnapshot
-from core.contracts.game_theory import CompetitivePricingRequest
-from core.game_theory import GameTheoryModelError, solve_competitive_pricing
+from core.contracts.game_theory import (
+    CompetitivePricingRequest,
+    MultiFollowerStackelbergRequest,
+)
+from core.game_theory import (
+    GameTheoryModelError,
+    solve_competitive_pricing,
+    solve_multi_follower_stackelberg,
+)
 from core.optimization.registry import OptimizationRegistry
 from core.orchestrator.factory import (
     build_multi_agent_orchestrator,
@@ -163,7 +170,10 @@ def create_app(
             "status": "ok",
             "contractVersion": OR_CONTRACT_VERSION,
             "models": [m.value for m in registry.list_models()],
-            "gameTheoryModels": ["stackelberg_price_leadership"],
+            "gameTheoryModels": [
+                "stackelberg_price_leadership",
+                "multi_follower_stackelberg",
+            ],
             "agentMode": orch.agent_mode,
             "agentRoster": orch.agent_roster,
             "pdfAvailable": is_pdf_available(),
@@ -185,7 +195,16 @@ def create_app(
                 {
                     "name": "stackelberg_price_leadership",
                     "equilibria": ["stackelberg", "bertrand_nash", "naive_baseline"],
-                }
+                },
+                {
+                    "name": "multi_follower_stackelberg",
+                    "equilibria": [
+                        "backward_induction",
+                        "normal_form_pure_nash",
+                        "normal_form_mixed_nash",
+                        "minimax_lp",
+                    ],
+                },
             ],
             "multiAgent": {
                 "mode": orch.agent_mode,
@@ -208,6 +227,25 @@ def create_app(
         try:
             game_req = CompetitivePricingRequest.model_validate(payload)
             result = solve_competitive_pricing(game_req)
+            return result.model_dump(mode="json")
+        except (GameTheoryModelError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/v1/game-theory/multi-follower-stackelberg")
+    async def post_multi_follower_stackelberg(request: Request) -> dict[str, Any]:
+        """Solve the 1-Leader, 4-Follower Stackelberg game via Backward Induction + LP Minimax."""
+        _check_bearer(request)
+        raw_body = await request.body()
+        _check_hmac(request, raw_body)
+
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON body: {exc}") from exc
+
+        try:
+            coord_req = MultiFollowerStackelbergRequest.model_validate(payload)
+            result = solve_multi_follower_stackelberg(coord_req)
             return result.model_dump(mode="json")
         except (GameTheoryModelError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc

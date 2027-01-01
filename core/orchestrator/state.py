@@ -10,7 +10,10 @@ from core.contracts.common import Locale
 from core.contracts.events import StreamEvent
 from core.contracts.facts import BusinessProfileSnapshot, Fact
 from core.contracts.financial import FinancialComputeResult
-from core.contracts.game_theory import CompetitivePricingResult
+from core.contracts.game_theory import (
+    CompetitivePricingResult,
+    MultiFollowerStackelbergResult,
+)
 from core.contracts.optimization import BudgetAllocationRequest, OptimizationResult
 from core.contracts.playbooks_and_trust import (
     Playbook,
@@ -49,6 +52,7 @@ class RitaGraphState(TypedDict, total=False):
     or_request: BudgetAllocationRequest | None
     or_result: OptimizationResult | None
     game_result: CompetitivePricingResult | None
+    coordination_result: MultiFollowerStackelbergResult | None
     playbook_selection: PlaybookSelectionResult | None
     selected_playbooks: list[Playbook]
     research_bundle: ResearchBundle | None

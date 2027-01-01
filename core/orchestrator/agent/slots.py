@@ -15,7 +15,10 @@ from typing import Any
 from core.contracts.common import Currency, FactUnit, ProvenanceType
 from core.contracts.facts import BusinessProfileSnapshot
 from core.contracts.financial import FinancialComputeResult
-from core.contracts.game_theory import CompetitivePricingResult
+from core.contracts.game_theory import (
+    CompetitivePricingResult,
+    MultiFollowerStackelbergResult,
+)
 from core.contracts.optimization import OptimizationResult
 from core.contracts.research import ResearchBundle
 
@@ -503,6 +506,132 @@ class NumberSlotRegistry:
             for idx, pt in enumerate(result.sensitivity)
         ]
         return out
+
+    def register_coordination_result(
+        self,
+        result: MultiFollowerStackelbergResult,
+        *,
+        prefix: str = "coord",
+    ) -> dict[str, Any]:
+        """Register Multi-Follower Stackelberg + Minimax audit outputs as `[[coord.*]]` slots."""
+        cur = result.currency.value
+        self._extra_pool.update(result.verified_number_pool())
+
+        def _money(v: float) -> str:
+            return f"{v:,.2f} {cur}"
+
+        def _signed_money(v: float) -> str:
+            return f"{'+' if v >= 0 else ''}{v:,.2f} {cur}"
+
+        def _signed_pct(v: float) -> str:
+            return f"{'+' if v >= 0 else ''}{v:.2f}%"
+
+        def _reg(sub: str, val: float, disp: str, prov: ProvenanceType) -> dict[str, str]:
+            sid = f"{prefix}.{sub}"
+            self.register(
+                slot_id=sid,
+                value=val,
+                display=disp,
+                provenance=prov,
+                pool_key=f"game:{prefix}_{sub}",
+            )
+            return {"slot": f"[[{sid}]]", "display": disp}
+
+        opt, est = ProvenanceType.OPTIMIZED, ProvenanceType.ESTIMATED
+        followers_out: dict[str, Any] = {}
+        for fr in result.follower_responses:
+            followers_out[fr.agent_role] = {
+                "chosen_action": fr.chosen_action,
+                "action_probabilities": fr.action_probabilities,
+                "payoff": _reg(
+                    f"follower.{fr.agent_role}.payoff",
+                    fr.payoff,
+                    _money(fr.payoff),
+                    opt,
+                ),
+            }
+
+        mm = result.minimax_audit
+        return {
+            "model": result.model,
+            "leader_role": result.leader_role,
+            "optimal_leader_policy": result.optimal_leader_policy,
+            "equilibrium_type": result.equilibrium_type,
+            "optimal_leader_payoff": _reg(
+                "leader_payoff",
+                result.optimal_leader_payoff,
+                _money(result.optimal_leader_payoff),
+                opt,
+            ),
+            "baseline_profit": _reg(
+                "baseline_profit",
+                result.baseline_monthly_profit,
+                _money(result.baseline_monthly_profit),
+                ProvenanceType.COMPUTED,
+            ),
+            "coordinated_profit": _reg(
+                "coordinated_profit",
+                result.coordinated_monthly_profit,
+                _money(result.coordinated_monthly_profit),
+                opt,
+            ),
+            "profit_uplift": _reg(
+                "profit_uplift",
+                result.coordination_profit_uplift,
+                _signed_money(result.coordination_profit_uplift),
+                opt,
+            ),
+            "profit_uplift_pct": _reg(
+                "profit_uplift_pct",
+                result.coordination_profit_uplift_pct,
+                _signed_pct(result.coordination_profit_uplift_pct),
+                opt,
+            ),
+            "follower_responses": followers_out,
+            "minimax_audit": {
+                "worst_case_profit": _reg(
+                    "minimax.worst_case_profit",
+                    mm.selected_policy_worst_case_profit,
+                    _money(mm.selected_policy_worst_case_profit),
+                    est,
+                ),
+                "worst_state": mm.selected_policy_worst_state,
+                "pure_minimax_policy": mm.pure_minimax_policy,
+                "pure_security_value": _reg(
+                    "minimax.pure_security_value",
+                    mm.pure_minimax_security_value,
+                    _money(mm.pure_minimax_security_value),
+                    est,
+                ),
+                "mixed_security_value": _reg(
+                    "minimax.mixed_security_value",
+                    mm.mixed_minimax_security_value,
+                    _money(mm.mixed_minimax_security_value),
+                    est,
+                ),
+                "safety_passed": mm.safety_passed,
+            },
+            "backward_induction_branches": [
+                {
+                    "leader_policy": b.leader_policy,
+                    "equilibrium_type": b.equilibrium_type,
+                    "num_pure_nash": b.num_pure_nash_equilibria,
+                    "leader_payoff": _reg(
+                        f"branch.{b.leader_policy}.leader_payoff",
+                        b.leader_payoff,
+                        _money(b.leader_payoff),
+                        est,
+                    ),
+                    "projected_profit": _reg(
+                        f"branch.{b.leader_policy}.profit",
+                        b.projected_monthly_profit,
+                        _money(b.projected_monthly_profit),
+                        est,
+                    ),
+                }
+                for b in result.backward_induction_tree
+            ],
+        }
 
     def register_research(self, bundle: ResearchBundle) -> None:
         self._extra_pool.update(bundle.verified_number_pool())

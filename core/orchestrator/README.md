@@ -6,7 +6,7 @@
 ## Modules
 - `multi_agent/`: Supervisor-led 7-agent collaborative team with Game Theory & Reflection:
   - `specs.py`: Role roster (`supervisor`, `diagnostic`, `data_analyst`, `or_strategist`, `competitor_strategist`, `research_playbook`, `critic`) with scoped tool sets and prompts.
-  - `supervisor.py`: `MultiAgentRunner` (`run_turn` + `stream_turn` with parallel specialist delegation, profile-mutation ordering, Critic reflection loop, and `agent_role`-tagged SSE events).
+  - `supervisor.py`: `MultiAgentRunner` (`run_turn` + `stream_turn` with parallel specialist delegation, Single-Leader Multi-Follower Stackelberg coordination via `coordinate_team_stackelberg`, profile-mutation ordering, Critic reflection + Minimax safety loop, and `agent_role`-tagged SSE events).
   - `specialist.py`: `SpecialistAgentRunner` running each domain specialist over its scoped tools and shared `NumberSlotRegistry`.
   - `critic.py`: `CriticAgent` combining deterministic `TrustVerifierProtocol` checks with an optional LLM strategic reflection audit.
   - `handoff.py`: Typed delegation envelopes (`AgentDelegationRequest`, `AgentDelegationResult`, `CriticVerdict`) and `DelegateToAgentTool`.

@@ -64,6 +64,7 @@ from core.orchestrator.agent.prompts import (
 from core.orchestrator.agent.registry import AgentToolRegistry
 from core.orchestrator.agent.slots import NumberSlotRegistry, SlotStreamRenderer
 from core.orchestrator.agent.tools.base import AgentToolOutput, ToolExecutionContext
+from core.orchestrator.agent.tools.game_theory_tools import CoordinateTeamStackelbergTool
 from core.orchestrator.agent.tools.meta_tools import AskUserTool, ThinkDeeperTool
 from core.orchestrator.multi_agent.critic import CriticAgent
 from core.orchestrator.multi_agent.handoff import (
@@ -234,6 +235,23 @@ class MultiAgentRunner:
                 f"with expected competitor reply {g.stackelberg.follower.price:,.2f} {cur}, "
                 f"yielding {g.stackelberg.leader.profit:,.2f} {cur} profit."
             )
+        if ctx.memory.last_coordination_result is not None:
+            c = ctx.memory.last_coordination_result
+            cur = c.currency.value
+            if locale == Locale.AR:
+                return (
+                    f"بناءً على نموذج ستاكلبرج متعدد التابعين (Backward Induction): "
+                    f"السياسة المثلى للقائد هي {c.optimal_leader_policy} "
+                    f"بربح شهري منسّق {c.coordinated_monthly_profit:,.2f} {cur} "
+                    f"وحد أمان Minimax في أسوأ سيناريو "
+                    f"{c.minimax_audit.selected_policy_worst_case_profit:,.2f} {cur}."
+                )
+            return (
+                f"Based on Single-Leader Multi-Follower Stackelberg (Backward Induction): "
+                f"optimal leader policy is {c.optimal_leader_policy} with coordinated monthly "
+                f"profit {c.coordinated_monthly_profit:,.2f} {cur} and Minimax worst-case floor "
+                f"{c.minimax_audit.selected_policy_worst_case_profit:,.2f} {cur}."
+            )
         if locale == Locale.AR:
             return (
                 "حصلت مشكلة مؤقتة في التنسيق بين الوكلاء ولم أقم بأي تخمين للأرقام. "
@@ -270,6 +288,8 @@ class MultiAgentRunner:
             slots.register_optimization(mem.last_or_result)
         if mem.last_game_result is not None:
             slots.register_game_result(mem.last_game_result)
+        if mem.last_coordination_result is not None:
+            slots.register_coordination_result(mem.last_coordination_result)
         if mem.last_research_bundle is not None:
             slots.register_research(mem.last_research_bundle)
 
@@ -362,6 +382,7 @@ class MultiAgentRunner:
         supervisor_registry = AgentToolRegistry(
             [
                 DelegateToAgentTool(dispatcher=_dispatch_specialist),
+                CoordinateTeamStackelbergTool(),
                 ThinkDeeperTool(),
                 AskUserTool(),
             ]
@@ -403,10 +424,14 @@ class MultiAgentRunner:
                 )
 
             # Live-stream directly ONLY when no LLM Critic review is pending (e.g. fast path)
+            needs_critic_llm = self.enable_llm_critic and (
+                bool(specialists_invoked)
+                or ctx.memory.last_coordination_result is not None
+            )
             should_live_stream = (
                 stream_tokens
                 and event_queue is not None
-                and not (self.enable_llm_critic and bool(specialists_invoked))
+                and not needs_critic_llm
             )
 
             try:
@@ -617,7 +642,11 @@ class MultiAgentRunner:
                 )
 
         report_payload: ReportPayload | None = None
-        if (ctx.memory.last_or_result is not None or ctx.memory.last_game_result is not None) and (
+        if (
+            ctx.memory.last_or_result is not None
+            or ctx.memory.last_game_result is not None
+            or ctx.memory.last_coordination_result is not None
+        ) and (
             any(
                 t
                 in {
@@ -625,6 +654,7 @@ class MultiAgentRunner:
                     "compute_unit_economics",
                     "compare_scenarios",
                     "simulate_competitor_response",
+                    "coordinate_team_stackelberg",
                 }
                 for t in tools_used_names
             )
@@ -638,6 +668,7 @@ class MultiAgentRunner:
                 financial_result=ctx.memory.last_financial_result,
                 or_result=ctx.memory.last_or_result,
                 game_result=ctx.memory.last_game_result,
+                coordination_result=ctx.memory.last_coordination_result,
                 selected_playbooks=ctx.memory.last_playbooks,
                 research_bundle=ctx.memory.last_research_bundle,
                 executive_summary=rendered_final_text,
@@ -695,6 +726,7 @@ class MultiAgentRunner:
             financial_result=ctx.memory.last_financial_result,
             or_result=ctx.memory.last_or_result,
             game_result=ctx.memory.last_game_result,
+            coordination_result=ctx.memory.last_coordination_result,
             playbook_selection=ctx.memory.last_playbook_selection,
             selected_playbooks=ctx.memory.last_playbooks,
             research_bundle=ctx.memory.last_research_bundle,
