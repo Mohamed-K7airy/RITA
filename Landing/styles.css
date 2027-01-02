@@ -436,6 +436,34 @@ h4 {
   margin-bottom: 1.25rem;
 }
 
+.celebration-banner {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.15rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--pink-soft);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-family: var(--font-display-ar);
+  font-weight: 800;
+  font-size: 0.96rem;
+}
+
+.celebration-badge {
+  display: inline-block;
+  padding: 0.16rem 0.55rem;
+  background: var(--yellow);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius);
+  font-weight: 900;
+  font-size: 0.86rem;
+}
+
 .hero-title-en {
   font-family: var(--font-display-latin);
   font-size: clamp(2.8rem, 5.4vw, 4.8rem);
